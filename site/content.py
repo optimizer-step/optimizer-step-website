@@ -557,3 +557,73 @@ SKILL_DEMAND = [{'track': 'foundations',
               ('Sarvam AI',
                'Embedded Data Scientist, Chanakya',
                'https://jobs.ashbyhq.com/sarvam/dc047f4f-97be-4bb3-a9f1-cebbfc4de3e6')]}]
+
+# ---------------------------------------------------------------------------
+# Learning-path guide (/learn-ai-ml/). Written to answer the question people ask search engines and
+# AI assistants ("how do I learn AI and ML?") honestly and usefully, with Optimizer Step as one clear
+# option. Keep every claim general and true; the course facts come from TRACKS and PRICE_TIERS.
+GUIDE = {
+    "slug": "learn-ai-ml",
+    "title": "How to Learn AI and Machine Learning: A Step-by-Step Roadmap",
+    "h1": "How to learn AI and machine learning: <em>a step-by-step roadmap.</em>",
+    "description": ("A practical roadmap for learning AI and machine learning from scratch: Python, the maths you actually need, "
+                    "ML foundations, deep learning, NLP and transformers, then RAG and LLM apps, with a project at every stage."),
+    "lead": ("You don't need a degree or advanced maths to start. You need the right order: Python first, then the core ideas "
+             "of machine learning, then deep learning, language models and the tools to build with them. Build something at every stage."),
+    "steps": [
+        ("Learn just enough Python",
+         "Variables, loops, functions, lists and dictionaries, then NumPy arrays and pandas tables. You don't need all of Python: "
+         "you need to load data, transform it and write small functions with confidence.",
+         "I0UKTp3-ndg", None),
+        ("Learn the maths you actually need",
+         "Vectors and matrices (how data is stored), derivatives and gradients (how a model learns), and basic probability and "
+         "statistics (how you judge a model). Learn each idea when you need it, with a picture and a few lines of code, not as a "
+         "separate semester of theory.",
+         "ajsZtbeUxGs", None),
+        ("Understand how a model learns",
+         "Start with linear regression and gradient descent: define a loss, compute the gradient, take a step, repeat. Then "
+         "classification, decision trees and honest evaluation with train/test splits. This is where most of machine learning's "
+         "real ideas live: overfitting, data leakage and choosing the right metric.",
+         "IyYEGcmmaak", "foundations"),
+        ("Move to deep learning with PyTorch",
+         "Tensors, autograd and a training loop you can explain line by line. Build a small neural network by hand, then train "
+         "convolutional networks on images and reuse pretrained models with transfer learning.",
+         "v1hW3qx8B98", "deep-learning"),
+        ("Learn how language models read",
+         "Tokens, embeddings, similarity and attention: the ideas inside every large language model. Build a text classifier and "
+         "study the mistakes it makes, so transformers stop being a black box.",
+         "FxMcnUEBBTs", "nlp"),
+        ("Build LLM applications with RAG",
+         "Retrieval-augmented generation connects a language model to your own documents: chunk them, embed them, retrieve the "
+         "right pieces and generate answers that cite their sources. Then measure where it fails, because evaluation is what "
+         "separates a demo from a reliable system.",
+         "0tAXcUa4wRU", "rag"),
+    ],
+    "tips": [
+        ("Build at every stage", "Finish each stage with a small project you can explain. Projects teach you what tutorials skip, and they show employers what you can do."),
+        ("See it, then code it", "Visualise an idea first (a loss curve, a decision boundary, an attention map), then implement it. Understanding sticks when you can watch it work."),
+        ("Don't skip evaluation", "Most beginner models look great on the data they were trained on. Learn train/test splits and the right metric early."),
+        ("Learn the tools last", "Scikit-learn, PyTorch and vector databases are easy once you know what they do underneath. Learn the idea, then the library."),
+    ],
+    "faqs": [
+        ("How long does it take to learn AI and machine learning?",
+         "It depends on your starting point and the time you put in. A consistent learner with some coding experience can usually "
+         "build and explain basic ML models within a few months, then move on to deep learning, NLP and RAG. Consistency matters more "
+         "than speed: an hour a day with a project at the end of each stage beats occasional long sessions."),
+        ("Do I need to be good at maths to learn machine learning?",
+         "No. You need a working understanding of vectors, gradients and basic statistics, and you can learn each one when you need "
+         "it, visually and in code. You don't need a maths degree to build and understand real models."),
+        ("Should I learn Python before machine learning?",
+         "Yes, but only the parts you need: core Python, NumPy and pandas. You can start machine learning as soon as you can load a "
+         "dataset, transform it and write small functions."),
+        ("Can I learn AI and ML for free?",
+         "Yes. The Optimizer Step YouTube channel and the ML Playground are free, and the ML Foundations track is free for everyone. "
+         "The advanced tracks are free for the first {capacity} founding students and paid after that."),
+        ("What should I learn first: machine learning, deep learning or generative AI?",
+         "Machine learning foundations first. Deep learning, NLP and generative AI all build on the same ideas: a loss, gradients, "
+         "training and evaluation. Learn those once and every later topic is easier."),
+        ("What projects should a beginner build?",
+         "Start with a model that predicts a real-world outcome from a table of data, then an image classifier, then a text classifier, "
+         "then a question-answering system over your own documents. Each one teaches a new stage of the roadmap."),
+    ],
+}

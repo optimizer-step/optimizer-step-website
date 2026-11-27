@@ -48,6 +48,7 @@ SKILL_DEMAND = content.SKILL_DEMAND
 SKILL_COMPANIES = content.SKILL_COMPANIES
 SKILLS_CHECKED = content.SKILLS_CHECKED
 SKILLS_POSTS_READ = content.SKILLS_POSTS_READ
+GUIDE = content.GUIDE
 TRACK_BY_ID = {t["id"]: t for t in TRACKS}
 LAB_BY_SLUG = {lab["slug"]: lab for lab in LABS}
 URL = SITE["url"]
@@ -331,6 +332,8 @@ def breadcrumbs(items: list[tuple[str, str | None]]) -> str:
 
 ORG_ID = URL + "/#organization"
 PERSON_ID = URL + "/#instructor"
+KNOWS_ABOUT = ["Machine learning", "Artificial intelligence", "Deep learning", "PyTorch", "Computer vision",
+               "Natural language processing", "Transformers", "Retrieval-augmented generation", "Python"]
 
 
 def org_schema() -> dict:
@@ -345,6 +348,8 @@ def org_schema() -> dict:
         "email": SITE["email"],
         "sameAs": [SITE["youtube"], SITE["instagram"], SITE["x"]],
         "founder": {"@id": PERSON_ID},
+        "areaServed": "IN",
+        "knowsAbout": KNOWS_ABOUT,
     }
 
 
@@ -356,6 +361,7 @@ def person_schema() -> dict:
         "jobTitle": "Founder and instructor",
         "image": URL + "/assets/img/venkatesh-480.webp",
         "worksFor": {"@id": ORG_ID},
+        "knowsAbout": KNOWS_ABOUT,
         "sameAs": [SITE["youtube"], SITE["linkedin"], SITE["x"], SITE["instagram"]],
     }
 
@@ -413,7 +419,7 @@ def footer() -> str:
       <p>{e(SITE["tagline"])} Hands-on AI and machine learning courses from the Optimizer Step YouTube channel.</p>
       <ul class="social-row" aria-label="Optimizer Step on social media">{social_links("footer")}</ul>
     </div>
-    <div class="footer-col"><h2>Learn</h2><ul><li><a href="/courses/">All courses</a></li><li><a href="/playground/">ML Playground</a></li><li><a href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="footer">Free YouTube lessons</a></li></ul></div>
+    <div class="footer-col"><h2>Learn</h2><ul><li><a href="/courses/">All courses</a></li><li><a href="/{GUIDE["slug"]}/">AI &amp; ML roadmap</a></li><li><a href="/playground/">ML Playground</a></li><li><a href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="footer">Free YouTube lessons</a></li></ul></div>
     <div class="footer-col"><h2>Tracks</h2><ul>{track_links}</ul></div>
     <div class="footer-col"><h2>Optimizer Step</h2><ul><li><a href="/#instructor">Meet the instructor</a></li><li><a href="/#faq">FAQ</a></li><li><a href="mailto:{e(SITE["email"])}">Contact: {e(SITE["email"])}</a></li><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms</a></li></ul></div>
   </div>
@@ -653,7 +659,7 @@ def page_courses() -> dict:
 </section>
 <section class="container" aria-label="Course tracks"><div class="course-grid">{cards}</div></section>
 <section class="section container" aria-labelledby="path-title">
-  <div class="section-intro"><span class="eyebrow">Suggested path</span><h2 id="path-title">Not sure where to start?</h2><p>Start with ML Foundations unless you already train models. Pick Deep Learning or NLP next, then finish with RAG. Choose "Not sure yet" when you sign up and we'll help you pick.</p></div>
+  <div class="section-intro"><span class="eyebrow">Suggested path</span><h2 id="path-title">Not sure where to start?</h2><p>Start with ML Foundations unless you already train models. Pick Deep Learning or NLP next, then finish with RAG. Choose "Not sure yet" when you sign up and we'll help you pick, or read the <a class="text-link" href="/{GUIDE["slug"]}/">step-by-step AI and ML roadmap</a>.</p></div>
   {path}
 </section>
 {cta_band("Founding 100", "One seat. <em>Every launch track.</em>", f"Claim a free founding seat and get all four tracks free. After the founding 100, All Tracks costs {e(SITE['planned_price'])}.", "Claim my free seat", "courses-band")}
@@ -677,8 +683,34 @@ def track_price_text(t: dict) -> str:
             f'or {inr(TIER_BY_ID["all"]["price"])} for <a class="text-link" href="/pricing/">All Tracks</a>')
 
 
+def track_faqs(t: dict) -> list[tuple[str, str]]:
+    """Questions people (and AI assistants) ask about a course, answered only from facts in content.py."""
+    cap = SITE["capacity"]
+    title = t["title"]
+    if t["id"] == "foundations":
+        price = (f"{title} is free for everyone, for good: it is the Starter course. You only need a free account, "
+                 "never payment details.")
+    else:
+        price = (f"It is free for the first {cap} founding students. After that it costs {inr(TIER_BY_ID['track']['price'])} on its own, "
+                 f"or {inr(TIER_BY_ID['all']['price'])} for All Tracks (all three advanced tracks). These are one-time prices "
+                 "including all taxes. See <a href=\"/pricing/\">pricing</a>.")
+    topics = "; ".join(m[0].lower() for m in t["modules"])
+    return [
+        (f"Who is the {title} course for?", e(t["audience"])),
+        (f"What do I need to know before starting {title}?", e(t["background"])),
+        (f"What will I learn in {title}?", f"Four modules: {e(topics)}."),
+        (f"What will I build in {title}?", e(t["project_detail"])),
+        (f"How much does {title} cost?", price),
+        (f"Is {title} online?", "Yes. It is an online, project-first course from Optimizer Step, taught by "
+                                f"{e(SITE['instructor'])}, creator of the Optimizer Step YouTube channel."),
+        (f"Can I try {title} before it starts?", "Yes. The free lessons on this page come from the Optimizer Step YouTube channel, "
+                                                  f"and the free <a href=\"/playground/{t['lab']}/\">ML Playground lab</a> runs in your browser with no sign-up."),
+    ]
+
+
 def page_track(t: dict) -> dict:
     lab = LAB_BY_SLUG[t["lab"]]
+    faqs = track_faqs(t)
     modules = "".join(f"<li><h3>{e(title)}</h3><p>{e(text)}</p></li>" for title, text in t["modules"])
     badges = "".join(f'<li class="badge">{e(tag)}</li>' for tag in t["tags"])
     videos = "".join(video_card(v) for v in t["videos"])
@@ -695,8 +727,23 @@ def page_track(t: dict) -> dict:
         "instructor": {"@id": PERSON_ID},
         "educationalLevel": t["level"],
         "teaches": [title for title, _ in t["modules"]],
-        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR", "category": "Free",
-                   "description": f'Free for the first {SITE["capacity"]} founding students', "url": f'{URL}/courses/{t["slug"]}/'},
+        "about": t["tags"],
+        "coursePrerequisites": t["background"],
+        "audience": {"@type": "EducationalAudience", "audienceType": t["audience"]},
+        "isAccessibleForFree": t["id"] == "foundations",
+        "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "instructor": {"@id": PERSON_ID}},
+        "offers": ({"@type": "Offer", "price": "0", "priceCurrency": "INR", "category": "Free",
+                    "description": "Free for everyone: the Starter course", "url": f'{URL}/courses/{t["slug"]}/'}
+                   if t["id"] == "foundations" else
+                   {"@type": "Offer", "price": "0", "priceCurrency": "INR", "category": "Free",
+                    "description": f'Free for the first {SITE["capacity"]} founding students; then {inr(TIER_BY_ID["track"]["price"])} '
+                                   f'for this track or {inr(TIER_BY_ID["all"]["price"])} for All Tracks (planned prices)',
+                    "url": f'{URL}/courses/{t["slug"]}/'}),
+    }
+    faq_schema = {
+        "@type": "FAQPage",
+        "@id": f'{URL}/courses/{t["slug"]}/#faq',
+        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": strip_tags(html.unescape(a))}} for q, a in faqs],
     }
     crumbs = [("Home", "/"), ("Courses", "/courses/"), (t["title"], f'/courses/{t["slug"]}/')]
     body = f"""
@@ -752,6 +799,10 @@ def page_track(t: dict) -> dict:
     {offer_card("t", t["id"])}
   </div>
 </section>
+<section class="section container faq-section" id="faq" aria-labelledby="track-faq-title">
+  <div class="faq-aside"><span class="eyebrow">{e(t["title"])}</span><h2 id="track-faq-title">Questions about this track.</h2><p>New to AI? Read the <a class="text-link" href="/{GUIDE["slug"]}/">step-by-step AI and ML roadmap</a>.</p></div>
+  {faq_list(faqs)}
+</section>
 <section class="section-tight container" aria-labelledby="other-title"><h2 class="subhead" id="other-title">Explore the other tracks</h2><div class="other-tracks">{others}</div></section>
 """
     return {
@@ -762,7 +813,7 @@ def page_track(t: dict) -> dict:
         "description": f'{t["intro"]} Free for the first {SITE["capacity"]} founding students.'[:300],
         "body": body,
         "section": "courses",
-        "schema": [org_schema(), person_schema(), course_schema, breadcrumb_schema(crumbs)],
+        "schema": [org_schema(), person_schema(), course_schema, faq_schema, breadcrumb_schema(crumbs)],
         "body_attrs": f'data-track-page="{e(t["id"])}"',
     }
 
@@ -1120,6 +1171,190 @@ def page_404() -> dict:
     }
 
 
+def page_guide() -> dict:
+    g = GUIDE
+    path = f'/{g["slug"]}/'
+    steps = []
+    for i, (title, text, video, track_id) in enumerate(g["steps"], 1):
+        link = ""
+        if track_id:
+            t = TRACK_BY_ID[track_id]
+            link = (f'<p><a href="/courses/{t["slug"]}/">Learn this in the {e(t["title"])} track</a> '
+                    f'({e(t["level"].lower())}, {"free for everyone" if track_id == "foundations" else "free for founding students"}).</p>')
+        watch = (f'<p>Free lesson: <a href="https://www.youtube.com/watch?v={e(video)}" target="_blank" rel="noopener" '
+                 f'data-outbound="guide">{e(VIDEOS[video]["title"])}</a>.</p>') if video else ""
+        steps.append(f'<h3 id="step-{i}">Step {i}: {e(title)}</h3><p>{e(text)}</p>{watch}{link}')
+    tips = "".join(f"<li><strong>{e(title)}.</strong> {e(text)}</li>" for title, text in g["tips"])
+    faqs = [(q, e(a.format(**SITE))) for q, a in g["faqs"]]
+    track_rows = "".join(
+        f'<tr><th scope="row"><a href="/courses/{t["slug"]}/">{e(t["title"])}</a></th><td>{e(t["level"])}</td>'
+        f'<td>{e(t["project"])}</td><td>{"Free for everyone" if t["id"] == "foundations" else "Free for founding students, then " + inr(TIER_BY_ID["track"]["price"])}</td></tr>'
+        for t in TRACKS
+    )
+    article = {
+        "@type": "Article",
+        "@id": URL + path + "#article",
+        "headline": g["title"],
+        "description": g["description"],
+        "url": URL + path,
+        "author": {"@id": PERSON_ID},
+        "publisher": {"@id": ORG_ID},
+        "dateModified": TODAY,
+        "inLanguage": "en-IN",
+        "about": ["Machine learning", "Artificial intelligence", "Learning roadmap"],
+    }
+    faq_schema = {
+        "@type": "FAQPage",
+        "@id": URL + path + "#faq",
+        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": html.unescape(a)}} for q, a in faqs],
+    }
+    crumbs = [("Home", "/"), ("AI & ML roadmap", path)]
+    body = f"""
+<section class="container page-hero">
+  {breadcrumbs([("Home", "/"), ("AI &amp; ML roadmap", None)])}
+  <p class="eyebrow" style="margin-top:28px">Guide · Updated {date.today().strftime("%B %Y")}</p>
+  <h1>{g["h1"]}</h1>
+  <p class="lead">{e(g["lead"])}</p>
+  <p class="muted">By <a class="text-link" href="/#instructor">{e(SITE["instructor"])}</a>, founder of Optimizer Step and creator of the <a class="text-link" href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="guide-byline">Optimizer Step YouTube channel</a>.</p>
+</section>
+<section class="section-tight container">
+  <div class="prose narrow">
+    <h2>The roadmap in short</h2>
+    <ol>{"".join(f'<li><a href="#step-{i}">{e(s[0])}</a></li>' for i, s in enumerate(g["steps"], 1))}</ol>
+    <h2>The six steps</h2>
+    {"".join(steps)}
+    <h2>Four habits that make it stick</h2>
+    <ul>{tips}</ul>
+    <h2>Follow this roadmap with Optimizer Step</h2>
+    <p>Optimizer Step teaches this path as four project-first tracks, each ending in a project you can show and explain. Every idea starts with a visual experiment, then you build it in Python.</p>
+  </div>
+  <div class="table-scroll narrow"><table class="tier-table"><caption class="visually-hidden">Optimizer Step tracks on this roadmap</caption>
+    <thead><tr><th scope="col">Track</th><th scope="col">Level</th><th scope="col">Project</th><th scope="col">Price</th></tr></thead><tbody>{track_rows}</tbody></table></div>
+</section>
+<section class="section container faq-section" id="faq" aria-labelledby="guide-faq-title">
+  <div class="faq-aside"><span class="eyebrow">Learning AI and ML</span><h2 id="guide-faq-title">Common questions.</h2><p>Try the ideas first in the free <a class="text-link" href="/playground/">ML Playground</a>.</p></div>
+  {faq_list(faqs)}
+</section>
+{cta_band("Start the roadmap", "Take your first <em>optimizer step.</em>", "ML Foundations is free for everyone. The first 100 founding students get every launch track free.", "Claim my free seat", "guide-band")}
+"""
+    return {
+        "path": path,
+        "out": f'{g["slug"]}/index.html',
+        "title": f'{g["title"]} | Optimizer Step',
+        "description": g["description"],
+        "body": body,
+        "schema": [org_schema(), person_schema(), article, faq_schema, breadcrumb_schema(crumbs)],
+    }
+
+
+def llms_files() -> tuple[str, str]:
+    """llms.txt (a short map of the site for AI assistants, see llmstxt.org) and llms-full.txt (the key facts in full)."""
+    p = {key: tier["price"] for key, tier in TIER_BY_ID.items()}
+    summary = (f"> Optimizer Step ({URL}/) is an online school for hands-on AI and machine learning courses, founded and taught by "
+               f"{SITE['instructor']}, creator of the Optimizer Step YouTube channel ({SITE['subscribers']} subscribers, {SITE['videos']} videos). "
+               "Four project-first tracks go from ML foundations to deep learning, NLP and transformers, and retrieval-augmented generation (RAG). "
+               f"ML Foundations is free for everyone. The first {SITE['capacity']} founding students get all four tracks free; after that, "
+               f"advanced tracks cost {inr(p['track'])} each, All Tracks {inr(p['all'])} and Pro {inr(p['pro'])} (one-time, taxes included, planned prices).")
+    courses = "\n".join(f'- [{t["title"]}]({URL}/courses/{t["slug"]}/): {t["level"]}. {t["tagline"]} Project: {t["project"]}' for t in TRACKS)
+    labs = "\n".join(f'- [{lab["name"][0].upper() + lab["name"][1:]}]({URL}/playground/{lab["slug"]}/): {lab["card"]}' for lab in LABS)
+    short = f"""# Optimizer Step
+
+{summary}
+
+Every lesson follows the same idea: see the concept visually, build it in Python, then ship a project you can explain.
+Audience: beginners, students and developers, mainly in India. Courses are online.
+
+## Courses
+
+- [All courses]({URL}/courses/): the four tracks and the suggested order.
+{courses}
+- [Pricing]({URL}/pricing/): Starter (free), Single Track {inr(p['track'])}, All Tracks {inr(p['all'])}, Pro {inr(p['pro'])}.
+
+## Guides
+
+- [How to learn AI and machine learning: a step-by-step roadmap]({URL}/{GUIDE['slug']}/)
+
+## Free ML Playground (interactive, runs in the browser, no sign-up)
+
+- [ML Playground]({URL}/playground/)
+{labs}
+
+## About
+
+- [Instructor and FAQ]({URL}/#instructor)
+- [YouTube channel]({SITE['youtube']}): free lessons on Python, the maths behind ML, PyTorch and RAG.
+- Contact: {SITE['email']}
+
+## Optional
+
+- [Full details for AI assistants]({URL}/llms-full.txt)
+- [Privacy policy]({URL}/privacy/)
+- [Terms]({URL}/terms/)
+"""
+    blocks = []
+    for t in TRACKS:
+        modules = "\n".join(f"  - {title}: {text}" for title, text in t["modules"])
+        price = ("Free for everyone (Starter course)." if t["id"] == "foundations" else
+                 f"Free for the first {SITE['capacity']} founding students; then {inr(p['track'])} for this track or {inr(p['all'])} for All Tracks.")
+        blocks.append(f"""### {t['title']}
+
+URL: {URL}/courses/{t['slug']}/
+Level: {t['level']}
+{t['intro']}
+Who it's for: {t['audience']}
+Background: {t['background']}
+Modules:
+{modules}
+Project: {t['project_detail']}
+Tools and topics: {', '.join(t['tags'])}
+Price: {price}
+""")
+    tiers = "\n".join(f"- {t['name']} ({inr(t['price'])}): {t['tagline']} Includes: {'; '.join(t['includes'])}." for t in PRICE_TIERS)
+    faq = "\n\n".join(f"Q: {q}\nA: {strip_tags(html.unescape(a.format(**SITE)))}" for q, a in FAQS)
+    full = f"""# Optimizer Step: full details
+
+{summary}
+
+## Instructor
+
+{SITE['instructor']} is the founder and instructor of Optimizer Step and runs the Optimizer Step YouTube channel
+({SITE['youtube']}): {SITE['videos']} videos on AI and machine learning, from Python and the maths behind ML to
+backpropagation, optimizers and RAG pipelines built from scratch. LinkedIn: {SITE['linkedin']}
+
+## Teaching approach
+
+1. See the mechanism: every idea starts with a visual, hands-on experiment.
+2. Write the code: build each algorithm in Python, then use Scikit-learn, PyTorch and vector search.
+3. Ship a project: every track ends with a project you can show and explain.
+
+## Suggested order
+
+ML Foundations first (unless you already train models), then Deep Learning & Vision or NLP & Transformers, then Build with RAG.
+
+## Courses
+
+{chr(10).join(blocks)}
+## Pricing (planned, Indian rupees, one-time, all taxes included)
+
+{tiers}
+Upgrades cost only the difference. Founding students get All Tracks free and {FOUNDING_DISCOUNT}% off future upgrades.
+
+## Frequently asked questions
+
+{faq}
+
+## Links
+
+Website: {URL}/
+Roadmap guide: {URL}/{GUIDE['slug']}/
+YouTube: {SITE['youtube']}
+Instagram: {SITE['instagram']}
+X: {SITE['x']}
+Contact: {SITE['email']}
+"""
+    return short, full
+
+
 # --------------------------------------------------------------------------- build
 
 def clean_output() -> None:
@@ -1179,7 +1414,7 @@ def copy_assets(stage: Path) -> None:
 
 def write_meta_files(pages: list[dict]) -> None:
     urls = [p for p in pages if not p.get("noindex")]
-    priority = {"/": "1.0", "/courses/": "0.9", "/pricing/": "0.8", "/playground/": "0.8"}
+    priority = {"/": "1.0", "/courses/": "0.9", "/pricing/": "0.8", "/playground/": "0.8", f'/{GUIDE["slug"]}/': "0.8"}
     entries = "".join(
         f"  <url><loc>{URL}{p['path']}</loc><lastmod>{TODAY}</lastmod><priority>{priority.get(p['path'], '0.7')}</priority></url>\n" for p in urls
     )
@@ -1187,6 +1422,9 @@ def write_meta_files(pages: list[dict]) -> None:
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + "</urlset>\n",
         encoding="utf-8",
     )
+    short, full = llms_files()
+    (OUT / "llms.txt").write_text(short, encoding="utf-8")
+    (OUT / "llms-full.txt").write_text(full, encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {URL}/sitemap.xml\n", encoding="utf-8")
     manifest = {
         "name": "Optimizer Step",
@@ -1235,7 +1473,7 @@ def build() -> int:
     stage = stage_assets()
     clean_output()
     copy_assets(stage)
-    pages = [page_home(), page_courses(), page_pricing(), *[page_track(t) for t in TRACKS], page_playground(), *[page_lab(lab) for lab in LABS],
+    pages = [page_home(), page_courses(), page_pricing(), *[page_track(t) for t in TRACKS], page_guide(), page_playground(), *[page_lab(lab) for lab in LABS],
              page_privacy(), page_terms(), page_welcome(), page_404()]
     for page in pages:
         target = OUT / page["out"]
