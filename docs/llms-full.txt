@@ -1,0 +1,131 @@
+# Optimizer Step: full details
+
+> Optimizer Step (https://www.optimizerstep.com/) is an online school for hands-on AI and machine learning courses, founded and taught by Kalluri Venkatesh, creator of the Optimizer Step YouTube channel (4,300+ subscribers, 120+ videos). Four project-first tracks go from ML foundations to deep learning, NLP and transformers, and retrieval-augmented generation (RAG). ML Foundations is free for everyone. The first 100 founding students get all four tracks free; after that, advanced tracks cost ₹999 each, All Tracks ₹1,999 and Pro ₹4,999 (one-time, taxes included, planned prices).
+
+## Instructor
+
+Kalluri Venkatesh is the founder and instructor of Optimizer Step and runs the Optimizer Step YouTube channel
+(https://www.youtube.com/@optimizerstep): 120+ videos on AI and machine learning, from Python and the maths behind ML to
+backpropagation, optimizers and RAG pipelines built from scratch. LinkedIn: https://www.linkedin.com/in/kalluri-venkatesh-3a2046204/
+
+## Teaching approach
+
+1. See the mechanism: every idea starts with a visual, hands-on experiment.
+2. Write the code: build each algorithm in Python, then use Scikit-learn, PyTorch and vector search.
+3. Ship a project: every track ends with a project you can show and explain.
+
+## Suggested order
+
+ML Foundations first (unless you already train models), then Deep Learning & Vision or NLP & Transformers, then Build with RAG.
+
+## Courses
+
+### ML Foundations
+
+URL: https://www.optimizerstep.com/courses/ml-foundations/
+Level: Beginner
+Start from zero and learn how machine learning really works: how data becomes features, how a model learns with gradient descent, and how to tell whether it is any good.
+Who it's for: Complete beginners, students and developers who want solid fundamentals before deep learning.
+Background: Basic coding familiarity helps. The track starts with the core ideas and guided Python examples.
+Modules:
+  - Data, features and train/test splits: Turn raw data into features, split it honestly, and avoid fooling yourself with leaked information.
+  - Regression and gradient descent: Fit lines and curves, define a loss, and watch gradient descent minimize it step by step.
+  - Classification, trees and evaluation: Predict categories, read a confusion matrix, and choose metrics that match the problem.
+  - Model selection and practical pitfalls: Spot overfitting, use validation data, and pick a model you can defend.
+Project: You will take a real dataset from raw table to trained model, then explain which features drive the predictions and where the model goes wrong.
+Tools and topics: Python, NumPy, Scikit-learn, Regression
+Price: Free for everyone (Starter course).
+
+### Deep Learning & Vision
+
+URL: https://www.optimizerstep.com/courses/deep-learning-vision/
+Level: Intermediate
+Go from tensors and autograd to convolutional networks. Build a neural network by hand first, then train and debug real image models in PyTorch.
+Who it's for: Learners who know Python and the ML basics and want to understand deep learning properly.
+Background: Comfortable with Python. ML Foundations or similar experience recommended.
+Modules:
+  - Tensors, autograd and training loops: Learn the PyTorch building blocks and write a training loop you understand line by line.
+  - Neural networks from scratch: Build layers, activations and backpropagation by hand, so nothing is a black box.
+  - Convolutional models for images: See how convolutions pick out edges and shapes, and build a CNN that classifies images.
+  - Transfer learning and model debugging: Reuse pretrained models and diagnose the bugs that make training fail.
+Project: You will train, evaluate and debug an image classifier in PyTorch, then improve it with transfer learning.
+Tools and topics: PyTorch, Neural networks, CNNs, Computer vision
+Price: Free for the first 100 founding students; then ₹999 for this track or ₹1,999 for All Tracks.
+
+### NLP & Transformers
+
+URL: https://www.optimizerstep.com/courses/nlp-transformers/
+Level: Intermediate
+Learn how machines read: tokens, embeddings, similarity and the attention mechanism behind transformers. Then build a text classifier and study the mistakes it makes.
+Who it's for: Learners who want to understand the ideas behind modern language models, not just call an API.
+Background: Python and ML Foundations-level knowledge recommended.
+Modules:
+  - Tokenization and text features: Split text into tokens and turn words into numbers a model can use.
+  - Embeddings and semantic similarity: Represent meaning as vectors and measure how close two pieces of text are.
+  - Attention and transformer intuition: Understand how attention decides which words matter: the core idea behind transformers.
+  - Text classification and evaluation: Build a classifier, evaluate it fairly, and learn from the examples it gets wrong.
+Project: You will build a text classifier, measure it honestly, and dig into the examples it misclassifies to understand why.
+Tools and topics: NLP, Embeddings, Attention, Transformers
+Price: Free for the first 100 founding students; then ₹999 for this track or ₹1,999 for All Tracks.
+
+### Build with RAG
+
+URL: https://www.optimizerstep.com/courses/rag/
+Level: Advanced
+Build retrieval-augmented generation the careful way: prepare documents, retrieve the right chunks, generate grounded answers with citations, and measure where the system fails.
+Who it's for: Developers who want to build reliable LLM applications on their own data.
+Background: Comfortable with Python and APIs. NLP basics help.
+Modules:
+  - Chunking and document preparation: Extract text from real documents and split it into chunks that retrieve well.
+  - Retrieval and vector similarity: Embed chunks, search a vector store, and tune retrieval quality.
+  - Grounded generation and citations: Prompt a language model to answer only from retrieved sources, with citations.
+  - Evaluate answers and failure cases: Measure answer quality and find the failure cases before your users do.
+Project: You will build a question-answering system over your own documents that cites its sources, then evaluate where it breaks.
+Tools and topics: RAG, Vector search, LLMs, Evaluation
+Price: Free for the first 100 founding students; then ₹999 for this track or ₹1,999 for All Tracks.
+
+## Pricing (planned, Indian rupees, one-time, all taxes included)
+
+- Starter (Free): Your way into Optimizer Step. Free, for good. Includes: ML Foundations: the complete beginner track; Its project: predict a real-world outcome; The ML Playground and every free YouTube lesson.
+- Single Track (₹999): Go deep on the one skill you need. Includes: Everything in Starter; One advanced track of your choice: Deep Learning & Vision, NLP & Transformers or Build with RAG; That track's project; A certificate for each track you complete.
+- All Tracks (₹1,999): The whole path, from regression to RAG. Includes: Everything in Starter; All three advanced tracks; All four projects for your portfolio; A certificate for each track you complete.
+- Pro (₹4,999): All Tracks, plus live help and feedback on your projects. Includes: Everything in All Tracks; A live Q&A every month for 12 months; Written feedback on each of your track projects; A certificate for each track you complete.
+Upgrades cost only the difference. Founding students get All Tracks free and 40% off future upgrades.
+
+## Frequently asked questions
+
+Q: Is it really free?
+A: Yes. The first 100 students who claim a founding seat get all four launch tracks free: the All Tracks tier, which costs ₹1,999 after the founding cohort. You don't enter any payment details. After the founding cohort, ML Foundations stays free for everyone and the other tracks are paid. See pricing.
+
+Q: What will the paid tracks cost?
+A: ML Foundations is free for everyone. After that it's ₹999 for one advanced track, ₹1,999 for All Tracks, or ₹4,999 for Pro, which adds a monthly live Q&A and written feedback on your projects. These are one-time prices that include all taxes, and you can upgrade any time by paying only the difference. Founding students keep 40% off every upgrade.
+
+Q: When do the courses start?
+A: The tracks open in stages. Founding students get the start date for their track by email before it opens. Until then you can use the free ML Playground and the YouTube lessons.
+
+Q: Do I need to know Python already?
+A: No. ML Foundations starts with the core ideas and guided Python examples. Basic coding familiarity helps, but you can begin as a curious beginner.
+
+Q: What will I build?
+A: Every track ends with a project: a model that predicts a real-world outcome, a PyTorch image classifier, a text classifier you can inspect, and a grounded question-answering system built with RAG.
+
+Q: What happens when the 100 seats are gone?
+A: You can still sign up. ML Foundations stays free for everyone, and you'll join the waitlist in case more founding seats open.
+
+Q: Is the seat counter real?
+A: Yes. It counts confirmed founding signups and updates as people join. The "seat claimed" notices are real signups too: they show the seat number, track, experience level and roughly when, never a name.
+
+Q: How do you use my details?
+A: Only to manage your seat and email you about the courses. We never sell your data, and you can ask us to delete it at any time. The privacy policy has the details.
+
+Q: Does the ML Playground use an AI API?
+A: No. The labs run entirely in your browser with JavaScript and Canvas. There's no API key, account or backend involved.
+
+## Links
+
+Website: https://www.optimizerstep.com/
+Roadmap guide: https://www.optimizerstep.com/learn-ai-ml/
+YouTube: https://www.youtube.com/@optimizerstep
+Instagram: https://www.instagram.com/optimizerstep/
+X: https://x.com/optimizerstep
+Contact: admin@optimizerstep.com

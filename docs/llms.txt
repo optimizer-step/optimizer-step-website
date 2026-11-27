@@ -1,0 +1,39 @@
+# Optimizer Step
+
+> Optimizer Step (https://www.optimizerstep.com/) is an online school for hands-on AI and machine learning courses, founded and taught by Kalluri Venkatesh, creator of the Optimizer Step YouTube channel (4,300+ subscribers, 120+ videos). Four project-first tracks go from ML foundations to deep learning, NLP and transformers, and retrieval-augmented generation (RAG). ML Foundations is free for everyone. The first 100 founding students get all four tracks free; after that, advanced tracks cost ₹999 each, All Tracks ₹1,999 and Pro ₹4,999 (one-time, taxes included, planned prices).
+
+Every lesson follows the same idea: see the concept visually, build it in Python, then ship a project you can explain.
+Audience: beginners, students and developers, mainly in India. Courses are online.
+
+## Courses
+
+- [All courses](https://www.optimizerstep.com/courses/): the four tracks and the suggested order.
+- [ML Foundations](https://www.optimizerstep.com/courses/ml-foundations/): Beginner. Understand the algorithms before you reach for a library. Project: Predict a real-world outcome and explain the model.
+- [Deep Learning & Vision](https://www.optimizerstep.com/courses/deep-learning-vision/): Intermediate. Build neural networks and make images useful. Project: Train an image classifier with PyTorch.
+- [NLP & Transformers](https://www.optimizerstep.com/courses/nlp-transformers/): Intermediate. Turn text into useful signals and understand attention. Project: Build a text classifier and inspect its errors.
+- [Build with RAG](https://www.optimizerstep.com/courses/rag/): Advanced. Connect language models to your own knowledge base. Project: Create a grounded question-answering workflow.
+- [Pricing](https://www.optimizerstep.com/pricing/): Starter (free), Single Track ₹999, All Tracks ₹1,999, Pro ₹4,999.
+
+## Guides
+
+- [How to learn AI and machine learning: a step-by-step roadmap](https://www.optimizerstep.com/learn-ai-ml/)
+
+## Free ML Playground (interactive, runs in the browser, no sign-up)
+
+- [ML Playground](https://www.optimizerstep.com/playground/)
+- [Gradient descent visualizer](https://www.optimizerstep.com/playground/gradient-descent/): Drag points and watch a model fit them one optimizer step at a time. Push the learning rate until training explodes.
+- [Decision boundary visualizer](https://www.optimizerstep.com/playground/decision-boundary/): Paint two classes and compare how KNN, logistic regression and a small neural network separate them, including XOR.
+- [K-means clustering visualizer](https://www.optimizerstep.com/playground/k-means/): Step through k-means: watch centroids move, inertia fall, and see why rings break the algorithm.
+- [Attention visualizer](https://www.optimizerstep.com/playground/attention/): Type a phrase, pick a word, and see similarity scores turn into attention weights with softmax.
+
+## About
+
+- [Instructor and FAQ](https://www.optimizerstep.com/#instructor)
+- [YouTube channel](https://www.youtube.com/@optimizerstep): free lessons on Python, the maths behind ML, PyTorch and RAG.
+- Contact: admin@optimizerstep.com
+
+## Optional
+
+- [Full details for AI assistants](https://www.optimizerstep.com/llms-full.txt)
+- [Privacy policy](https://www.optimizerstep.com/privacy/)
+- [Terms](https://www.optimizerstep.com/terms/)
