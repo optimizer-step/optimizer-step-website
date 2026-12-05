@@ -57,6 +57,41 @@ status, so nobody can look up another person's signup by typing their email. The
 | `from_name`, `reply_to` | Sender name and reply address of the confirmation email. |
 | `site_url`, `youtube_url` | Links used inside the email. |
 
+## Free webinars
+
+The site's `/webinar/` page posts to the same web app with `kind: "webinar"`.
+
+- **Webinars** sheet: one row per webinar. `ID` must match the `id` in `site/content.py` → `WEBINARS`.
+  `Status`: `scheduled` (default), `closed` (no new registrations) or `cancelled` (no emails).
+  `Live URL`: paste the YouTube live link once the stream is scheduled; until then the emails use the
+  channel's `/live` address, which opens the upcoming or running stream. `Replay URL` (and `Notebook URL`)
+  send the replay email to everyone registered, after the session. `Prize`: one line used in the confirmation.
+- **Webinar signups** sheet: one row per person per webinar (a second registration with the same email
+  is not added; one that adds a WhatsApp number fills it in). Status `registered`; set `removed` for test
+  or spam rows and `unsubscribed` when someone replies "stop": both get no further emails. Add `test` in
+  Flags to leave a row out of the count.
+- Emails, each logged in its own column with the time it went:
+  - **Confirmation** on registering, with a calendar file and a Google Calendar link. Someone who
+    registers while the session is live gets the live link instead; after the end, nothing until the replay.
+  - **24h reminder**: 2 to 26 hours before ("Tomorrow" or "Today"), not for people who registered in the last day.
+  - **1h reminder**: 5 to 70 minutes before, with the live link.
+  - **Replay email**: once `Replay URL` is filled in.
+- `webinarReminderTick` sends them. It needs a **time-driven trigger every 15 minutes**: editor →
+  Triggers (clock icon) → Add trigger → `webinarReminderTick`, Time-driven, Minutes timer, Every 15 minutes.
+  If the daily email quota runs out, confirmations wait in the sheet as `queued` and go on the next run;
+  reminders stop at 10 emails left, so new registrations still get confirmed.
+- WhatsApp numbers are only stored with the opt-in tick, and the tick replaces them with `deleted`
+  30 days after the webinar (the privacy policy promises this). Sending WhatsApp reminders is manual for now,
+  from the WhatsApp Business app.
+- Registered count, no names: `?action=webinar&id=<webinar id>`.
+
+First time: paste the code, run `setupWebinars()` once from the editor (it adds both sheets and the first
+webinar, and does nothing twice), redeploy as a new version, then add the trigger.
+
+**Email limit:** confirmations and reminders share the 100 emails a day. Around 80 registrations, the
+24-hour and 1-hour reminders alone use most of the day's quota, so move webinar emails to an email service
+(Brevo, MailerLite) before the ads scale up.
+
 ## Email limit
 
 Google currently allows this account **100 Apps Script emails per day** (the setup log reported 100).

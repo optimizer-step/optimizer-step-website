@@ -81,6 +81,21 @@ and delete the test row from the sheet afterwards (or set its Status to `removed
 Details, limits (100 confirmation emails per day on this account) and how to redeploy are in
 [`backend/apps-script/README.md`](backend/apps-script/README.md).
 
+## Free webinars
+
+- `/webinar/` always shows the next webinar in `site/content.py` → `WEBINARS` that has not ended when the site is
+  built (the last one once all have ended). Each entry: `id`, `title`, `start` (IST, ISO format), `minutes`, the
+  lead, agenda, audience, needs, what people get and the quiz prize. The build also writes
+  `/webinar/<id>.ics` for Apple and Outlook calendars.
+- Registrations go to the **Webinar signups** sheet with UTM tags and click IDs; the WhatsApp number only with the
+  opt-in tick. The **Webinars** sheet row with the same `id` controls the live link, the replay and the emails.
+  Details in [`backend/apps-script/README.md`](backend/apps-script/README.md#free-webinars).
+- Tracking: a registration fires Meta `Lead` (content category `Webinar`) and a custom `WebinarRegistration`
+  event, plus GA4 `sign_up` / `generate_lead` with `method: webinar_form` when GA4 is on. Founding signups keep
+  firing `Lead` + `CompleteRegistration`, so a webinar ad set can optimise on the custom conversion.
+- Share links add `utm_source=referral&utm_medium=share&utm_campaign=<webinar id>`.
+- Adding the next webinar: add an entry to `WEBINARS`, add its row in the Webinars sheet, rebuild and push.
+
 ## Pricing
 
 - **Starter (free for good):** ML Foundations, its project, the ML Playground and the YouTube lessons. It is the way

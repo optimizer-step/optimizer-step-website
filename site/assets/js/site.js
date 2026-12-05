@@ -811,7 +811,10 @@
     track: track,
     trackConversion: trackConversion,
     openSignup: openSignup,
-    stats: function () { return currentStats; }
+    stats: function () { return currentStats; },
+    attribution: attributionPayload,
+    suggestEmail: suggestEmail,
+    fetchJSON: fetchJSON
   };
 
   captureAttribution();

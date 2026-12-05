@@ -20,7 +20,7 @@ SITE = {
     "videos": "120+",
     "capacity": 100,
     # planned_price / price_* are filled in from PRICE_TIERS further down.
-    "policy_updated": "20 November 2026",
+    "policy_updated": "6 December 2026",
     # Meta Business settings > Brand safety > Domains: proves to Meta that the Optimizer Step
     # business portfolio owns optimizerstep.com. Keep it in <head> on the home page.
     "facebook_domain_verification": "jmv9t7o5fqeidwmqgq9tad9666v746",
@@ -734,3 +734,43 @@ GUIDE = {
          "then a question-answering system over your own documents. Each one teaches a new stage of the roadmap."),
     ],
 }
+
+# ---------------------------------------------------------------------------
+# Free webinars (added 6 Dec 2026). /webinar/ shows the next one that has not ended; registrations go to the
+# "Webinar signups" sheet through the same Apps Script backend (kind "webinar"; the webinar's row in the
+# "Webinars" sheet must have the same id). Times are IST. Keep every promise deliverable: the notebook,
+# the certificate and the quiz prize.
+WEBINARS = [
+    {
+        "id": "first-ml-model-2026-12-19",
+        "announced": "2026-12-06",
+        "title": "Build your first machine learning model, live",
+        "start": "2026-12-19T11:00:00+05:30",
+        "minutes": 75,
+        "where": "YouTube Live",
+        "language": "Hinglish (Hindi and English), with code in English",
+        "lead": ("In about an hour we go from a raw dataset to a model that makes real predictions, typed line by line in "
+                 "free Google Colab. Before every run you predict the result in the chat, then we see the real numbers."),
+        "agenda": [
+            ("What a model actually learns", "One picture and a few lines of code: what training really changes, without the jargon."),
+            ("Load and look at real data", "Open a real dataset in Colab and spot the patterns a model could use."),
+            ("Train, validation and test data", "Split the data the honest way, and see what goes wrong when you skip that step."),
+            ("Train two models and compare", "Predict the score in the chat first, then run it: a simple model, then a better one."),
+            ("Test it and make a prediction", "Score the final model once on the test data, then predict a new example live."),
+            ("Questions and a live quiz", "Ask anything. Then five quick questions: the top 3 scores win Pro."),
+        ],
+        "audience": ("Students, beginners and working professionals who want to see how machine learning really works. "
+                     "Basic Python helps, but you can follow along without it: we type every line together."),
+        "needs": "A laptop or computer with a browser, and a Google account for Colab (free). On a phone you can watch, but coding along is hard.",
+        "gets": [
+            "The live session, with your questions answered",
+            "The notebook we build, by email after the session",
+            "A certificate of attendance if you join live and submit the quiz",
+            "Reminders and the live link by email (and on WhatsApp if you choose)",
+        ],
+        "prize": ("The top 3 scores in the live quiz win Optimizer Step Pro free (planned price ₹4,999): All Tracks, a live "
+                  "Q&A every month for 12 months and written feedback on your track projects. Pro starts when the tracks open."),
+        "prize_rules": ("Register with the email you use for the quiz. One prize per person. Ties go to the earliest correct "
+                        "submission. Winners are announced live and emailed within 2 days."),
+    },
+]

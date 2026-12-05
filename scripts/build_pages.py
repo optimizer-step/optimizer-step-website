@@ -21,7 +21,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from datetime import date
+import urllib.parse
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +51,7 @@ SKILL_COMPANIES = content.SKILL_COMPANIES
 SKILLS_CHECKED = content.SKILLS_CHECKED
 SKILLS_POSTS_READ = content.SKILLS_POSTS_READ
 GUIDE = content.GUIDE
+WEBINARS = getattr(content, "WEBINARS", [])
 TRACK_BY_ID = {t["id"]: t for t in TRACKS}
 LAB_BY_SLUG = {lab["slug"]: lab for lab in LABS}
 URL = SITE["url"]
@@ -389,7 +391,7 @@ def jsonld(nodes: list[dict]) -> str:
 THEME_BOOT = ('<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("optimizerstep-theme-v1")==="light")'
               'document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>')
 
-NAV = [("/courses/", "Courses", "courses"), ("/playground/", "Playground", "playground"), ("/pricing/", "Pricing", "pricing"), ("/#instructor", "Instructor", None), ("/#faq", "FAQ", None)]
+NAV = [("/webinar/", "Free webinar", "webinar"), ("/courses/", "Courses", "courses"), ("/playground/", "Playground", "playground"), ("/pricing/", "Pricing", "pricing"), ("/#instructor", "Instructor", None), ("/#faq", "FAQ", None)]
 
 
 def header(section: str | None) -> str:
@@ -420,7 +422,7 @@ def footer() -> str:
       <p>{e(SITE["tagline"])} Hands-on AI and machine learning courses from the Optimizer Step YouTube channel.</p>
       <ul class="social-row" aria-label="Optimizer Step on social media">{social_links("footer")}</ul>
     </div>
-    <div class="footer-col"><h2>Learn</h2><ul><li><a href="/courses/">All courses</a></li><li><a href="/{GUIDE["slug"]}/">AI &amp; ML roadmap</a></li><li><a href="/playground/">ML Playground</a></li><li><a href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="footer">Free YouTube lessons</a></li></ul></div>
+    <div class="footer-col"><h2>Learn</h2><ul><li><a href="/webinar/">Free live webinar</a></li><li><a href="/courses/">All courses</a></li><li><a href="/{GUIDE["slug"]}/">AI &amp; ML roadmap</a></li><li><a href="/playground/">ML Playground</a></li><li><a href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="footer">Free YouTube lessons</a></li></ul></div>
     <div class="footer-col"><h2>Tracks</h2><ul>{track_links}</ul></div>
     <div class="footer-col"><h2>Optimizer Step</h2><ul><li><a href="/#instructor">Meet the instructor</a></li><li><a href="/#faq">FAQ</a></li><li><a href="mailto:{e(SITE["email"])}">Contact: {e(SITE["email"])}</a></li><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms</a></li></ul></div>
   </div>
@@ -1134,6 +1136,7 @@ def page_privacy() -> dict:
     <thead><tr><th>When</th><th>What</th></tr></thead>
     <tbody>
       <tr><td>You claim a founding seat or join the waitlist</td><td>Your name, email address, chosen track and experience level, the page you signed up on and whether you used a phone or a computer.</td></tr>
+      <tr><td>You register for a free webinar</td><td>Your name, email address and experience level, the topic you'd like covered if you write one, your WhatsApp number if you tick "Also remind me on WhatsApp", which webinar you registered for, the page you registered on and whether you used a phone or a computer. If you take the live quiz, your answers and score.</td></tr>
       <tr><td>You arrive from an ad, email or another website</td><td>The campaign details in the link (such as utm_source, utm_campaign, or an ad click ID like gclid or fbclid), the website that sent you and the first page you saw. We attach these to your signup so we know which channels bring students.</td></tr>
       <tr><td>You use the site</td><td>The Meta Pixel (see "Advertising and analytics tools" below) records the pages you view, actions such as opening the signup form or signing up, the ad that brought you, and device and browser details.</td></tr>
       <tr><td>You email us</td><td>Your email address and whatever you choose to write.</td></tr>
@@ -1144,23 +1147,25 @@ def page_privacy() -> dict:
   <h2>Why we use it</h2>
   <ul>
     <li>To reserve your founding seat or waitlist place and send your confirmation.</li>
+    <li>To run the free webinars you register for: the confirmation, the live link, reminders, the notebook afterwards, the quiz results, certificates and prizes.</li>
+    <li>To send you webinar reminders on WhatsApp, only if you ticked that box. We use your number for nothing else.</li>
     <li>To email you about the courses: start dates, access details and course updates.</li>
     <li>To understand which channels and ads bring students, and to improve the site.</li>
     <li>To show visitors short notices about recent signups, such as "Founding seat #23 claimed: a Python learner picked NLP &amp; Transformers, 5 minutes ago". They show a seat number, the track, the experience level and roughly how long ago the seat was claimed, never your name or your email. Email us if you would like your seat left out of these notices.</li>
   </ul>
-  <p>We process your signup details because you ask us to reserve a seat and agree to these uses when you sign up. You can withdraw that consent at any time (see "Your rights").</p>
+  <p>We process your signup and registration details because you ask us to reserve a seat or a webinar place and agree to these uses when you sign up. You can withdraw that consent at any time (see "Your rights").</p>
 
   <h2>Where it is stored and who can see it</h2>
-  <p>Signups are stored in Google Sheets in our Google Workspace account, and confirmation emails are sent through Google (Gmail). Only Optimizer Step can see your details. We share data only with the service providers that run these tools for us, or when the law requires it.</p>
+  <p>Signups and webinar registrations are stored in Google Sheets in our Google Workspace account, and confirmation emails are sent through Google (Gmail). If you ask for WhatsApp reminders, we send them from our WhatsApp Business account, run by Meta. The webinars are streamed on YouTube, so anything you write in the live chat follows YouTube's own terms and privacy policy. Only Optimizer Step can see your details. We share data only with the service providers that run these tools for us, or when the law requires it.</p>
   <h2>Advertising and analytics tools</h2>
-  <p>We use the <strong>Meta Pixel</strong> (Meta Platforms, which runs Instagram and Facebook) to measure our Instagram and Facebook ads and show them to people likely to be interested. It receives the pages you view and actions such as signing up, together with your browser and device details. When you sign up, it also receives a scrambled (hashed) copy of your email address and name, so Meta can match the signup to its ads without us sending the plain details. Meta processes this data under its own privacy policy. You can limit ad tracking in your Meta ad preferences and in your browser's privacy settings.</p>
+  <p>We use the <strong>Meta Pixel</strong> (Meta Platforms, which runs Instagram and Facebook) to measure our Instagram and Facebook ads and show them to people likely to be interested. It receives the pages you view and actions such as signing up or registering for a webinar, together with your browser and device details. When you sign up or register, it also receives a scrambled (hashed) copy of your email address and name, so Meta can match the signup to its ads without us sending the plain details. Meta processes this data under its own privacy policy. You can limit ad tracking in your Meta ad preferences and in your browser's privacy settings.</p>
   <p>Google Analytics, Google Ads and Microsoft Clarity are not switched on. If we add them, we will list them here first.</p>
 
   <h2>Cookies and local storage</h2>
-  <p>The site stores a few small items in your browser: your light/dark theme choice, the campaign that brought you (for up to 90 days), which signup notices you have already seen or closed (for the current visit only) and, after you sign up, your first name and seat number so the site can recognise you. The Meta Pixel sets its own cookie (_fbp) to recognise your browser between visits. You can clear or block all of this at any time in your browser settings.</p>
+  <p>The site stores a few small items in your browser: your light/dark theme choice, the campaign that brought you (for up to 90 days), which signup notices you have already seen or closed (for the current visit only) and, after you sign up or register, your first name and your seat number or webinar so the site can recognise you. The Meta Pixel sets its own cookie (_fbp) to recognise your browser between visits. You can clear or block all of this at any time in your browser settings.</p>
 
   <h2>How long we keep it</h2>
-  <p>We keep your signup details while the founding cohort and the courses you signed up for are running. We delete them sooner if you ask.</p>
+  <p>We keep your signup details while the founding cohort and the courses you signed up for are running. We keep webinar registrations for up to 12 months after the webinar, so we can tell you about later webinars and courses. WhatsApp numbers are deleted within 30 days after the webinar. We delete any of it sooner if you ask.</p>
 
   <h2>Your rights</h2>
   <p>Under India's Digital Personal Data Protection Act, 2023, you can ask us to:</p>
@@ -1198,7 +1203,7 @@ def page_terms() -> dict:
   {breadcrumbs([("Home", "/"), ("Terms", None)])}
   <h1>Terms of use</h1>
   <p class="updated">Last updated: {e(SITE["policy_updated"])}</p>
-  <p>These terms cover your use of www.optimizerstep.com and the Founding {cap} offer. By using the site or claiming a seat, you agree to them.</p>
+  <p>These terms cover your use of www.optimizerstep.com, the Founding {cap} offer and our free webinars. By using the site, claiming a seat or registering for a webinar, you agree to them.</p>
 
   <h2>The Founding {cap} offer</h2>
   <ul>
@@ -1207,6 +1212,15 @@ def page_terms() -> dict:
     <li>One seat per person and per email address. Seats are personal and cannot be sold or transferred.</li>
     <li>Signups after the first {cap} join the waitlist. Joining the waitlist does not guarantee a seat.</li>
     <li>We may cancel seats claimed with fake details, automated signups or multiple addresses for one person.</li>
+  </ul>
+
+  <h2>Free webinars</h2>
+  <ul>
+    <li>Webinars are free and need no payment details. The live link is for registered students; please don't share it in bulk.</li>
+    <li>Webinars stream publicly on the Optimizer Step YouTube channel and the replay stays there. Your name and messages in the YouTube live chat may appear in the stream and the replay.</li>
+    <li>We may move or cancel a webinar. If we do, we will email everyone registered.</li>
+    <li>A certificate of attendance goes to people who join live and submit the live quiz with the email they registered with.</li>
+    <li>Quiz prizes: when a webinar page offers a prize, the top 3 quiz scores win it. Ties go to the earliest correct submission. One prize per person, and one entry per person and email address. Prizes are personal, can't be transferred or exchanged for cash, and Pro prizes start when the tracks open. We announce winners live and email them within 2 days. We may disqualify entries made with fake details, several addresses or outside help during the quiz.</li>
   </ul>
 
   <h2>Course availability</h2>
@@ -1296,6 +1310,287 @@ def page_welcome() -> dict:
         "noindex": True,
         "marketing": False,
     }
+
+
+# --------------------------------------------------------------------------- free webinars
+
+IST = timezone(timedelta(hours=5, minutes=30))
+EXPERIENCES = ["Just starting", "Know some Python", "Building ML projects"]  # same list as the backend
+
+
+def webinar_start(w: dict) -> datetime:
+    return datetime.fromisoformat(w["start"])
+
+
+def webinar_end(w: dict) -> datetime:
+    return webinar_start(w) + timedelta(minutes=w["minutes"])
+
+
+def next_webinar() -> dict | None:
+    """The first webinar that hasn't ended when the site is built; the last one if all have ended."""
+    ordered = sorted(WEBINARS, key=webinar_start)
+    now = datetime.now(timezone.utc)
+    for w in ordered:
+        if webinar_end(w) > now:
+            return w
+    return ordered[-1] if ordered else None
+
+
+def clock(d: datetime) -> str:
+    return d.strftime("%I:%M %p").lstrip("0")
+
+
+def webinar_when(w: dict) -> tuple[str, str, str]:
+    """('Saturday 19 December 2026', '11:00 AM–12:15 PM IST', 'Sat 19 Dec')"""
+    s, en = webinar_start(w).astimezone(IST), webinar_end(w).astimezone(IST)
+    return f"{s:%A} {s.day} {s:%B %Y}", f"{clock(s)}–{clock(en)} IST", f"{s:%a} {s.day} {s:%b}"
+
+
+def webinar_calendar_text(w: dict) -> tuple[str, str, str]:
+    title = f'{w["title"]} (Optimizer Step, free webinar)'
+    details = (f'Free live webinar on {w["where"]}. The live link comes by email before we start. '
+               f"Details: {URL}/webinar/")
+    return title, details, f'{w["where"]} (link by email)'
+
+
+def gcal_link(w: dict) -> str:
+    fmt = "%Y%m%dT%H%M%SZ"
+    s, en = webinar_start(w).astimezone(timezone.utc), webinar_end(w).astimezone(timezone.utc)
+    title, details, where = webinar_calendar_text(w)
+    query = urllib.parse.urlencode({"action": "TEMPLATE", "text": title, "dates": f"{s:{fmt}}/{en:{fmt}}",
+                                    "details": details, "location": where}, safe="/", quote_via=urllib.parse.quote)
+    return "https://calendar.google.com/calendar/render?" + query
+
+
+def webinar_ics(w: dict) -> str:
+    """An iCalendar file (Apple Calendar, Outlook, Google) with a 30-minute alarm."""
+    fmt = "%Y%m%dT%H%M%SZ"
+    s, en = webinar_start(w).astimezone(timezone.utc), webinar_end(w).astimezone(timezone.utc)
+    title, details, where = webinar_calendar_text(w)
+
+    def esc(text: str) -> str:
+        return text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+    def fold(line: str) -> str:  # RFC 5545: lines over 75 octets continue on the next line after a space
+        parts = [line[:73]] + [line[i:i + 72] for i in range(73, len(line), 72)]
+        return "\r\n ".join(parts)
+
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Optimizer Step//Webinars//EN", "CALSCALE:GREGORIAN",
+             "METHOD:PUBLISH", "BEGIN:VEVENT", f'UID:{w["id"]}@optimizerstep.com',
+             f'DTSTAMP:{w.get("announced", "2026-12-06").replace("-", "")}T000000Z', f"DTSTART:{s:{fmt}}", f"DTEND:{en:{fmt}}",
+             "SUMMARY:" + esc(title), "DESCRIPTION:" + esc(details), "LOCATION:" + esc(where), f"URL:{URL}/webinar/",
+             "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(w["title"]), "TRIGGER:-PT30M", "END:VALARM",
+             "END:VEVENT", "END:VCALENDAR"]
+    return "\r\n".join(fold(line) for line in lines) + "\r\n"
+
+
+def webinar_form(w: dict) -> str:
+    chips = "".join(
+        f'<label class="chip"><input type="radio" name="experience" value="{e(x)}"{" required" if i == 0 else ""} '
+        f'aria-describedby="w-experience-error"><span>{e(x)}</span></label>'
+        for i, x in enumerate(EXPERIENCES)
+    )
+    _, _, day_short = webinar_when(w)
+    when = f"{day_short}, {clock(webinar_start(w).astimezone(IST))} IST"
+    return f"""<form class="signup-form" data-webinar-form data-webinar-id="{e(w["id"])}" data-webinar-title="{e(w["title"])}" data-webinar-when="{e(when)}" novalidate>
+  <p class="form-note" data-webinar-note hidden></p>
+  <div class="field">
+    <label for="w-name">Your name</label>
+    <input id="w-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Your full name" aria-describedby="w-name-error">
+    <p class="field-error" id="w-name-error" data-error-for="name" hidden></p>
+  </div>
+  <div class="field">
+    <label for="w-email">Email address</label>
+    <input id="w-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required maxlength="254" placeholder="you@example.com" aria-describedby="w-email-hint w-email-error">
+    <p class="field-hint" id="w-email-hint">We'll send the live link, the reminders and the notebook here.</p>
+    <p class="field-suggest" data-email-suggest hidden>Did you mean <button type="button"></button>?</p>
+    <p class="field-error" id="w-email-error" data-error-for="email" hidden></p>
+  </div>
+  <label class="check-field"><input type="checkbox" name="wa_optin" value="yes" data-wa-toggle aria-controls="w-wa-field"><span>Also remind me on WhatsApp</span></label>
+  <div class="field" id="w-wa-field" data-wa-field hidden>
+    <label for="w-whatsapp">WhatsApp number</label>
+    <input id="w-whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="98765 43210" aria-describedby="w-whatsapp-hint w-whatsapp-error">
+    <p class="field-hint" id="w-whatsapp-hint">Indian numbers: just the 10 digits. Other countries: start with + and the country code. We only send messages about this webinar.</p>
+    <p class="field-error" id="w-whatsapp-error" data-error-for="whatsapp" hidden></p>
+  </div>
+  <fieldset class="field">
+    <legend>Your experience</legend>
+    <div class="chip-row">{chips}</div>
+    <p class="field-error" id="w-experience-error" data-error-for="experience" hidden></p>
+  </fieldset>
+  <div class="field">
+    <label for="w-idea">Anything you'd like me to cover? <span class="optional">(optional)</span></label>
+    <input id="w-idea" name="idea" type="text" maxlength="200" placeholder="For example: how do I pick a model?">
+  </div>
+  <div class="hp" aria-hidden="true"><label for="w-company">Company</label><input id="w-company" type="text" name="company" tabindex="-1" autocomplete="off"></div>
+  <p class="form-error" data-form-error role="alert" hidden></p>
+  <button class="button button-primary button-block" type="submit" data-submit><span>Register free</span> <span class="arrow" aria-hidden="true">→</span></button>
+  <ul class="trust-row"><li>Free</li><li>No payment details</li><li>Takes 20 seconds</li></ul>
+  <p class="form-fineprint">We'll email you the live link, the reminders and the notebook, and now and then news about Optimizer Step courses. Unsubscribe any time. See the <a href="/privacy/">privacy policy</a> and <a href="/terms/">terms</a>.</p>
+</form>"""
+
+
+def webinar_done(w: dict) -> str:
+    return f"""<div class="webinar-done" data-webinar-done data-from="{e(SITE["email"])}" hidden tabindex="-1">
+  <div class="success-icon" aria-hidden="true">✓</div>
+  <h3 data-done-heading>You're registered!</h3>
+  <p data-done-text>Your confirmation is on its way from {e(SITE["email"])}. Add the session to your calendar so you don't miss it.</p>
+  <div class="done-actions">
+    <a class="button button-primary button-block" href="{e(gcal_link(w))}" target="_blank" rel="noopener" data-outbound="webinar-calendar">Add to Google Calendar</a>
+    <a class="button button-outline button-block" href="/webinar/{e(w["id"])}.ics" download data-calendar-file>Apple or Outlook calendar (.ics)</a>
+  </div>
+  <p class="done-share-title">Learning with a friend helps. Invite one:</p>
+  <div class="share-row"><a class="button button-outline" data-share="whatsapp" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><a class="button button-outline" data-share="x" data-via="{e(SITE.get("x_handle", "").lstrip("@"))}" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener">X</a><a class="button button-outline" data-share="linkedin" href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a><button class="button button-outline" type="button" data-share="copy">Copy link</button><button class="button button-outline" type="button" data-share="native" hidden>Share</button></div>
+  <button class="text-button" type="button" data-register-another>Register someone else</button>
+</div>"""
+
+
+def webinar_faqs(w: dict) -> list[tuple[str, str]]:
+    day, time_range, _ = webinar_when(w)
+    return [
+        ("Is the webinar really free?", "Yes. It is free, with no payment details. Registering tells us where to send the live link, "
+                                        "the reminders and the notebook."),
+        ("When and where is it?", f"{e(day)}, {e(time_range)}, live on the Optimizer Step YouTube channel. Registered students "
+                                  "get the link by email before we start."),
+        ("Will there be a recording?", "Yes. The replay stays on the Optimizer Step YouTube channel, and registered students get the link "
+                                       "and the notebook by email. Join live if you can: the quiz, the certificate and the prizes are for "
+                                       "people who attend live."),
+        ("Do I need to install anything?", "No. We use Google Colab, which runs in your browser. You only need a free Google account. "
+                                           "A laptop or computer works best."),
+        ("Do I need to know Python?", "It helps, but it isn't required. We type every line together and explain what each one does."),
+        ("What language is it in?", e(w["language"]) + "."),
+        ("How does the quiz prize work?", e(w["prize"]) + " " + e(w["prize_rules"])),
+        ("What happens to my details?", "We use them to send the webinar emails, WhatsApp reminders if you ask for them, and now and then "
+                                        "news about Optimizer Step courses. Unsubscribe any time. See the "
+                                        '<a class="text-link" href="/privacy/">privacy policy</a>.'),
+    ]
+
+
+def page_webinar() -> dict | None:
+    w = next_webinar()
+    if not w:
+        return None
+    day, time_range, day_short = webinar_when(w)
+    start_ist = webinar_start(w).astimezone(IST)
+    agenda = "".join(f"<li><h3>{e(t)}</h3><p>{e(x)}</p></li>" for t, x in w["agenda"])
+    gets = "".join(f"<li>{e(g)}</li>" for g in w["gets"])
+    faqs = webinar_faqs(w)
+    url = f"{URL}/webinar/"
+    event_schema = {
+        "@type": "EducationEvent",
+        "@id": f"{url}#event",
+        "name": w["title"],
+        "description": w["lead"],
+        "startDate": webinar_start(w).isoformat(),
+        "endDate": webinar_end(w).isoformat(),
+        "eventStatus": "https://schema.org/EventScheduled",
+        "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+        "location": {"@type": "VirtualLocation", "url": url},
+        "image": [f"{URL}/assets/img/og-image.jpg"],
+        "organizer": {"@id": ORG_ID},
+        "performer": {"@id": PERSON_ID},
+        "isAccessibleForFree": True,
+        "inLanguage": ["hi", "en"],
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR", "availability": "https://schema.org/InStock",
+                   "url": url, "validFrom": f"{TODAY}T00:00:00+05:30"},
+    }
+    faq_schema = {
+        "@type": "FAQPage",
+        "@id": f"{url}#faq",
+        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": strip_tags(html.unescape(a))}} for q, a in faqs],
+    }
+    cap = SITE["capacity"]
+    body = f"""
+<section class="container page-hero webinar-hero">
+  {breadcrumbs([("Home", "/"), ("Free webinar", None)])}
+  <p class="eyebrow" style="margin-top:28px">Free live webinar · ₹0</p>
+  <h1>{e(w["title"])}</h1>
+  <p class="lead">{e(w["lead"])}</p>
+  <ul class="webinar-facts" aria-label="When, where and price">
+    <li><span>When</span><strong>{e(day)}</strong><small>{e(time_range)} <span class="countdown" data-webinar-countdown data-start="{e(webinar_start(w).isoformat())}" data-end="{e(webinar_end(w).isoformat())}"></span></small></li>
+    <li><span>Where</span><strong>{e(w["where"])}</strong><small>Link by email before we start</small></li>
+    <li><span>Price</span><strong>Free</strong><small>No payment details</small></li>
+  </ul>
+  <div class="hero-actions" data-hero-cta><a class="button button-primary" href="#register">Register free <span class="arrow" aria-hidden="true">→</span></a><a class="button button-outline" href="#agenda">See the plan</a></div>
+</section>
+<section class="container" id="agenda" aria-labelledby="agenda-title">
+  <div class="track-layout">
+    <div>
+      <div class="content-block">
+        <h2 class="subhead" id="agenda-title">What we'll do, live</h2>
+        <ol class="module-list">{agenda}</ol>
+        <div class="project-card"><span class="eyebrow">Live quiz prize</span><h3>The top 3 win Optimizer Step Pro</h3><p>{e(w["prize"])}</p><p class="muted">{e(w["prize_rules"])}</p></div>
+      </div>
+    </div>
+    <aside class="side-card" aria-label="Webinar details">
+      <h2>Details</h2>
+      <dl>
+        <div><dt>When</dt><dd>{e(day)}, {e(time_range)}</dd></div>
+        <div><dt>Where</dt><dd>{e(w["where"])}. The link comes by email.</dd></div>
+        <div><dt>Language</dt><dd>{e(w["language"])}</dd></div>
+        <div><dt>Who it's for</dt><dd>{e(w["audience"])}</dd></div>
+        <div><dt>You need</dt><dd>{e(w["needs"])}</dd></div>
+        <div><dt>Price</dt><dd><strong>Free</strong>: ₹0, no payment details</dd></div>
+      </dl>
+      <a class="button button-primary button-block" href="#register">Register free</a>
+      <p class="form-fineprint" style="margin-top:12px">Taught by {e(SITE["instructor"])}, creator of the Optimizer Step YouTube channel.</p>
+    </aside>
+  </div>
+</section>
+<section class="section offer-section" id="register" aria-labelledby="register-title" style="margin-top:96px">
+  <div class="container offer-grid">
+    <div class="offer-copy">
+      <span class="eyebrow">Free · {e(day_short)}, {e(clock(start_ist))} IST</span>
+      <h2 id="register-title">Save your <em>free spot.</em></h2>
+      <p>It takes 20 seconds. Here's what you get:</p>
+      <ul class="check-list">{gets}</ul>
+    </div>
+    <div class="offer-card" data-webinar-card>
+      <div class="offer-top"><span class="offer-icon" aria-hidden="true">●</span><span>Free live webinar</span></div>
+      <div class="price"><strong>₹0</strong><span>{e(day_short)} · {e(clock(start_ist))} IST</span></div>
+      <p class="offer-sub" data-webinar-status>Register to get the live link, the reminders and the notebook.</p>
+      {webinar_form(w)}
+      {webinar_done(w)}
+    </div>
+  </div>
+</section>
+<section class="section container faq-section" id="faq" aria-labelledby="webinar-faq-title">
+  <div class="faq-aside"><span class="eyebrow">Free webinar</span><h2 id="webinar-faq-title">Questions about the webinar.</h2><p>Anything else? Email <a class="text-link" href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a>.</p></div>
+  {faq_list(faqs)}
+</section>
+<section class="section-tight container" aria-labelledby="after-title" style="padding-bottom:100px">
+  <div class="webinar-after">
+    <div>
+      <span class="eyebrow">After the webinar</span>
+      <h2 id="after-title">Keep going with a free founding seat.</h2>
+      <p>The first {cap} students get all four launch tracks free: ML Foundations, Deep Learning &amp; Vision, NLP &amp; Transformers and Build with RAG. No payment details.</p>
+      {seat_meter()}
+    </div>
+    <div class="hero-actions">{cta("Claim my free seat", "webinar-after")}<a class="button button-outline" href="/courses/">See the courses</a></div>
+  </div>
+</section>
+"""
+    crumbs = [("Home", "/"), ("Free webinar", "/webinar/")]
+    return {
+        "path": "/webinar/",
+        "out": "webinar/index.html",
+        "title": f'{w["title"]}: free webinar, {day_short} | Optimizer Step',
+        "og_title": f'Free live webinar: {w["title"]} ({day_short}, {clock(start_ist)} IST)',
+        "description": f'Free live webinar, {day}, {time_range}. {w["lead"]}'[:300],
+        "body": body,
+        "section": "webinar",
+        "scripts": ["webinar"],
+        "marketing": False,
+        "schema": [org_schema(), person_schema(), event_schema, faq_schema, breadcrumb_schema(crumbs)],
+        "body_attrs": f'data-webinar-page="{e(w["id"])}"',
+    }
+
+
+def write_webinar_files() -> None:
+    folder = OUT / "webinar"
+    folder.mkdir(parents=True, exist_ok=True)
+    for w in WEBINARS:
+        (folder / f'{w["id"]}.ics').write_bytes(webinar_ics(w).encode("utf-8"))
 
 
 def page_404() -> dict:
@@ -1621,10 +1916,14 @@ def build() -> int:
     copy_assets(stage)
     pages = [page_home(), page_courses(), page_pricing(), *[page_track(t) for t in TRACKS], *[page_new_course(c) for c in NEW_COURSES], page_guide(), page_playground(), *[page_lab(lab) for lab in LABS],
              page_privacy(), page_terms(), page_welcome(), page_404()]
+    webinar = page_webinar()
+    if webinar:
+        pages.insert(1, webinar)
     for page in pages:
         target = OUT / page["out"]
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(compact_html(layout(page)), encoding="utf-8")
+    write_webinar_files()
     write_meta_files(pages)
     problems = check_links()
     endpoint = config_endpoint()

@@ -9,6 +9,7 @@
  *        recent: up to 6 signups from the last 72 hours, newest first, for the site's
  *                "seat claimed" notices: { seat, status, track, exp, ago }. No names or emails,
  *                ever. exp is the index of the experience level, ago is whole minutes in seconds.
+ *   GET  <web app URL>?action=webinar&id=<webinar id> -> { ok, id, registered }  (count only, no names)
  *   POST <web app URL>                -> { ok, accepted, duplicate, status, seat, claimed, capacity, remaining, open }
  *        body: JSON sent as text/plain (no CORS preflight)
  *        { name, email, track, experience, company (honeypot), page, device, elapsedMs, attribution: {...} }
@@ -21,6 +22,12 @@
  * To exclude a row from the counts (a test or spam entry), change its Status to "removed".
  * Flags column: "no-notice" keeps a signup out of the site's notices (for students who ask),
  * "test" keeps it out of the notices and the 24-hour count; "fast-submit" is set automatically.
+ *
+ * Free webinars (the site's /webinar/ page) post { kind: "webinar", webinar, name, email, experience,
+ * idea, whatsapp, wa_optin, ... } to the same URL. Registrations go to the "Webinar signups" sheet,
+ * one row per person per webinar; each webinar is a row in the "Webinars" sheet (run setupWebinars()
+ * once). webinarReminderTick() sends queued confirmations, the 24-hour and 1-hour reminders and the
+ * replay email; give it a time-driven trigger every 15 minutes (Triggers page in the editor).
  *
  * @OnlyCurrentDoc
  */
@@ -91,6 +98,12 @@ function doGet(e) {
         })
       });
     }
+    if (action === 'webinar') {
+      const id = clean_(e.parameter.id, 80);
+      const webinar = webinarById_(id);
+      if (!webinar) return json_({ ok: false, error: 'Unknown webinar.' });
+      return json_({ ok: true, id: id, registered: countWebinarSignups_(id) });
+    }
     if (action === 'health') return json_({ ok: true, time: new Date().toISOString() });
     return json_({ ok: false, error: 'Unknown action.' });
   } catch (err) {
@@ -111,6 +124,8 @@ function doPost(e) {
   if (String(data.company || '').trim()) {
     return json_({ ok: true, accepted: true, duplicate: false, status: 'founding', seat: 0 });
   }
+
+  if (data.kind === 'webinar') return webinarPost_(data);
 
   const entry = validate_(data);
   if (entry.error) return json_({ ok: false, error: entry.error, field: entry.field });
@@ -544,4 +559,491 @@ function sendConfirmation_(entry, result, settings) {
     name: settings.from_name,
     replyTo: settings.reply_to
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* Free webinars                                                       */
+/* ------------------------------------------------------------------ */
+
+const WEBINARS_SHEET = 'Webinars';
+const WEBINAR_SIGNUPS_SHEET = 'Webinar signups';
+const WEBINAR_HEADERS = [
+  'ID', 'Title', 'Start (IST)', 'Minutes', 'Status', 'Live URL', 'Replay URL', 'Notebook URL', 'Prize', 'Notes'
+];
+const WCOL = WEBINAR_HEADERS.reduce(function (map, header, index) { map[header] = index + 1; return map; }, {});
+const WS_HEADERS = [
+  'Timestamp', 'Status', 'Webinar', 'Name', 'Email', 'Experience', 'WhatsApp', 'WhatsApp opt-in', 'Question',
+  'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'Click ID',
+  'Referrer', 'Landing page', 'First touch', 'Signup page', 'Device',
+  'Confirmation', '24h reminder', '1h reminder', 'Replay email', 'Flags'
+];
+const WSCOL = WS_HEADERS.reduce(function (map, header, index) { map[header] = index + 1; return map; }, {});
+const FIRST_WEBINAR = {
+  id: 'first-ml-model-2026-12-19',
+  title: 'Build your first machine learning model, live',
+  start: '2026-12-19T11:00:00+05:30',
+  minutes: 75,
+  prize: 'The top 3 quiz scores win Optimizer Step Pro free.'
+};
+const TZ = 'Asia/Kolkata';
+const MAIL_RESERVE = 10; // reminders stop here so new registrations still get their confirmation today
+const WHATSAPP_KEEP_DAYS = 30;
+
+// Run once from the editor: adds the Webinars and Webinar signups sheets and the first webinar.
+function setupWebinars() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let list = ss.getSheetByName(WEBINARS_SHEET);
+  if (!list) list = ss.insertSheet(WEBINARS_SHEET);
+  list.getRange(1, 1, 1, WEBINAR_HEADERS.length).setValues([WEBINAR_HEADERS]).setFontWeight('bold')
+    .setBackground('#101522').setFontColor('#ffffff');
+  list.setFrozenRows(1);
+  list.getRange('C:C').setNumberFormat('ddd dd mmm yyyy, hh:mm');
+  if (!webinarRow_(list, FIRST_WEBINAR.id)) {
+    const values = {};
+    values['ID'] = FIRST_WEBINAR.id;
+    values['Title'] = FIRST_WEBINAR.title;
+    values['Start (IST)'] = new Date(FIRST_WEBINAR.start);
+    values['Minutes'] = FIRST_WEBINAR.minutes;
+    values['Status'] = 'scheduled';
+    values['Prize'] = FIRST_WEBINAR.prize;
+    values['Notes'] = 'Status: scheduled, closed (no new registrations) or cancelled. Paste the YouTube live link in Live URL once it is scheduled; Replay URL sends the replay email.';
+    list.appendRow(WEBINAR_HEADERS.map(function (h) { return values[h] === undefined ? '' : values[h]; }));
+  }
+  const listWidths = { ID: 220, Title: 320, 'Start (IST)': 170, 'Live URL': 260, 'Replay URL': 260, 'Notebook URL': 260, Prize: 300, Notes: 420 };
+  Object.keys(listWidths).forEach(function (h) { list.setColumnWidth(WCOL[h], listWidths[h]); });
+
+  let sheet = ss.getSheetByName(WEBINAR_SIGNUPS_SHEET);
+  if (!sheet) sheet = ss.insertSheet(WEBINAR_SIGNUPS_SHEET);
+  sheet.getRange(1, 1, 1, WS_HEADERS.length).setValues([WS_HEADERS]).setFontWeight('bold')
+    .setBackground('#101522').setFontColor('#ffffff');
+  sheet.setFrozenRows(1);
+  sheet.getRange('A:A').setNumberFormat('dd mmm yyyy, hh:mm');
+  sheet.getRange('G:G').setNumberFormat('@');
+  const widths = { Timestamp: 150, Status: 100, Webinar: 210, Name: 170, Email: 230, Experience: 150, WhatsApp: 140, Question: 260, 'Landing page': 220, 'First touch': 220 };
+  Object.keys(widths).forEach(function (h) { sheet.setColumnWidth(WSCOL[h], widths[h]); });
+
+  CacheService.getScriptCache().remove('webinars');
+  Logger.log('Webinar sheets ready. Emails left today: ' + MailApp.getRemainingDailyQuota());
+  return 'Webinar sheets ready';
+}
+
+function webinarPost_(data) {
+  const entry = validateWebinar_(data);
+  if (entry.error) return json_({ ok: false, error: entry.error, field: entry.field });
+  const webinar = webinarById_(entry.webinar);
+  if (!webinar) return json_({ ok: false, error: 'This webinar is not open for registration. Please reload the page.' });
+  if (webinar.status === 'cancelled' || webinar.status === 'closed') {
+    return json_({ ok: false, error: 'Registration for this webinar has closed. Watch our YouTube channel for the next one.' });
+  }
+  if (isFlooded_()) return json_({ ok: false, error: 'Lots of people are registering right now. Please try again in a minute.' });
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return json_({ ok: false, error: 'The server is busy. Please try again.' });
+  let result;
+  try {
+    const sheet = webinarSignupsSheet_();
+    const existing = findWebinarSignup_(sheet, entry.webinar, entry.email);
+    if (existing) {
+      // Someone who registers again and now asks for WhatsApp gets their number added, nothing else changes.
+      if (entry.whatsapp && !existing.whatsapp) {
+        sheet.getRange(existing.row, WSCOL['WhatsApp']).setValue(safeCell_(entry.whatsapp));
+        sheet.getRange(existing.row, WSCOL['WhatsApp opt-in']).setValue('yes');
+      }
+      result = { duplicate: true, row: existing.row };
+    } else {
+      sheet.appendRow(webinarRowFor_(entry));
+      SpreadsheetApp.flush();
+      result = { duplicate: false, row: sheet.getLastRow() };
+    }
+  } catch (err) {
+    console.error(err);
+    return json_({ ok: false, error: 'We could not save your registration. Please try again.' });
+  } finally {
+    lock.releaseLock();
+  }
+
+  if (!result.duplicate) {
+    const settings = getSettings_();
+    let note = 'off';
+    if (Date.now() > webinar.start + webinar.minutes * 60e3) {
+      note = 'not needed: registered after the webinar (gets the replay email)';
+    } else if (settings.send_emails) {
+      note = 'queued';
+      if (MailApp.getRemainingDailyQuota() > 0) {
+        try {
+          sendWebinarEmail_('confirmation', webinar, entry, settings);
+          note = 'sent ' + stamp_();
+        } catch (err) {
+          note = 'queued (' + String((err && err.message) || err).slice(0, 100) + ')';
+          console.error(err);
+        }
+      }
+    }
+    try { webinarSignupsSheet_().getRange(result.row, WSCOL['Confirmation']).setValue(note); } catch (err) { console.error(err); }
+  }
+  return json_({ ok: true, accepted: true, duplicate: result.duplicate });
+}
+
+function validateWebinar_(d) {
+  const name = clean_(d.name, 80);
+  const email = clean_(d.email, 254).toLowerCase().replace(/\s+/g, '');
+  const experience = EXPERIENCE.indexOf(d.experience) >= 0 ? d.experience : '';
+  const optin = String(d.wa_optin || '').toLowerCase() === 'yes' || d.wa_optin === true;
+  const whatsapp = optin ? normalisePhone_(d.whatsapp) : '';
+  if (name.length < 2) return { error: 'Please enter your name.', field: 'name' };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { error: 'Please enter a valid email address.', field: 'email' };
+  if (optin && !whatsapp) return { error: 'Please check your WhatsApp number: 10 digits for India, or + and the country code.', field: 'whatsapp' };
+  if (!experience) return { error: 'Please choose your experience level.', field: 'experience' };
+  const base = validate_({ name: name, email: email, experience: experience, track: 'undecided', attribution: d.attribution, page: d.page, device: d.device, elapsedMs: d.elapsedMs });
+  base.webinar = clean_(d.webinar, 80);
+  base.whatsapp = whatsapp;
+  base.idea = clean_(d.idea, 200);
+  return base;
+}
+
+// 98765 43210 -> +919876543210; +44 7700 900123 -> +447700900123; '' when it cannot be a phone number.
+function normalisePhone_(raw) {
+  const text = String(raw == null ? '' : raw).trim();
+  const plus = text.charAt(0) === '+' || text.indexOf('00') === 0;
+  let digits = text.replace(/\D/g, '');
+  if (text.indexOf('00') === 0) digits = digits.slice(2);
+  if (!plus) {
+    if (digits.length === 11 && digits.charAt(0) === '0') digits = digits.slice(1);
+    if (digits.length === 12 && digits.indexOf('91') === 0) digits = digits.slice(2);
+    return /^[6-9]\d{9}$/.test(digits) ? '+91' + digits : '';
+  }
+  if (digits.indexOf('91') === 0) return /^91[6-9]\d{9}$/.test(digits) ? '+' + digits : '';
+  return /^[1-9]\d{7,14}$/.test(digits) ? '+' + digits : '';
+}
+
+function webinarRowFor_(entry) {
+  const values = {
+    'Timestamp': new Date(),
+    'Status': 'registered',
+    'Webinar': entry.webinar,
+    'Name': entry.name,
+    'Email': entry.email,
+    'Experience': entry.experience,
+    'WhatsApp': entry.whatsapp,
+    'WhatsApp opt-in': entry.whatsapp ? 'yes' : 'no',
+    'Question': entry.idea,
+    'utm_source': entry.utm_source,
+    'utm_medium': entry.utm_medium,
+    'utm_campaign': entry.utm_campaign,
+    'utm_content': entry.utm_content,
+    'utm_term': entry.utm_term,
+    'Click ID': entry.clickId,
+    'Referrer': entry.referrer,
+    'Landing page': entry.landing,
+    'First touch': entry.firstTouch,
+    'Signup page': entry.page,
+    'Device': entry.device,
+    'Confirmation': 'sending',
+    'Flags': entry.flags
+  };
+  return WS_HEADERS.map(function (h) {
+    const value = values[h] === undefined ? '' : values[h];
+    return typeof value === 'string' ? safeCell_(value) : value;
+  });
+}
+
+function webinarSignupsSheet_() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(WEBINAR_SIGNUPS_SHEET);
+  if (!sheet) throw new Error('Run setupWebinars() first: the Webinar signups sheet is missing.');
+  return sheet;
+}
+
+// The active registration (any status but "removed") for this email and webinar, if there is one.
+function findWebinarSignup_(sheet, webinarId, email) {
+  const last = sheet.getLastRow();
+  if (last < 2) return null;
+  const hits = sheet.getRange(2, WSCOL['Email'], last - 1, 1).createTextFinder(email).matchEntireCell(true).matchCase(false).findAll();
+  for (let i = 0; i < hits.length; i++) {
+    const row = hits[i].getRow();
+    const values = sheet.getRange(row, 1, 1, WS_HEADERS.length).getValues()[0];
+    if (String(values[WSCOL['Webinar'] - 1]).trim() !== webinarId) continue;
+    if (statusOf_(values[WSCOL['Status'] - 1]) === 'removed') continue;
+    return { row: row, whatsapp: String(values[WSCOL['WhatsApp'] - 1] || '').trim() };
+  }
+  return null;
+}
+
+function countWebinarSignups_(webinarId) {
+  const sheet = webinarSignupsSheet_();
+  const last = sheet.getLastRow();
+  if (last < 2) return 0;
+  let n = 0;
+  sheet.getRange(2, 1, last - 1, WS_HEADERS.length).getValues().forEach(function (row) {
+    if (String(row[WSCOL['Webinar'] - 1]).trim() !== webinarId) return;
+    if (statusOf_(row[WSCOL['Status'] - 1]) !== 'registered') return;
+    if (/\btest\b/i.test(String(row[WSCOL['Flags'] - 1] || ''))) return;
+    n++;
+  });
+  return n;
+}
+
+function webinarRow_(sheet, id) {
+  const last = sheet.getLastRow();
+  if (last < 2) return 0;
+  const ids = sheet.getRange(2, WCOL['ID'], last - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) if (String(ids[i][0]).trim() === id) return i + 2;
+  return 0;
+}
+
+function readWebinars_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('webinars');
+  if (hit) return JSON.parse(hit);
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(WEBINARS_SHEET);
+  const out = [];
+  if (sheet && sheet.getLastRow() >= 2) {
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, WEBINAR_HEADERS.length).getValues().forEach(function (row) {
+      const id = String(row[WCOL['ID'] - 1] || '').trim();
+      const start = row[WCOL['Start (IST)'] - 1];
+      const t = start instanceof Date ? start.getTime() : Date.parse(String(start));
+      if (!id || !Number.isFinite(t)) return;
+      out.push({
+        id: id,
+        title: String(row[WCOL['Title'] - 1] || '').trim(),
+        start: t,
+        minutes: Number(row[WCOL['Minutes'] - 1]) || 60,
+        status: statusOf_(row[WCOL['Status'] - 1]) || 'scheduled',
+        live: String(row[WCOL['Live URL'] - 1] || '').trim(),
+        replay: String(row[WCOL['Replay URL'] - 1] || '').trim(),
+        notebook: String(row[WCOL['Notebook URL'] - 1] || '').trim(),
+        prize: String(row[WCOL['Prize'] - 1] || '').trim()
+      });
+    });
+  }
+  cache.put('webinars', JSON.stringify(out), SETTINGS_CACHE_SECONDS);
+  return out;
+}
+
+function webinarById_(id) {
+  if (!id) return null;
+  return readWebinars_().filter(function (w) { return w.id === id; })[0] || null;
+}
+
+function stamp_() {
+  return Utilities.formatDate(new Date(), TZ, 'dd MMM HH:mm');
+}
+
+/* ---------- Reminders (time-driven trigger, every 15 minutes) ---------- */
+
+// Sends, in this order and within the daily email quota: queued confirmations, the reminder a day
+// before (2 to 26 hours ahead), the reminder an hour before (5 to 70 minutes ahead) and, once a
+// Replay URL is filled in, the replay email. Each row records when each email went, so nothing is sent twice.
+// WhatsApp numbers are cleared WHATSAPP_KEEP_DAYS after the webinar, as the privacy policy says.
+function webinarReminderTick() {
+  const settings = getSettings_();
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return;
+  try {
+    CacheService.getScriptCache().remove('webinars');
+    const webinars = readWebinars_();
+    const byId = {};
+    webinars.forEach(function (w) { byId[w.id] = w; });
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(WEBINAR_SIGNUPS_SHEET);
+    if (!sheet || sheet.getLastRow() < 2) return;
+    const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, WS_HEADERS.length).getValues();
+    const now = Date.now();
+    let quota = MailApp.getRemainingDailyQuota();
+    const end = function (w) { return w.start + w.minutes * 60e3; };
+    // due(): the email should go now. skip(): it never needs to go (the note says why).
+    const jobs = [
+      { kind: 'confirmation', col: 'Confirmation', reserve: 0,
+        due: function (w, cell, registered) {
+          return now < end(w) && (cell === '' || /^queued/.test(cell) || (cell === 'sending' && now - registered > 10 * 60e3));
+        },
+        skip: function (w) { return w.start - now < 26 * 3600e3 && w.start - now >= 2 * 3600e3 ? 'skipped: the reminder goes instead' : ''; } },
+      { kind: 'day', col: '24h reminder', reserve: MAIL_RESERVE,
+        due: function (w, cell) { return cell === '' && w.start - now <= 26 * 3600e3 && w.start - now >= 2 * 3600e3; },
+        skip: function (w, registered, row) {
+          return registered > w.start - 26 * 3600e3 && /^sent/.test(String(row[WSCOL['Confirmation'] - 1])) ? 'not needed: registered in the last day' : '';
+        } },
+      { kind: 'hour', col: '1h reminder', reserve: MAIL_RESERVE,
+        due: function (w, cell) { return cell === '' && w.start - now <= 70 * 60e3 && w.start - now >= 5 * 60e3; },
+        skip: function (w, registered) { return registered > w.start - 70 * 60e3 ? 'not needed: registered in the last hour' : ''; } },
+      { kind: 'replay', col: 'Replay email', reserve: MAIL_RESERVE,
+        due: function (w, cell) { return cell === '' && Boolean(w.replay) && now > end(w); },
+        skip: function () { return ''; } }
+    ];
+    jobs.forEach(function (job) {
+      rows.forEach(function (row, i) {
+        const w = byId[String(row[WSCOL['Webinar'] - 1]).trim()];
+        if (!w || w.status === 'cancelled') return;
+        if (statusOf_(row[WSCOL['Status'] - 1]) !== 'registered') return;
+        const cell = String(row[WSCOL[job.col] - 1] || '').trim();
+        const stampCell = row[WSCOL['Timestamp'] - 1];
+        const registered = stampCell instanceof Date ? stampCell.getTime() : Date.parse(String(stampCell)) || 0;
+        if (!job.due(w, cell, registered)) return;
+        const reason = job.skip(w, registered, row);
+        if (reason) {
+          row[WSCOL[job.col] - 1] = reason;
+          sheet.getRange(i + 2, WSCOL[job.col]).setValue(reason);
+          return;
+        }
+        if (!settings.send_emails || quota <= job.reserve) return;
+        const entry = { name: String(row[WSCOL['Name'] - 1]), email: String(row[WSCOL['Email'] - 1]), whatsapp: String(row[WSCOL['WhatsApp'] - 1] || '') };
+        let note;
+        try {
+          sendWebinarEmail_(job.kind, w, entry, settings);
+          note = 'sent ' + stamp_();
+          quota--;
+        } catch (err) {
+          note = (job.kind === 'confirmation' ? 'queued (' : 'failed (') + String((err && err.message) || err).slice(0, 100) + ')';
+          console.error(err);
+        }
+        row[WSCOL[job.col] - 1] = note;
+        sheet.getRange(i + 2, WSCOL[job.col]).setValue(note);
+      });
+    });
+    // Clear WhatsApp numbers once a webinar is WHATSAPP_KEEP_DAYS old.
+    rows.forEach(function (row, i) {
+      const w = byId[String(row[WSCOL['Webinar'] - 1]).trim()];
+      const number = String(row[WSCOL['WhatsApp'] - 1] || '').trim();
+      if (!w || !number || number === 'deleted') return;
+      if (now > w.start + WHATSAPP_KEEP_DAYS * 864e5) sheet.getRange(i + 2, WSCOL['WhatsApp']).setValue('deleted');
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ---------- Webinar emails ---------- */
+
+function webinarTimes_(w) {
+  const start = new Date(w.start);
+  const end = new Date(w.start + w.minutes * 60e3);
+  return {
+    day: Utilities.formatDate(start, TZ, 'EEEE d MMMM yyyy'),
+    short: Utilities.formatDate(start, TZ, 'EEE d MMM'),
+    time: Utilities.formatDate(start, TZ, 'h:mm a'),
+    range: Utilities.formatDate(start, TZ, 'h:mm a') + '–' + Utilities.formatDate(end, TZ, 'h:mm a') + ' IST',
+    utcStart: Utilities.formatDate(start, 'UTC', "yyyyMMdd'T'HHmmss'Z'"),
+    utcEnd: Utilities.formatDate(end, 'UTC', "yyyyMMdd'T'HHmmss'Z'")
+  };
+}
+
+function webinarIcs_(w, site) {
+  const t = webinarTimes_(w);
+  const esc = function (s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); };
+  const fold = function (line) {
+    const parts = [line.slice(0, 73)];
+    for (let i = 73; i < line.length; i += 72) parts.push(line.slice(i, i + 72));
+    return parts.join('\r\n ');
+  };
+  const page = site + '/webinar/';
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Optimizer Step//Webinars//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT', 'UID:' + w.id + '@optimizerstep.com', 'DTSTAMP:' + Utilities.formatDate(new Date(), 'UTC', "yyyyMMdd'T'HHmmss'Z'"),
+    'DTSTART:' + t.utcStart, 'DTEND:' + t.utcEnd,
+    'SUMMARY:' + esc(w.title + ' (Optimizer Step, free webinar)'),
+    'DESCRIPTION:' + esc('Free live webinar on YouTube Live. The live link comes by email before we start. Details: ' + page),
+    'LOCATION:' + esc('YouTube Live (link by email)'), 'URL:' + page,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(w.title), 'TRIGGER:-PT30M', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'
+  ].map(fold).join('\r\n') + '\r\n';
+}
+
+function gcalLink_(w, site) {
+  const t = webinarTimes_(w);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+    '&text=' + encodeURIComponent(w.title + ' (Optimizer Step, free webinar)') +
+    '&dates=' + t.utcStart + '/' + t.utcEnd +
+    '&details=' + encodeURIComponent('Free live webinar on YouTube Live. The live link comes by email before we start. Details: ' + site + '/webinar/') +
+    '&location=' + encodeURIComponent('YouTube Live (link by email)');
+}
+
+// kind: confirmation | day | hour | replay
+function sendWebinarEmail_(kind, w, entry, settings) {
+  const first = String(entry.name || '').trim().split(/\s+/)[0] || 'there';
+  const site = settings.site_url.replace(/\/+$/, '');
+  const t = webinarTimes_(w);
+  const live = w.live || settings.youtube_url.replace(/\/+$/, '') + '/live';
+  const utm = function (medium) { return 'utm_source=email&utm_medium=' + medium + '&utm_campaign=' + encodeURIComponent(w.id); };
+  const share = site + '/webinar/?utm_source=referral&utm_medium=email-share&utm_campaign=' + encodeURIComponent(w.id);
+  const seatLink = site + '/?join=1&' + utm('webinar-' + kind);
+  const calendar = gcalLink_(w, site);
+
+  let subject, intro, button, paragraphs, list = [], closing = [];
+  if (kind === 'confirmation' && Date.now() >= w.start) {
+    subject = "We're live now: " + w.title;
+    intro = 'You\'re registered for "' + w.title + '", and we are live right now. Open Google Colab in another tab and code along.';
+    paragraphs = ['Join here: ' + live];
+    button = { label: 'Join the live session', url: live };
+  } else if (kind === 'confirmation') {
+    subject = "You're registered: " + w.title + ' (' + t.short + ', ' + t.time + ' IST)';
+    intro = 'You\'re registered for the free live webinar "' + w.title + '".';
+    paragraphs = [
+      'When: ' + t.day + ', ' + t.range + '.',
+      'Where: live on YouTube, at ' + live + '. We will send the link again a day before and an hour before we start.'
+    ];
+    list = [
+      'Use a laptop or computer if you can, with a free Google account for Google Colab. Nothing to install.',
+      'Bring a question: you can ask it live in the chat.',
+      'After the session you get the notebook we build by email. Join live and submit the quiz for a certificate of attendance.' + (w.prize ? ' ' + w.prize : '')
+    ];
+    if (entry.whatsapp) list.push('We will also send a reminder on WhatsApp to ' + entry.whatsapp + '.');
+    button = { label: 'Add to Google Calendar', url: calendar };
+    closing = ['Add it to your calendar: ' + calendar, 'Learning with a friend helps. Invite one with this link: ' + share];
+  } else if (kind === 'day') {
+    const today = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd') === Utilities.formatDate(new Date(w.start), TZ, 'yyyyMMdd');
+    subject = (today ? 'Today, ' : 'Tomorrow, ') + t.time + ' IST: ' + w.title;
+    intro = 'A quick reminder: "' + w.title + '" is live ' + (today ? 'today' : 'tomorrow') + ', ' + t.day + ', ' + t.range + '.';
+    paragraphs = ['Join here: ' + live];
+    list = [
+      'Open colab.research.google.com before we start and sign in with your Google account, so you are ready to code along.',
+      'Join 5 minutes early: we start on time.',
+      'Bring a question for the live chat.'
+    ];
+    button = { label: 'Open the live link', url: live };
+  } else if (kind === 'hour') {
+    subject = 'Starting in 1 hour: ' + w.title;
+    intro = 'We go live in about an hour, at ' + t.time + ' IST. Keep Google Colab open in another tab and code along.';
+    paragraphs = ['Join here: ' + live];
+    button = { label: 'Join the live session', url: live };
+  } else if (kind === 'replay') {
+    subject = 'Replay and notebook: ' + w.title;
+    intro = 'Thank you for registering for "' + w.title + '". Here is the replay' + (w.notebook ? ' and the notebook we built' : '') + '.';
+    paragraphs = ['Replay: ' + w.replay];
+    if (w.notebook) paragraphs.push('Notebook: ' + w.notebook);
+    paragraphs.push('Want to keep going? Founding students get all four launch tracks free while seats last: ' + seatLink);
+    button = { label: 'Watch the replay', url: w.replay };
+  } else {
+    throw new Error('Unknown webinar email: ' + kind);
+  }
+
+  const footer = 'You are getting this email because you registered for a free webinar at optimizerstep.com. Reply "stop" and we will stop emailing you.';
+  const text = ['Hi ' + first + ',', '', intro, '']
+    .concat(paragraphs.map(function (p) { return p + '\n'; }))
+    .concat(list.length ? [list.map(function (s) { return '- ' + s; }).join('\n'), ''] : [])
+    .concat(closing.map(function (p) { return p + '\n'; }))
+    .concat(['Questions? Just reply to this email.', '', 'Venkatesh', 'Optimizer Step', '', footer])
+    .join('\n');
+
+  const p = 'margin:0 0 16px;font-size:16px;line-height:1.6;color:#1d2433;';
+  const linkify = function (s) {
+    return escapeHtml_(s).replace(/https?:\/\/[^\s<]+[^\s<.,)]/g, function (url) { return '<a href="' + url + '" style="color:#5b3fd6;">' + url + '</a>'; });
+  };
+  const html = [
+    '<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:560px;margin:0 auto;padding:8px 4px;">',
+    '<p style="' + p + '">Hi ' + escapeHtml_(first) + ',</p>',
+    '<p style="' + p + '">' + escapeHtml_(intro) + '</p>',
+    paragraphs.map(function (s) { return '<p style="' + p + '">' + linkify(s) + '</p>'; }).join(''),
+    list.length ? '<ul style="margin:0 0 20px;padding-left:20px;font-size:16px;line-height:1.6;color:#1d2433;">' +
+      list.map(function (s) { return '<li style="margin-bottom:6px;">' + linkify(s) + '</li>'; }).join('') + '</ul>' : '',
+    '<p style="margin:0 0 24px;"><a href="' + escapeHtml_(button.url) + '" style="display:inline-block;background:#6b4fe3;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px;font-size:15px;">' + escapeHtml_(button.label) + '</a></p>',
+    closing.slice(1).map(function (s) { return '<p style="' + p + '">' + linkify(s) + '</p>'; }).join(''),
+    '<p style="' + p + '">Questions? Just reply to this email.</p>',
+    '<p style="' + p + '">Venkatesh<br>Optimizer Step</p>',
+    '<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#6b7280;">' + escapeHtml_(footer) + '</p>',
+    '</div>'
+  ].join('');
+
+  const message = { to: entry.email, subject: subject, body: text, htmlBody: html, name: settings.from_name, replyTo: settings.reply_to };
+  if (kind === 'confirmation' || kind === 'day') {
+    message.attachments = [Utilities.newBlob(webinarIcs_(w, site), 'text/calendar', 'optimizer-step-webinar.ics')];
+  }
+  MailApp.sendEmail(message);
 }
