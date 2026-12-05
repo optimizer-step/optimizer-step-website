@@ -35,6 +35,7 @@ spec.loader.exec_module(content)
 
 SITE = content.SITE
 TRACKS = content.TRACKS
+NEW_COURSES = content.NEW_COURSES
 LABS = content.LABS
 VIDEOS = content.VIDEOS
 FAQS = content.FAQS
@@ -658,6 +659,10 @@ def page_courses() -> dict:
   <div class="hero-actions" data-hero-cta>{cta("Claim my free seat", "courses-hero")}<a class="button button-outline" href="/playground/">Try the ML Playground</a></div>
 </section>
 <section class="container" aria-label="Course tracks"><div class="course-grid">{cards}</div></section>
+<section class="section container" aria-labelledby="new-courses-title">
+  <div class="section-intro"><span class="eyebrow">New · Free for everyone</span><h2 id="new-courses-title">AI agents, Claude and Antigravity, <em>free.</em></h2><p>Four new free courses: the AI Full Course from zero to agents, Agentic AI, and hands-on tutorials for Claude Code and Google Antigravity. ₹0, no payment details.</p></div>
+  <div class="course-grid">{"".join(new_course_card(c) for c in NEW_COURSES)}</div>
+</section>
 <section class="section container" aria-labelledby="path-title">
   <div class="section-intro"><span class="eyebrow">Suggested path</span><h2 id="path-title">Not sure where to start?</h2><p>Start with ML Foundations unless you already train models. Pick Deep Learning or NLP next, then finish with RAG. Choose "Not sure yet" when you sign up and we'll help you pick, or read the <a class="text-link" href="/{GUIDE["slug"]}/">step-by-step AI and ML roadmap</a>.</p></div>
   {path}
@@ -816,6 +821,147 @@ def page_track(t: dict) -> dict:
         "schema": [org_schema(), person_schema(), course_schema, faq_schema, breadcrumb_schema(crumbs)],
         "body_attrs": f'data-track-page="{e(t["id"])}"',
     }
+
+
+def free_offer_card(prefix: str) -> str:
+    return f"""<div class="offer-card" data-signup-inline>
+  <div class="offer-top"><span class="offer-icon" aria-hidden="true">✦</span><span>Free seat</span></div>
+  <div class="price"><strong>₹0</strong><span>free for everyone</span></div>
+  <p class="offer-sub">No payment details. Claim your seat now and get the start date by email before the course opens.</p>
+  {signup_form(prefix, "undecided", "inline")}
+</div>"""
+
+
+def new_course_faqs(c: dict) -> list[tuple[str, str]]:
+    title = c["title"]
+    topics = "; ".join(m[0].lower() for m in c["modules"])
+    faqs = [
+        (f"Who is {title} for?", e(c["audience"])),
+        (f"What do I need before starting {title}?", e(c["background"])),
+        (f"What will I learn in {title}?", f"Four modules: {e(topics)}."),
+        (f"What will I build in {title}?", e(c["project_detail"])),
+        (f"How much does {title} cost?", "It is free: ₹0, with no payment details. Claim a seat and we email you the start date before it opens."),
+        (f"Is {title} online?", "Yes. It is an online, project-first course from Optimizer Step, taught by "
+                                f"{e(SITE['instructor'])}, creator of the Optimizer Step YouTube channel."),
+    ]
+    if c.get("note"):
+        faqs.append((f"Is {title} official?", e(c["note"])))
+    return faqs
+
+
+def page_new_course(c: dict) -> dict:
+    faqs = new_course_faqs(c)
+    modules = "".join(f"<li><h3>{e(title)}</h3><p>{e(text)}</p></li>" for title, text in c["modules"])
+    badges = "".join(f'<li class="badge">{e(tag)}</li>' for tag in c["tags"])
+    videos = "".join(video_card(v) for v in c["videos"])
+    others = "".join(
+        f'<a href="/courses/{o["slug"]}/"><small>{e(o["kind"])} · Free</small><strong>{e(o["title"])}</strong></a>' for o in NEW_COURSES if o["id"] != c["id"]
+    ) + "".join(f'<a href="/courses/{o["slug"]}/"><small>{e(o["level"])} track</small><strong>{e(o["title"])}</strong></a>' for o in TRACKS)
+    url = f'{URL}/courses/{c["slug"]}/'
+    course_schema = {
+        "@type": "Course",
+        "@id": f"{url}#course",
+        "name": c["title"],
+        "description": c["intro"],
+        "url": url,
+        "provider": {"@id": ORG_ID},
+        "instructor": {"@id": PERSON_ID},
+        "educationalLevel": c["level"],
+        "teaches": [title for title, _ in c["modules"]],
+        "about": c["tags"],
+        "coursePrerequisites": c["background"],
+        "audience": {"@type": "EducationalAudience", "audienceType": c["audience"]},
+        "isAccessibleForFree": True,
+        "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "instructor": {"@id": PERSON_ID}},
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR", "category": "Free", "description": "Free for everyone", "url": url},
+    }
+    faq_schema = {
+        "@type": "FAQPage",
+        "@id": f"{url}#faq",
+        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": strip_tags(html.unescape(a))}} for q, a in faqs],
+    }
+    crumbs = [("Home", "/"), ("Courses", "/courses/"), (c["title"], f'/courses/{c["slug"]}/')]
+    note = f'<p class="form-fineprint" style="margin-top:12px">{e(c["note"])}</p>' if c.get("note") else ""
+    body = f"""
+<section class="container page-hero">
+  {breadcrumbs([("Home", "/"), ("Courses", "/courses/"), (c["title"], None)])}
+  <p class="eyebrow" style="margin-top:28px">{e(c["level"])} {e(c["kind"].lower())} · Free · ₹0</p>
+  <h1>{e(c["title"])}</h1>
+  <p class="lead">{e(c["intro"])}</p>
+  <ul class="badge-row" aria-label="Tools and topics">{badges}</ul>
+  <div class="hero-actions" data-hero-cta>{cta("Claim my free seat", "new-course-hero")}<a class="button button-outline" href="#syllabus">See the syllabus</a></div>
+</section>
+<section class="container" id="syllabus" aria-labelledby="syllabus-title">
+  <div class="track-layout">
+    <div>
+      <div class="content-block">
+        <h2 class="subhead" id="syllabus-title">What you'll learn</h2>
+        <ol class="module-list">{modules}</ol>
+        <div class="project-card"><span class="eyebrow">Your project</span><h3>{e(c["project"])}</h3><p>{e(c["project_detail"])}</p></div>
+      </div>
+      <div class="content-block">
+        <h2 class="subhead">Start learning today, free</h2>
+        <p class="muted">Free lessons from the Optimizer Step YouTube channel to start with while the course gets ready.</p>
+        <div class="video-grid">{videos}</div>
+      </div>
+    </div>
+    <aside class="side-card" aria-label="Course details">
+      <h2>Course details</h2>
+      <dl>
+        <div><dt>Level</dt><dd>{e(c["level"])}</dd></div>
+        <div><dt>Who it's for</dt><dd>{e(c["audience"])}</dd></div>
+        <div><dt>Before you start</dt><dd>{e(c["background"])}</dd></div>
+        <div><dt>Format</dt><dd>Online, project-first lessons</dd></div>
+        <div><dt>Price</dt><dd><strong>Free</strong> for everyone: ₹0, no payment details</dd></div>
+      </dl>
+      {cta("Claim my free seat", "new-course-sidebar", None, "button button-primary button-block")}
+      {note}
+    </aside>
+  </div>
+</section>
+<section class="section offer-section" id="join" aria-labelledby="join-title" style="margin-top:96px">
+  <div class="container offer-grid">
+    <div class="offer-copy">
+      <span class="eyebrow">Free seat · ₹0</span>
+      <h2 id="join-title">Claim your free seat in <em>{e(c["title"])}.</em></h2>
+      <p>It takes 30 seconds. We email you the start date before the course opens.</p>
+      <ul class="check-list">
+        <li>{e(c["title"])}, free <span>(₹0, no payment details)</span></li>
+        <li>A project you can show: {e(c["project"][0].lower() + c["project"][1:])}</li>
+        <li>Free YouTube lessons while you wait</li>
+      </ul>
+    </div>
+    {free_offer_card("n")}
+  </div>
+</section>
+<section class="section container faq-section" id="faq" aria-labelledby="course-faq-title">
+  <div class="faq-aside"><span class="eyebrow">{e(c["title"])}</span><h2 id="course-faq-title">Questions about this course.</h2><p>New to AI? Read the <a class="text-link" href="/{GUIDE["slug"]}/">step-by-step AI and ML roadmap</a>.</p></div>
+  {faq_list(faqs)}
+</section>
+<section class="section-tight container" aria-labelledby="other-title"><h2 class="subhead" id="other-title">Explore more courses</h2><div class="other-tracks">{others}</div></section>
+"""
+    return {
+        "path": f'/courses/{c["slug"]}/',
+        "out": f'courses/{c["slug"]}/index.html',
+        "title": f'{c["seo_title"]} | Optimizer Step',
+        "og_title": f'{c["title"]}: free course | Optimizer Step',
+        "description": f'{c["intro"]} Free: ₹0.'[:300],
+        "body": body,
+        "section": "courses",
+        "schema": [org_schema(), person_schema(), course_schema, faq_schema, breadcrumb_schema(crumbs)],
+    }
+
+
+def new_course_card(c: dict) -> str:
+    tags = "".join(f"<li>{e(tag)}</li>" for tag in c["tags"][:4])
+    return f"""<article class="course-card">
+  <div class="course-top"><span class="course-icon" aria-hidden="true">{c["icon"]}</span><span class="course-level">{e(c["kind"])} · Free</span></div>
+  <h2><a href="/courses/{c["slug"]}/">{e(c["title"])}</a></h2>
+  <p>{e(c["tagline"])}</p>
+  <ul class="tag-row" aria-label="Tools and topics">{tags}</ul>
+  <p class="course-project"><strong>You'll build:</strong> {e(c["project"])}</p>
+  <div class="course-actions">{cta("Claim free seat", "new-course-card", None, "button button-outline", arrow=False)}<a class="text-link" href="/courses/{c["slug"]}/">Syllabus<span class="visually-hidden"> for {e(c["title"])}</span> <span aria-hidden="true">→</span></a></div>
+</article>"""
 
 
 def page_playground() -> dict:
@@ -1473,7 +1619,7 @@ def build() -> int:
     stage = stage_assets()
     clean_output()
     copy_assets(stage)
-    pages = [page_home(), page_courses(), page_pricing(), *[page_track(t) for t in TRACKS], page_guide(), page_playground(), *[page_lab(lab) for lab in LABS],
+    pages = [page_home(), page_courses(), page_pricing(), *[page_track(t) for t in TRACKS], *[page_new_course(c) for c in NEW_COURSES], page_guide(), page_playground(), *[page_lab(lab) for lab in LABS],
              page_privacy(), page_terms(), page_welcome(), page_404()]
     for page in pages:
         target = OUT / page["out"]
