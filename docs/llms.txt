@@ -12,6 +12,10 @@ Audience: beginners, students and developers, mainly in India. Courses are onlin
 - [Deep Learning & Vision](https://www.optimizerstep.com/courses/deep-learning-vision/): Intermediate. Build neural networks and make images useful. Project: Train an image classifier with PyTorch.
 - [NLP & Transformers](https://www.optimizerstep.com/courses/nlp-transformers/): Intermediate. Turn text into useful signals and understand attention. Project: Build a text classifier and inspect its errors.
 - [Build with RAG](https://www.optimizerstep.com/courses/rag/): Advanced. Connect language models to your own knowledge base. Project: Create a grounded question-answering workflow.
+- [AI Full Course: Zero to Agents](https://www.optimizerstep.com/courses/ai-full-course/): Full course, free for everyone. Run free AI on your own laptop, then build RAG and AI agents step by step. Project: Ship your own AI agent app with a scorecard.
+- [Agentic AI: Build AI Agents](https://www.optimizerstep.com/courses/agentic-ai/): Course, free for everyone. Build agents that use tools, plan multi-step work and stay safe. Project: Build a tool-using agent and prove it works with evals.
+- [Claude & Claude Code Tutorial](https://www.optimizerstep.com/courses/claude-code/): Tutorial, free for everyone. Use Claude as your coding partner: plan, build, test and ship. Project: Build and ship an app with Claude Code.
+- [Google Antigravity Tutorial](https://www.optimizerstep.com/courses/antigravity/): Tutorial, free for everyone. Build apps with AI agents in Google's agent-first code editor. Project: Build a complete app with Antigravity's agents.
 - [Pricing](https://www.optimizerstep.com/pricing/): Starter (free), Single Track ₹999, All Tracks ₹1,999, Pro ₹4,999.
 
 ## Guides

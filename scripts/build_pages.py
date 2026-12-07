@@ -414,7 +414,7 @@ def announcement() -> str:
 
 
 def footer() -> str:
-    track_links = "".join(f'<li><a href="/courses/{t["slug"]}/">{e(t["title"])}</a></li>' for t in TRACKS)
+    track_links = "".join(f'<li><a href="/courses/{t["slug"]}/">{e(t["title"])}</a></li>' for t in [*TRACKS, *NEW_COURSES])
     return f"""<footer class="site-footer">
   <div class="container footer-inner">
     <div class="footer-brand">
@@ -423,7 +423,7 @@ def footer() -> str:
       <ul class="social-row" aria-label="Optimizer Step on social media">{social_links("footer")}</ul>
     </div>
     <div class="footer-col"><h2>Learn</h2><ul><li><a href="/webinar/">Free live webinar</a></li><li><a href="/courses/">All courses</a></li><li><a href="/{GUIDE["slug"]}/">AI &amp; ML roadmap</a></li><li><a href="/playground/">ML Playground</a></li><li><a href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="footer">Free YouTube lessons</a></li></ul></div>
-    <div class="footer-col"><h2>Tracks</h2><ul>{track_links}</ul></div>
+    <div class="footer-col"><h2>Courses</h2><ul>{track_links}</ul></div>
     <div class="footer-col"><h2>Optimizer Step</h2><ul><li><a href="/#instructor">Meet the instructor</a></li><li><a href="/#faq">FAQ</a></li><li><a href="mailto:{e(SITE["email"])}">Contact: {e(SITE["email"])}</a></li><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms</a></li></ul></div>
   </div>
   <div class="container footer-bottom"><span>© <span data-year>{date.today().year}</span> Optimizer Step. All rights reserved.</span><span>Free founding seats for the first {SITE["capacity"]} students.</span></div>
@@ -649,7 +649,7 @@ def page_courses() -> dict:
         "@type": "ItemList",
         "name": "Optimizer Step courses",
         "itemListElement": [
-            {"@type": "ListItem", "position": i + 1, "url": f'{URL}/courses/{t["slug"]}/', "name": t["title"]} for i, t in enumerate(TRACKS)
+            {"@type": "ListItem", "position": i + 1, "url": f'{URL}/courses/{t["slug"]}/', "name": t["title"]} for i, t in enumerate([*TRACKS, *NEW_COURSES])
         ],
     }
     body = f"""
@@ -1697,6 +1697,7 @@ def llms_files() -> tuple[str, str]:
                f"ML Foundations is free for everyone. The first {SITE['capacity']} founding students get all four tracks free; after that, "
                f"advanced tracks cost {inr(p['track'])} each, All Tracks {inr(p['all'])} and Pro {inr(p['pro'])} (one-time, taxes included, planned prices).")
     courses = "\n".join(f'- [{t["title"]}]({URL}/courses/{t["slug"]}/): {t["level"]}. {t["tagline"]} Project: {t["project"]}' for t in TRACKS)
+    courses += "\n" + "\n".join(f'- [{c["title"]}]({URL}/courses/{c["slug"]}/): {c["kind"]}, free for everyone. {c["tagline"]} Project: {c["project"]}' for c in NEW_COURSES)
     labs = "\n".join(f'- [{lab["name"][0].upper() + lab["name"][1:]}]({URL}/playground/{lab["slug"]}/): {lab["card"]}' for lab in LABS)
     short = f"""# Optimizer Step
 
