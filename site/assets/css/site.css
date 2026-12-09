@@ -875,3 +875,85 @@ main:focus { outline: none; }
   .webinar-after { grid-template-columns: 1fr; padding: 28px 22px; gap: 20px; }
   .webinar-after .hero-actions { justify-content: flex-start; }
 }
+
+/* ---------- Webinar live quiz ---------- */
+.quiz-card { border: 1px solid var(--line); border-radius: 20px; background: var(--panel); padding: 30px; display: grid; gap: 22px; }
+.quiz-status { display: grid; gap: 8px; }
+.quiz-status[hidden] { display: none; }
+.quiz-state { margin: 0; font-size: 1.15rem; font-weight: 650; }
+.quiz-when { margin: 0; color: var(--muted); }
+.quiz-status .button { justify-self: start; }
+.quiz-form { gap: 26px; }
+.quiz-form[hidden] { display: none; }
+.quiz-questions { display: grid; gap: 26px; }
+.quiz-q legend { display: flex; gap: 12px; align-items: baseline; font-size: 1.05rem; line-height: 1.45; margin-bottom: 10px; }
+.quiz-num { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font-size: 0.9rem; font-weight: 750; }
+.quiz-options { display: grid; gap: 8px; }
+.quiz-option { position: relative; display: block; cursor: pointer; }
+.quiz-option input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.quiz-option span { display: flex; gap: 12px; align-items: flex-start; min-height: 48px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); line-height: 1.45; transition: border-color 0.15s, background-color 0.15s; }
+.quiz-option b { flex: none; width: 22px; color: var(--muted); }
+.quiz-option input:checked + span { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg)); font-weight: 600; }
+.quiz-option input:checked + span b { color: var(--accent); }
+.quiz-option input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.quiz-done h2 { font-size: 1.6rem; margin: 0; letter-spacing: -0.02em; }
+.quiz-done > p { margin: 0; color: var(--muted); }
+.quiz-score { display: flex; justify-content: center; align-items: baseline; gap: 8px; }
+.quiz-done .quiz-score { color: var(--text); }
+.quiz-score strong { font-size: 3.4rem; line-height: 1; letter-spacing: -0.03em; }
+.quiz-score span { font-size: 1.2rem; color: var(--muted); }
+.quiz-rules li { font-size: 0.95rem; color: var(--muted); }
+.quiz-rules li a { color: var(--accent); }
+
+/* ---------- Certificate of participation (light paper in both themes, so it prints well) ---------- */
+.cert-page { padding: 44px 0 100px; display: grid; gap: 26px; justify-items: center; }
+.cert-status { max-width: 640px; text-align: center; color: var(--muted); }
+.cert-status[hidden], .cert-sheet[hidden], .cert-actions[hidden] { display: none; }
+.cert-sheet { width: min(1000px, 100%); container-type: inline-size; }
+.cert {
+  aspect-ratio: 297 / 210; background: #fdfcff; color: #1d2433; border-radius: 6px; padding: 2.6cqw;
+  box-shadow: var(--shadow); -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  background-image: radial-gradient(circle at 0 0, rgb(107 79 227 / 10%), transparent 38%), radial-gradient(circle at 100% 100%, rgb(117 227 202 / 14%), transparent 40%);
+}
+.cert-inner {
+  height: 100%; border: 0.25cqw solid #6b4fe3; outline: 0.12cqw solid rgb(107 79 227 / 35%); outline-offset: -1.2cqw;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3cqw 6cqw;
+}
+.cert-brand { margin: 0; display: flex; align-items: center; gap: 1cqw; font-weight: 750; font-size: 2cqw; letter-spacing: 0.02em; color: #1d2433; }
+.cert-brand img { width: 3.6cqw; height: 3.6cqw; border-radius: 0.8cqw; }
+.cert-kind { margin: 2.6cqw 0 0; font-size: 1.5cqw; letter-spacing: 0.32em; text-transform: uppercase; color: #5b3fd6; font-weight: 750; }
+.cert-line { margin: 1.6cqw 0 0; font-size: 1.7cqw; color: #4f586c; }
+.cert-name { margin: 1cqw 0 0; font-family: Georgia, "Times New Roman", serif; font-size: 5.2cqw; line-height: 1.1; color: #12101f; border-bottom: 0.12cqw solid #c9c2e8; padding: 0 4cqw 1cqw; }
+.cert-name.is-long { font-size: 3.8cqw; }
+.cert-title { margin: 1cqw 0 0; font-size: 2.6cqw; font-weight: 700; line-height: 1.25; color: #12101f; max-width: 80%; }
+.cert-foot { width: 100%; margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 3cqw; padding-top: 2.4cqw; }
+.cert-sign, .cert-id { display: grid; gap: 0.3cqw; font-size: 1.3cqw; color: #4f586c; }
+.cert-sign { text-align: left; border-top: 0.12cqw solid #8f86b5; padding-top: 0.8cqw; min-width: 24cqw; }
+.cert-sign strong { font-family: Georgia, "Times New Roman", serif; font-size: 2.1cqw; color: #12101f; font-weight: 400; }
+.cert-id { text-align: right; }
+.cert-id strong { font-family: var(--mono); font-size: 1.8cqw; color: #12101f; letter-spacing: 0.08em; }
+.cert-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 1000px; }
+.cert-help { flex-basis: 100%; margin: 6px 0 0; text-align: center; font-size: 0.88rem; color: var(--muted); }
+@container (max-width: 640px) {
+  .cert { aspect-ratio: auto; padding: 10px; }
+  .cert-inner { padding: 24px 16px; outline-offset: -6px; border-width: 2px; }
+  .cert-brand { font-size: 15px; gap: 8px; }
+  .cert-brand img { width: 26px; height: 26px; border-radius: 6px; }
+  .cert-kind { font-size: 11px; margin-top: 16px; }
+  .cert-line { font-size: 13px; margin-top: 12px; }
+  .cert-name { font-size: 27px; padding: 0 8px 6px; margin-top: 6px; }
+  .cert-name.is-long { font-size: 21px; }
+  .cert-title { font-size: 16px; max-width: 100%; margin-top: 6px; }
+  .cert-foot { flex-direction: column; align-items: center; padding-top: 24px; gap: 14px; }
+  .cert-sign, .cert-id { font-size: 11px; text-align: center; gap: 2px; }
+  .cert-sign { min-width: 60%; padding-top: 6px; }
+  .cert-sign strong { font-size: 16px; }
+  .cert-id strong { font-size: 13px; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  html:has(body[data-cert-page]), body[data-cert-page] { margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
+  body[data-cert-page] > *:not(main), body[data-cert-page] .cert-status, body[data-cert-page] .cert-actions { display: none !important; }
+  body[data-cert-page] .cert-sheet { position: fixed; left: 0; top: 0; width: 297mm; height: 210mm; margin: 0; }
+  body[data-cert-page] .cert { width: 297mm; height: 210mm; aspect-ratio: auto; box-shadow: none; border-radius: 0; }
+}

@@ -503,6 +503,7 @@ def layout(page: dict) -> str:
 <link rel="icon" type="image/png" sizes="192x192" href="{asset("img/icon-192.png")}">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+{page.get("head_extra", "")}
 {preconnect}
 <link rel="stylesheet" href="{asset("css/site.css")}">
 {THEME_BOOT}
@@ -1136,7 +1137,8 @@ def page_privacy() -> dict:
     <thead><tr><th>When</th><th>What</th></tr></thead>
     <tbody>
       <tr><td>You claim a founding seat or join the waitlist</td><td>Your name, email address, chosen track and experience level, the page you signed up on and whether you used a phone or a computer.</td></tr>
-      <tr><td>You register for a free webinar</td><td>Your name, email address and experience level, the topic you'd like covered if you write one, your WhatsApp number if you tick "Also remind me on WhatsApp", which webinar you registered for, the page you registered on and whether you used a phone or a computer. If you take the live quiz, your answers and score.</td></tr>
+      <tr><td>You register for a free webinar</td><td>Your name, email address and experience level, the topic you'd like covered if you write one, your WhatsApp number if you tick "Also remind me on WhatsApp", which webinar you registered for, the page you registered on and whether you used a phone or a computer.</td></tr>
+      <tr><td>You take a webinar's live quiz</td><td>The email you registered with, your answers, your score, when you submitted and how long the questions were open on your screen. When you submit, we make a certificate of participation with your registered name, the webinar's title and date, and a certificate ID.</td></tr>
       <tr><td>You arrive from an ad, email or another website</td><td>The campaign details in the link (such as utm_source, utm_campaign, or an ad click ID like gclid or fbclid), the website that sent you and the first page you saw. We attach these to your signup so we know which channels bring students.</td></tr>
       <tr><td>You use the site</td><td>The Meta Pixel (see "Advertising and analytics tools" below) records the pages you view, actions such as opening the signup form or signing up, the ad that brought you, and device and browser details.</td></tr>
       <tr><td>You email us</td><td>Your email address and whatever you choose to write.</td></tr>
@@ -1157,15 +1159,16 @@ def page_privacy() -> dict:
 
   <h2>Where it is stored and who can see it</h2>
   <p>Signups and webinar registrations are stored in Google Sheets in our Google Workspace account, and confirmation emails are sent through Google (Gmail). If you ask for WhatsApp reminders, we send them from our WhatsApp Business account, run by Meta. The webinars are streamed on YouTube, so anything you write in the live chat follows YouTube's own terms and privacy policy. Only Optimizer Step can see your details. We share data only with the service providers that run these tools for us, or when the law requires it.</p>
+  <p>Two exceptions come from the quiz. Your certificate page shows your name, the webinar and its date to anyone who has its link; the link carries a random certificate ID, so nobody can find it without you sharing it. If you are in the quiz's top 3, we say your first name on the live stream, never your email.</p>
   <h2>Advertising and analytics tools</h2>
   <p>We use the <strong>Meta Pixel</strong> (Meta Platforms, which runs Instagram and Facebook) to measure our Instagram and Facebook ads and show them to people likely to be interested. It receives the pages you view and actions such as signing up or registering for a webinar, together with your browser and device details. When you sign up or register, it also receives a scrambled (hashed) copy of your email address and name, so Meta can match the signup to its ads without us sending the plain details. Meta processes this data under its own privacy policy. You can limit ad tracking in your Meta ad preferences and in your browser's privacy settings.</p>
   <p>Google Analytics, Google Ads and Microsoft Clarity are not switched on. If we add them, we will list them here first.</p>
 
   <h2>Cookies and local storage</h2>
-  <p>The site stores a few small items in your browser: your light/dark theme choice, the campaign that brought you (for up to 90 days), which signup notices you have already seen or closed (for the current visit only) and, after you sign up or register, your first name and your seat number or webinar so the site can recognise you. The Meta Pixel sets its own cookie (_fbp) to recognise your browser between visits. You can clear or block all of this at any time in your browser settings.</p>
+  <p>The site stores a few small items in your browser: your light/dark theme choice, the campaign that brought you (for up to 90 days), which signup notices you have already seen or closed (for the current visit only) and, after you sign up or register, your first name and your seat number or webinar so the site can recognise you. After you take a quiz, it keeps your score and certificate ID so the quiz page can show them again. The Meta Pixel sets its own cookie (_fbp) to recognise your browser between visits. You can clear or block all of this at any time in your browser settings.</p>
 
   <h2>How long we keep it</h2>
-  <p>We keep your signup details while the founding cohort and the courses you signed up for are running. We keep webinar registrations for up to 12 months after the webinar, so we can tell you about later webinars and courses. WhatsApp numbers are deleted within 30 days after the webinar. We delete any of it sooner if you ask.</p>
+  <p>We keep your signup details while the founding cohort and the courses you signed up for are running. We keep webinar registrations for up to 12 months after the webinar, so we can tell you about later webinars and courses. WhatsApp numbers are deleted within 30 days after the webinar. Quiz answers are kept for up to 12 months after the webinar too, while the details your certificate shows (your name, the webinar and the certificate ID) are kept so its link keeps working. We delete any of it sooner if you ask, and that switches the certificate link off.</p>
 
   <h2>Your rights</h2>
   <p>Under India's Digital Personal Data Protection Act, 2023, you can ask us to:</p>
@@ -1219,7 +1222,7 @@ def page_terms() -> dict:
     <li>Webinars are free and need no payment details. The live link is for registered students; please don't share it in bulk.</li>
     <li>Webinars stream publicly on the Optimizer Step YouTube channel and the replay stays there. Your name and messages in the YouTube live chat may appear in the stream and the replay.</li>
     <li>We may move or cancel a webinar. If we do, we will email everyone registered.</li>
-    <li>A certificate of attendance goes to people who join live and submit the live quiz with the email they registered with.</li>
+    <li>A certificate of participation goes to people who submit the live quiz with the email they registered with.</li>
     <li>Quiz prizes: when a webinar page offers a prize, the top 3 quiz scores win it. Ties go to the earliest correct submission. One prize per person, and one entry per person and email address. Prizes are personal, can't be transferred or exchanged for cash, and Pro prizes start when the tracks open. We announce winners live and email them within 2 days. We may disqualify entries made with fake details, several addresses or outside help during the quiz.</li>
   </ul>
 
@@ -1591,6 +1594,171 @@ def write_webinar_files() -> None:
     folder.mkdir(parents=True, exist_ok=True)
     for w in WEBINARS:
         (folder / f'{w["id"]}.ics').write_bytes(webinar_ics(w).encode("utf-8"))
+        nb = w.get("notebook")
+        if nb:
+            src = NOTEBOOK_SRC / nb["file"]
+            if not src.exists():
+                raise FileNotFoundError(f"Webinar notebook missing: {src}")
+            (folder / "notebooks").mkdir(exist_ok=True)
+            shutil.copy2(src, folder / "notebooks" / nb["file"])
+
+
+# The quiz window: the same numbers as QUIZ_OPENS_AFTER_MINUTES and QUIZ_CLOSES_AFTER_MINUTES in the backend.
+# The page shows these times before it hears from the backend, which has the final say.
+QUIZ_OPENS_AFTER_MINUTES = 60
+QUIZ_CLOSES_AFTER_MINUTES = 72
+GITHUB_REPO = "optimizer-step/optimizer-step-website"
+NOTEBOOK_SRC = SRC / "webinars"
+
+
+def notebook_colab_url(w: dict) -> str:
+    nb = w["notebook"]
+    return f'https://colab.research.google.com/github/{GITHUB_REPO}/blob/{nb["ref"]}/docs/webinar/notebooks/{nb["file"]}'
+
+
+def page_webinar_quiz() -> dict | None:
+    w = next_webinar()
+    if not w:
+        return None
+    _, _, day_short = webinar_when(w)
+    start = webinar_start(w).astimezone(IST)
+    opens = start + timedelta(minutes=QUIZ_OPENS_AFTER_MINUTES)
+    closes = start + timedelta(minutes=QUIZ_CLOSES_AFTER_MINUTES)
+    body = f"""
+<section class="container page-hero quiz-hero">
+  {breadcrumbs([("Home", "/"), ("Free webinar", "/webinar/"), ("Live quiz", None)])}
+  <p class="eyebrow" style="margin-top:28px">Live quiz · {e(day_short)}</p>
+  <h1>Live quiz: {e(w["title"])}</h1>
+  <p class="lead">Five questions from today's session. Everyone who submits gets a certificate of participation, and the top 3 scores win Optimizer Step Pro.</p>
+</section>
+<section class="container" aria-label="The quiz" style="padding-bottom:100px">
+  <div class="track-layout">
+    <div class="quiz-card" data-quiz data-webinar-id="{e(w["id"])}">
+      <div class="quiz-status" data-quiz-status role="status" aria-live="polite">
+        <p class="quiz-state" data-quiz-state>Loading the quiz…</p>
+        <p class="quiz-when" data-quiz-when>It opens at {e(clock(opens))} IST, during the live session, and closes at {e(clock(closes))} IST.</p>
+        <button class="button button-outline button-small" type="button" data-quiz-retry hidden>Try again</button>
+      </div>
+      <form class="signup-form quiz-form" data-quiz-form hidden novalidate>
+        <div class="field">
+          <label for="q-email">The email you registered with</label>
+          <input id="q-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required maxlength="254" placeholder="you@example.com" aria-describedby="q-email-hint q-email-error">
+          <p class="field-hint" id="q-email-hint">Only registered emails count, and only their first try.</p>
+          <p class="field-suggest" data-email-suggest hidden>Did you mean <button type="button"></button>?</p>
+          <p class="field-error" id="q-email-error" data-error-for="email" hidden></p>
+        </div>
+        <div class="quiz-questions" data-quiz-questions></div>
+        <div class="hp" aria-hidden="true"><label for="q-website">Website</label><input id="q-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
+        <p class="form-error" data-form-error role="alert" hidden></p>
+        <button class="button button-primary button-block" type="submit" data-submit><span>Submit my answers</span> <span class="arrow" aria-hidden="true">→</span></button>
+        <p class="form-fineprint">You can submit once: your first submission is final. See the <a href="/privacy/">privacy policy</a>.</p>
+      </form>
+      <div class="quiz-done webinar-done" data-quiz-done hidden tabindex="-1">
+        <div class="success-icon" aria-hidden="true">✓</div>
+        <h2 data-done-heading>Your answers are in!</h2>
+        <p class="quiz-score" data-quiz-score hidden><strong data-score>0</strong> <span>of <span data-total>5</span></span></p>
+        <p data-done-text></p>
+        <a class="button button-primary button-block" href="/webinar/certificate/" data-cert-link hidden>Open my certificate</a>
+        <button class="text-button" type="button" data-quiz-another>Take the quiz with another registered email</button>
+      </div>
+    </div>
+    <aside class="side-card" aria-label="Quiz rules">
+      <h2>The rules</h2>
+      <ul class="check-list quiz-rules">
+        <li>Use the email you registered with. Not registered yet? <a class="text-link" href="/webinar/#register">Register first</a>: it takes 30 seconds.</li>
+        <li>One try per email: your first submission is final.</li>
+        <li>The top 3 scores win Optimizer Step Pro. On a tie, the earlier submission wins.</li>
+        <li>Everyone who submits gets a certificate of participation.</li>
+        <li>The right answers and the winners come live when the quiz closes.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+"""
+    return {
+        "path": "/webinar/quiz/",
+        "out": "webinar/quiz/index.html",
+        "title": f'Live quiz: {w["title"]} | Optimizer Step',
+        "description": "The live quiz of the free Optimizer Step webinar: five questions, a certificate of participation, and Optimizer Step Pro for the top 3.",
+        "body": body,
+        "section": "webinar",
+        "scripts": ["quiz"],
+        "marketing": False,
+        "noindex": True,
+    }
+
+
+def page_webinar_certificate() -> dict:
+    body = f"""
+<section class="container cert-page">
+  <div class="cert-status" data-cert-status role="status" aria-live="polite"><p>Loading the certificate…</p></div>
+  <div class="cert-sheet" data-cert hidden>
+    <div class="cert">
+      <div class="cert-inner">
+        <p class="cert-brand"><img src="{asset("img/icon-192.png")}" width="40" height="40" alt="">Optimizer Step</p>
+        <p class="cert-kind">Certificate of participation</p>
+        <p class="cert-line">This certifies that</p>
+        <p class="cert-name" data-cert-name></p>
+        <p class="cert-line">took part in the free live webinar</p>
+        <p class="cert-title" data-cert-title></p>
+        <p class="cert-line">on <span data-cert-date></span>, and completed its live quiz.</p>
+        <div class="cert-foot">
+          <div class="cert-sign"><strong>{e(SITE["instructor"])}</strong><span>Instructor, Optimizer Step</span></div>
+          <div class="cert-id"><span>Certificate ID</span><strong data-cert-code></strong><span>Verify at optimizerstep.com/webinar/certificate</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cert-actions" data-cert-actions hidden>
+    <button class="button button-primary" type="button" data-cert-print>Save as PDF or print</button>
+    <a class="button button-outline" href="https://www.linkedin.com/" target="_blank" rel="noopener" data-cert-linkedin>Add to my LinkedIn profile</a>
+    <a class="button button-outline" href="https://www.linkedin.com/" target="_blank" rel="noopener" data-cert-share>Post it on LinkedIn</a>
+    <button class="button button-outline" type="button" data-cert-copy>Copy link</button>
+    <p class="cert-help">To save a PDF, pick "Save as PDF" as the printer and turn on "Background graphics" if your browser offers it.</p>
+  </div>
+</section>
+"""
+    return {
+        "path": "/webinar/certificate/",
+        "out": "webinar/certificate/index.html",
+        "title": "Certificate of participation | Optimizer Step",
+        "description": "A certificate of participation for a free live Optimizer Step webinar on AI and machine learning.",
+        "body": body,
+        "section": "webinar",
+        "scripts": ["certificate"],
+        "marketing": False,
+        "noindex": True,
+        "body_attrs": "data-cert-page",
+    }
+
+
+def page_webinar_notebook() -> dict | None:
+    w = next_webinar()
+    if not w or not w.get("notebook"):
+        return None
+    colab = notebook_colab_url(w)
+    file = w["notebook"]["file"]
+    body = f"""
+<section class="container page-hero narrow" style="padding-bottom:100px">
+  {breadcrumbs([("Home", "/"), ("Free webinar", "/webinar/"), ("Notebook", None)])}
+  <p class="eyebrow" style="margin-top:28px">Webinar notebook</p>
+  <h1>Opening the notebook in Google Colab…</h1>
+  <p class="lead">If Colab doesn't open by itself, use the button. Then, in Colab: <strong>File → Save a copy in Drive</strong>, and run the first cell with Shift + Enter. If Colab says the notebook was not authored by Google, click <strong>Run anyway</strong>.</p>
+  <div class="hero-actions"><a class="button button-primary" href="{e(colab)}" rel="noopener" data-outbound="webinar-notebook">Open in Google Colab <span class="arrow" aria-hidden="true">→</span></a><a class="button button-outline" href="/webinar/notebooks/{e(file)}" download>Download the notebook (.ipynb)</a></div>
+  <p class="muted" style="margin-top:22px">For “{e(w["title"])}”. Not registered yet? <a class="text-link" href="/webinar/#register">Register free</a> to get the live link and the finished notebook by email.</p>
+</section>
+"""
+    return {
+        "path": "/webinar/notebook/",
+        "out": "webinar/notebook/index.html",
+        "title": f'Notebook: {w["title"]} | Optimizer Step',
+        "description": "Open the free webinar's starter notebook in Google Colab.",
+        "body": body,
+        "section": "webinar",
+        "marketing": False,
+        "noindex": True,
+        "head_extra": f'<meta http-equiv="refresh" content="1; url={e(colab)}">',
+    }
 
 
 def page_404() -> dict:
@@ -1920,6 +2088,7 @@ def build() -> int:
     webinar = page_webinar()
     if webinar:
         pages.insert(1, webinar)
+        pages += [p for p in (page_webinar_quiz(), page_webinar_certificate(), page_webinar_notebook()) if p]
     for page in pages:
         target = OUT / page["out"]
         target.parent.mkdir(parents=True, exist_ok=True)

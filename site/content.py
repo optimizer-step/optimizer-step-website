@@ -765,12 +765,15 @@ WEBINARS = [
         "gets": [
             "The live session, with your questions answered",
             "The notebook we build, by email after the session",
-            "A certificate of attendance if you join live and submit the quiz",
+            "A certificate of participation if you take the live quiz",
             "Reminders and the live link by email (and on WhatsApp if you choose)",
         ],
         "prize": ("The top 3 scores in the live quiz win Optimizer Step Pro free (planned price ₹4,999): All Tracks, a live "
                   "Q&A every month for 12 months and written feedback on your track projects. Pro starts when the tracks open."),
         "prize_rules": ("Register with the email you use for the quiz. One prize per person. Ties go to the earliest correct "
                         "submission. Winners are announced live and emailed within 2 days."),
+        # The starter notebook (typed cells empty), published at /webinar/notebooks/ and opened in Colab from
+        # /webinar/notebook/. Colab reads it from GitHub at this tag (Colab can't read branch names with a slash).
+        "notebook": {"file": "w01_first_ml_model_starter.ipynb", "ref": "webinar-01-starter"},
     },
 ]

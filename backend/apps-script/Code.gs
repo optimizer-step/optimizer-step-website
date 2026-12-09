@@ -29,6 +29,16 @@
  * once). webinarReminderTick() sends queued confirmations, the 24-hour and 1-hour reminders and the
  * replay email; give it a time-driven trigger every 15 minutes (Triggers page in the editor).
  *
+ * Live quiz (the site's /webinar/quiz/ page) and certificates of participation:
+ *   GET  ?action=quiz&id=<webinar id>  -> { ok, id, title, state: before|open|closed, opens, closes, total, now,
+ *                                           questions (only while open, never the answers) }
+ *   POST { kind: "quiz", webinar, email, answers: [option index, ...], elapsedMs, company (honeypot) }
+ *        -> { ok, accepted, duplicate, score, total, certificate, url }. Only emails registered for that webinar
+ *        count, and only their first submission. A repeat gets { duplicate: true } without the score.
+ *   GET  ?action=certificate&c=<code> -> { ok, code, name, title, date, start, minutes }
+ * Questions live in the "Quiz questions" sheet, answers in "Quiz answers", and "Quiz leaderboard" sorts them:
+ * highest score first, then the earliest submission. Run setupQuiz() once (it also adds the Quiz column).
+ *
  * @OnlyCurrentDoc
  */
 
@@ -104,6 +114,8 @@ function doGet(e) {
       if (!webinar) return json_({ ok: false, error: 'Unknown webinar.' });
       return json_({ ok: true, id: id, registered: countWebinarSignups_(id) });
     }
+    if (action === 'quiz') return json_(quizInfo_(clean_(e.parameter.id, 80)));
+    if (action === 'certificate') return json_(certificateInfo_(clean_(e.parameter.c, 20)));
     if (action === 'health') return json_({ ok: true, time: new Date().toISOString() });
     return json_({ ok: false, error: 'Unknown action.' });
   } catch (err) {
@@ -126,6 +138,7 @@ function doPost(e) {
   }
 
   if (data.kind === 'webinar') return webinarPost_(data);
+  if (data.kind === 'quiz') return quizPost_(data);
 
   const entry = validate_(data);
   if (entry.error) return json_({ ok: false, error: entry.error, field: entry.field });
@@ -568,7 +581,7 @@ function sendConfirmation_(entry, result, settings) {
 const WEBINARS_SHEET = 'Webinars';
 const WEBINAR_SIGNUPS_SHEET = 'Webinar signups';
 const WEBINAR_HEADERS = [
-  'ID', 'Title', 'Start (IST)', 'Minutes', 'Status', 'Live URL', 'Replay URL', 'Notebook URL', 'Prize', 'Notes'
+  'ID', 'Title', 'Start (IST)', 'Minutes', 'Status', 'Live URL', 'Replay URL', 'Notebook URL', 'Prize', 'Notes', 'Quiz'
 ];
 const WCOL = WEBINAR_HEADERS.reduce(function (map, header, index) { map[header] = index + 1; return map; }, {});
 const WS_HEADERS = [
@@ -606,10 +619,10 @@ function setupWebinars() {
     values['Minutes'] = FIRST_WEBINAR.minutes;
     values['Status'] = 'scheduled';
     values['Prize'] = FIRST_WEBINAR.prize;
-    values['Notes'] = 'Status: scheduled, closed (no new registrations) or cancelled. Paste the YouTube live link in Live URL once it is scheduled; Replay URL sends the replay email.';
+    values['Notes'] = 'Status: scheduled, closed (no new registrations) or cancelled. Paste the YouTube live link in Live URL once it is scheduled; Replay URL sends the replay email. Quiz: leave empty and it opens 50 minutes after the start and closes 20 minutes later; type open or closed to override.';
     list.appendRow(WEBINAR_HEADERS.map(function (h) { return values[h] === undefined ? '' : values[h]; }));
   }
-  const listWidths = { ID: 220, Title: 320, 'Start (IST)': 170, 'Live URL': 260, 'Replay URL': 260, 'Notebook URL': 260, Prize: 300, Notes: 420 };
+  const listWidths = { ID: 220, Title: 320, 'Start (IST)': 170, 'Live URL': 260, 'Replay URL': 260, 'Notebook URL': 260, Prize: 300, Notes: 420, Quiz: 110 };
   Object.keys(listWidths).forEach(function (h) { list.setColumnWidth(WCOL[h], listWidths[h]); });
 
   let sheet = ss.getSheetByName(WEBINAR_SIGNUPS_SHEET);
@@ -763,7 +776,7 @@ function findWebinarSignup_(sheet, webinarId, email) {
     const values = sheet.getRange(row, 1, 1, WS_HEADERS.length).getValues()[0];
     if (String(values[WSCOL['Webinar'] - 1]).trim() !== webinarId) continue;
     if (statusOf_(values[WSCOL['Status'] - 1]) === 'removed') continue;
-    return { row: row, whatsapp: String(values[WSCOL['WhatsApp'] - 1] || '').trim() };
+    return { row: row, whatsapp: String(values[WSCOL['WhatsApp'] - 1] || '').trim(), name: String(values[WSCOL['Name'] - 1] || '').replace(/^'/, '').trim() };
   }
   return null;
 }
@@ -811,7 +824,8 @@ function readWebinars_() {
         live: String(row[WCOL['Live URL'] - 1] || '').trim(),
         replay: String(row[WCOL['Replay URL'] - 1] || '').trim(),
         notebook: String(row[WCOL['Notebook URL'] - 1] || '').trim(),
-        prize: String(row[WCOL['Prize'] - 1] || '').trim()
+        prize: String(row[WCOL['Prize'] - 1] || '').trim(),
+        quiz: statusOf_(row[WCOL['Quiz'] - 1])
       });
     });
   }
@@ -847,6 +861,7 @@ function webinarReminderTick() {
     if (!sheet || sheet.getLastRow() < 2) return;
     const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, WS_HEADERS.length).getValues();
     const now = Date.now();
+    const certificates = certificatesByEmail_();
     let quota = MailApp.getRemainingDailyQuota();
     const end = function (w) { return w.start + w.minutes * 60e3; };
     // due(): the email should go now. skip(): it never needs to go (the note says why).
@@ -885,6 +900,7 @@ function webinarReminderTick() {
         }
         if (!settings.send_emails || quota <= job.reserve) return;
         const entry = { name: String(row[WSCOL['Name'] - 1]), email: String(row[WSCOL['Email'] - 1]), whatsapp: String(row[WSCOL['WhatsApp'] - 1] || '') };
+        entry.certificate = certificates[w.id + '|' + entry.email.trim().toLowerCase()] || '';
         let note;
         try {
           sendWebinarEmail_(job.kind, w, entry, settings);
@@ -982,7 +998,7 @@ function sendWebinarEmail_(kind, w, entry, settings) {
     list = [
       'Use a laptop or computer if you can, with a free Google account for Google Colab. Nothing to install.',
       'Bring a question: you can ask it live in the chat.',
-      'After the session you get the notebook we build by email. Join live and submit the quiz for a certificate of attendance.' + (w.prize ? ' ' + w.prize : '')
+      'After the session you get the notebook we build by email. Take the live quiz for a certificate of participation.' + (w.prize ? ' ' + w.prize : '')
     ];
     if (entry.whatsapp) list.push('We will also send a reminder on WhatsApp to ' + entry.whatsapp + '.');
     button = { label: 'Add to Google Calendar', url: calendar };
@@ -1004,9 +1020,13 @@ function sendWebinarEmail_(kind, w, entry, settings) {
     paragraphs = ['Join here: ' + live];
     button = { label: 'Join the live session', url: live };
   } else if (kind === 'replay') {
-    subject = 'Replay and notebook: ' + w.title;
-    intro = 'Thank you for registering for "' + w.title + '". Here is the replay' + (w.notebook ? ' and the notebook we built' : '') + '.';
-    paragraphs = ['Replay: ' + w.replay];
+    subject = (entry.certificate ? 'Your certificate, the replay and the notebook: ' : 'Replay and notebook: ') + w.title;
+    intro = entry.certificate
+      ? 'Thank you for joining us live for "' + w.title + '" and taking the quiz. Here is your certificate of participation, the replay' + (w.notebook ? ' and the notebook we built' : '') + '.'
+      : 'Thank you for registering for "' + w.title + '". Here is the replay' + (w.notebook ? ' and the notebook we built' : '') + '.';
+    paragraphs = [];
+    if (entry.certificate) paragraphs.push('Your certificate of participation: ' + certificateUrl_(site, entry.certificate) + ' (you can save it as a PDF or add it to your LinkedIn profile from that page).');
+    paragraphs.push('Replay: ' + w.replay);
     if (w.notebook) paragraphs.push('Notebook: ' + w.notebook);
     paragraphs.push('Want to keep going? Founding students get all four launch tracks free while seats last: ' + seatLink);
     button = { label: 'Watch the replay', url: w.replay };
@@ -1046,4 +1066,288 @@ function sendWebinarEmail_(kind, w, entry, settings) {
     message.attachments = [Utilities.newBlob(webinarIcs_(w, site), 'text/calendar', 'optimizer-step-webinar.ics')];
   }
   MailApp.sendEmail(message);
+}
+
+/* ------------------------------------------------------------------ */
+/* Live quiz and certificates of participation                         */
+/* ------------------------------------------------------------------ */
+
+const QUIZ_QUESTIONS_SHEET = 'Quiz questions';
+const QUIZ_ANSWERS_SHEET = 'Quiz answers';
+const QUIZ_BOARD_SHEET = 'Quiz leaderboard';
+const QQ_HEADERS = ['Webinar', '#', 'Question', 'A', 'B', 'C', 'D', 'Answer'];
+const QQCOL = QQ_HEADERS.reduce(function (map, header, index) { map[header] = index + 1; return map; }, {});
+const QA_HEADERS = ['Timestamp', 'Status', 'Webinar', 'Email', 'Name', 'Answers', 'Score', 'Seconds', 'Certificate', 'Flags'];
+const QACOL = QA_HEADERS.reduce(function (map, header, index) { map[header] = index + 1; return map; }, {});
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+const QUIZ_OPENS_AFTER_MINUTES = 60;   // 12:00 for an 11:00 webinar
+const QUIZ_CLOSES_AFTER_MINUTES = 72;  // 12:12
+const QUIZ_FORCED_OPEN_HOURS = 2;      // a quiz typed "open" still closes this long after the webinar ends
+const QUIZ_FAST_SECONDS = 20;          // flagged, never refused: nobody reads five questions this fast
+const CERT_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no I, O, 0 or 1
+const CERT_PATTERN = /^OS[A-HJ-NP-Z2-9]{8}$/;
+// The first quiz (its questions and answer letters) is FIRST_QUIZ in QuizSeed.gs: a second file in the Apps Script
+// project, kept out of the public repository so the answers stay private.
+
+// Run once from the editor: the Quiz column on the Webinars sheet, the three quiz sheets and the first quiz.
+function setupQuiz() {
+  setupWebinars();
+  const sheets = ensureQuizSheets_();
+  const q = sheets.questions;
+  const hasFirst = q.getLastRow() >= 2 && q.getRange(2, QQCOL['Webinar'], q.getLastRow() - 1, 1).getValues()
+    .some(function (row) { return String(row[0]).trim() === FIRST_WEBINAR.id; });
+  if (!hasFirst && typeof FIRST_QUIZ === 'undefined') {
+    Logger.log('QuizSeed.gs is missing: add the questions to the Quiz questions sheet by hand.');
+  } else if (!hasFirst) {
+    FIRST_QUIZ.forEach(function (item, i) {
+      q.appendRow([FIRST_WEBINAR.id, i + 1, item[0]].concat(item[1]).concat([item[2]]));
+    });
+  }
+  const list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(WEBINARS_SHEET);
+  list.getRange(1, WCOL['Quiz']).setNote('Leave empty: the quiz opens ' + QUIZ_OPENS_AFTER_MINUTES + ' minutes after the start and closes ' +
+    QUIZ_CLOSES_AFTER_MINUTES + ' minutes after it. Type open to open it now (it stays open until you type closed, or ' +
+    QUIZ_FORCED_OPEN_HOURS + ' hours after the webinar ends). Type closed to close it. Changes show within a minute.');
+  CacheService.getScriptCache().removeAll(['webinars', 'quiz:' + FIRST_WEBINAR.id]);
+  Logger.log('Quiz sheets ready.');
+  return 'Quiz sheets ready';
+}
+
+function ensureQuizSheets_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const style = function (sheet, headers) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold').setBackground('#101522').setFontColor('#ffffff');
+    sheet.setFrozenRows(1);
+  };
+  let questions = ss.getSheetByName(QUIZ_QUESTIONS_SHEET);
+  if (!questions) {
+    questions = ss.insertSheet(QUIZ_QUESTIONS_SHEET);
+    style(questions, QQ_HEADERS);
+    const widths = { Webinar: 210, '#': 40, Question: 420, A: 220, B: 220, C: 220, D: 220, Answer: 70 };
+    Object.keys(widths).forEach(function (h) { questions.setColumnWidth(QQCOL[h], widths[h]); });
+  }
+  let answers = ss.getSheetByName(QUIZ_ANSWERS_SHEET);
+  if (!answers) {
+    answers = ss.insertSheet(QUIZ_ANSWERS_SHEET);
+    style(answers, QA_HEADERS);
+    answers.getRange('A:A').setNumberFormat('dd mmm yyyy, hh:mm:ss');
+    const widths = { Timestamp: 170, Status: 90, Webinar: 210, Email: 230, Name: 180, Answers: 110, Certificate: 120 };
+    Object.keys(widths).forEach(function (h) { answers.setColumnWidth(QACOL[h], widths[h]); });
+  }
+  let board = ss.getSheetByName(QUIZ_BOARD_SHEET);
+  if (!board) {
+    board = ss.insertSheet(QUIZ_BOARD_SHEET);
+    board.getRange(1, 1, 1, 2).setValues([['Webinar ID', FIRST_WEBINAR.id]]).setFontWeight('bold');
+    board.getRange(2, 1).setValue('Highest score first; on a tie, the earlier submission. No emails here, so it is safe to glance at, but keep it off the stream anyway.');
+    board.getRange(3, 1, 1, 5).setValues([['Name', 'Score', 'Submitted (IST)', 'Seconds on the quiz', 'Flags']])
+      .setFontWeight('bold').setBackground('#101522').setFontColor('#ffffff');
+    board.getRange(4, 1).setFormula('=IFERROR(QUERY(\'' + QUIZ_ANSWERS_SHEET + '\'!A2:J, "select E, G, A, H, J where C = \'"&B1&"\' and lower(B) <> \'removed\' order by G desc, A asc", 0), "No answers yet")');
+    board.getRange('C:C').setNumberFormat('hh:mm:ss');
+    board.setFrozenRows(3);
+    [200, 70, 140, 140, 120].forEach(function (width, i) { board.setColumnWidth(i + 1, width); });
+  }
+  return { questions: questions, answers: answers, board: board };
+}
+
+// before | open | closed, and when it opens and closes (closes is 0 while the host holds it open).
+function quizWindow_(w, now) {
+  const opens = w.start + QUIZ_OPENS_AFTER_MINUTES * 60e3;
+  const closes = w.start + QUIZ_CLOSES_AFTER_MINUTES * 60e3;
+  const hardStop = w.start + w.minutes * 60e3 + QUIZ_FORCED_OPEN_HOURS * 3600e3;
+  if (w.status === 'cancelled' || w.quiz === 'closed') return { state: 'closed', opens: opens, closes: closes };
+  if (w.quiz === 'open') return { state: now < hardStop ? 'open' : 'closed', opens: opens, closes: 0 };
+  return { state: now < opens ? 'before' : now < closes ? 'open' : 'closed', opens: opens, closes: closes };
+}
+
+// The questions of one webinar, in order: { q, options, answer } with answer as an option index.
+function readQuiz_(webinarId) {
+  const cache = CacheService.getScriptCache();
+  const key = 'quiz:' + webinarId;
+  const hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(QUIZ_QUESTIONS_SHEET);
+  let questions = [];
+  if (sheet) {
+    if (sheet.getLastRow() >= 2) {
+      sheet.getRange(2, 1, sheet.getLastRow() - 1, QQ_HEADERS.length).getValues().forEach(function (row) {
+        if (String(row[QQCOL['Webinar'] - 1]).trim() !== webinarId) return;
+        const options = [];
+        for (let i = 0; i < OPTION_LETTERS.length; i++) {
+          const text = String(row[QQCOL[OPTION_LETTERS[i]] - 1] || '').trim();
+          if (!text) break;
+          options.push(text);
+        }
+        const answer = OPTION_LETTERS.indexOf(String(row[QQCOL['Answer'] - 1] || '').trim().toUpperCase().charAt(0));
+        const text = String(row[QQCOL['Question'] - 1] || '').trim();
+        if (!text || options.length < 2 || answer < 0 || answer >= options.length) {
+          console.error('Quiz question skipped (needs a question, 2 to 4 options and an answer letter): ' + JSON.stringify(row));
+          return;
+        }
+        questions.push({ n: Number(row[QQCOL['#'] - 1]) || questions.length + 1, q: text, options: options, answer: answer });
+      });
+      questions.sort(function (a, b) { return a.n - b.n; });
+    }
+  } else if (webinarId === FIRST_WEBINAR.id && typeof FIRST_QUIZ !== 'undefined') {
+    questions = FIRST_QUIZ.map(function (item, i) { return { n: i + 1, q: item[0], options: item[1], answer: OPTION_LETTERS.indexOf(item[2]) }; });
+  }
+  cache.put(key, JSON.stringify(questions), SETTINGS_CACHE_SECONDS);
+  return questions;
+}
+
+function quizInfo_(id) {
+  const w = webinarById_(id);
+  if (!w) return { ok: false, error: 'We could not find this quiz. Please check the link.' };
+  const questions = readQuiz_(id);
+  if (!questions.length) return { ok: false, error: 'This webinar has no quiz.' };
+  const win = quizWindow_(w, Date.now());
+  const out = {
+    ok: true, id: id, title: w.title, state: win.state, total: questions.length, now: new Date().toISOString(),
+    opens: new Date(win.opens).toISOString(), closes: win.closes ? new Date(win.closes).toISOString() : ''
+  };
+  if (win.state === 'open') out.questions = questions.map(function (q) { return { q: q.q, options: q.options }; });
+  return out;
+}
+
+function quizPost_(data) {
+  const webinarId = clean_(data.webinar, 80);
+  const email = clean_(data.email, 254).toLowerCase().replace(/\s+/g, '');
+  const w = webinarById_(webinarId);
+  if (!w) return json_({ ok: false, error: 'We could not find this quiz. Please reload the page.' });
+  const questions = readQuiz_(webinarId);
+  if (!questions.length) return json_({ ok: false, error: 'This webinar has no quiz.' });
+  const win = quizWindow_(w, Date.now());
+  if (win.state === 'before') {
+    return json_({ ok: false, state: 'before', error: 'The quiz opens at ' + Utilities.formatDate(new Date(win.opens), TZ, 'h:mm a') + ' IST, during the live session.' });
+  }
+  if (win.state === 'closed') return json_({ ok: false, state: 'closed', error: 'The quiz has closed. The answers are in the replay.' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, field: 'email', error: 'Please enter a valid email address.' });
+  const answers = Array.isArray(data.answers) ? data.answers : [];
+  const complete = answers.length === questions.length && answers.every(function (a, i) {
+    return typeof a === 'number' && a % 1 === 0 && a >= 0 && a < questions[i].options.length;
+  });
+  if (!complete) return json_({ ok: false, field: 'answers', error: 'Please answer all ' + questions.length + ' questions.' });
+  if (isFlooded_()) return json_({ ok: false, busy: true, error: 'Lots of answers are coming in right now. Please press submit again in a few seconds.' });
+
+  // Reads that need no lock come first, so the lock is held only for the duplicate check and the write.
+  const registration = findWebinarSignup_(webinarSignupsSheet_(), webinarId, email);
+  if (!registration) {
+    return json_({ ok: false, field: 'email', unregistered: true,
+      error: 'This email is not registered for this webinar. Use the email you registered with, or register first at optimizerstep.com/webinar (it takes 30 seconds), then come back.' });
+  }
+  const score = answers.reduce(function (sum, a, i) { return sum + (a === questions[i].answer ? 1 : 0); }, 0);
+  const seconds = Math.max(0, Math.min(86400, Math.round((Number(data.elapsedMs) || 0) / 1000)));
+  const code = newCertificateCode_();
+
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return json_({ ok: false, busy: true, error: 'The server is busy. Please press submit again in a few seconds.' });
+  let duplicate = false;
+  try {
+    const sheet = ensureQuizSheets_().answers;
+    if (findQuizAnswer_(sheet, webinarId, email)) {
+      duplicate = true;
+    } else {
+      const values = {
+        'Timestamp': new Date(),
+        'Status': 'scored',
+        'Webinar': webinarId,
+        'Email': email,
+        'Name': tidyName_(registration.name),
+        'Answers': answers.map(function (a) { return OPTION_LETTERS[a]; }).join(' '),
+        'Score': score,
+        'Seconds': seconds,
+        'Certificate': code,
+        'Flags': seconds < QUIZ_FAST_SECONDS ? 'fast-submit' : ''
+      };
+      sheet.appendRow(QA_HEADERS.map(function (h) { return typeof values[h] === 'string' ? safeCell_(values[h]) : values[h]; }));
+      SpreadsheetApp.flush();
+    }
+  } catch (err) {
+    console.error(err);
+    return json_({ ok: false, busy: true, error: 'We could not save your answers. Please press submit again.' });
+  } finally {
+    lock.releaseLock();
+  }
+  // A repeat never shows the first score or certificate: the replay email carries the certificate link.
+  if (duplicate) return json_({ ok: true, accepted: true, duplicate: true });
+  const site = getSettings_().site_url.replace(/\/+$/, '');
+  return json_({ ok: true, accepted: true, duplicate: false, score: score, total: questions.length, certificate: code, url: certificateUrl_(site, code) });
+}
+
+// The active answer (any status but "removed") for this email and webinar, if there is one.
+function findQuizAnswer_(sheet, webinarId, email) {
+  const last = sheet.getLastRow();
+  if (last < 2) return null;
+  const hits = sheet.getRange(2, QACOL['Email'], last - 1, 1).createTextFinder(email).matchEntireCell(true).matchCase(false).findAll();
+  for (let i = 0; i < hits.length; i++) {
+    const values = sheet.getRange(hits[i].getRow(), 1, 1, QA_HEADERS.length).getValues()[0];
+    if (String(values[QACOL['Webinar'] - 1]).trim() !== webinarId) continue;
+    if (statusOf_(values[QACOL['Status'] - 1]) === 'removed') continue;
+    return { row: hits[i].getRow(), values: values };
+  }
+  return null;
+}
+
+// "OS" and 8 characters (32 ^ 8 codes), from a random UUID; the fixed version digits of the UUID are skipped.
+function newCertificateCode_() {
+  const hex = Utilities.getUuid().replace(/-/g, '');
+  const bits = hex.slice(0, 12) + hex.slice(13, 16) + hex.slice(17);
+  let code = 'OS';
+  for (let i = 0; i < 8; i++) code += CERT_ALPHABET.charAt(parseInt(bits.substr(i * 2, 2), 16) % CERT_ALPHABET.length);
+  return code;
+}
+
+function certificateUrl_(site, code) {
+  return site + '/webinar/certificate/?c=' + code;
+}
+
+// "asha rao" and "ASHA RAO" become "Asha Rao"; names typed with mixed case are left as they are.
+function tidyName_(name) {
+  const text = String(name || '').trim().replace(/\s+/g, ' ');
+  if (text !== text.toLowerCase() && text !== text.toUpperCase()) return text;
+  return text.toLowerCase().replace(/(^|[\s\-'.])([a-z])/g, function (m, sep, ch) { return sep + ch.toUpperCase(); });
+}
+
+function certificateInfo_(raw) {
+  const code = String(raw || '').trim().toUpperCase();
+  if (!CERT_PATTERN.test(code)) return { ok: false, error: 'We could not find this certificate. Please check the link.' };
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('cert:' + code);
+  if (hit) return JSON.parse(hit);
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(QUIZ_ANSWERS_SHEET);
+  let out = { ok: false, error: 'We could not find this certificate. Please check the link.' };
+  if (sheet && sheet.getLastRow() >= 2) {
+    const hits = sheet.getRange(2, QACOL['Certificate'], sheet.getLastRow() - 1, 1).createTextFinder(code).matchEntireCell(true).findAll();
+    for (let i = 0; i < hits.length; i++) {
+      const values = sheet.getRange(hits[i].getRow(), 1, 1, QA_HEADERS.length).getValues()[0];
+      if (statusOf_(values[QACOL['Status'] - 1]) === 'removed') continue;
+      const w = webinarById_(String(values[QACOL['Webinar'] - 1]).trim());
+      if (!w) continue;
+      out = {
+        ok: true,
+        code: code,
+        name: String(values[QACOL['Name'] - 1] || '').replace(/^'/, ''),
+        title: w.title,
+        date: Utilities.formatDate(new Date(w.start), TZ, 'd MMMM yyyy'),
+        start: new Date(w.start).toISOString(),
+        minutes: w.minutes
+      };
+      break;
+    }
+  }
+  cache.put('cert:' + code, JSON.stringify(out), 300);
+  return out;
+}
+
+// webinar id + "|" + email -> certificate code, for the replay email.
+function certificatesByEmail_() {
+  const map = {};
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(QUIZ_ANSWERS_SHEET);
+  if (!sheet || sheet.getLastRow() < 2) return map;
+  sheet.getRange(2, 1, sheet.getLastRow() - 1, QA_HEADERS.length).getValues().forEach(function (row) {
+    if (statusOf_(row[QACOL['Status'] - 1]) === 'removed') return;
+    const code = String(row[QACOL['Certificate'] - 1] || '').trim();
+    if (!code) return;
+    const key = String(row[QACOL['Webinar'] - 1]).trim() + '|' + String(row[QACOL['Email'] - 1]).trim().toLowerCase();
+    if (!map[key]) map[key] = code;
+  });
+  return map;
 }
