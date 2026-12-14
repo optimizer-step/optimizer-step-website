@@ -394,7 +394,20 @@ THEME_BOOT = ('<script>document.documentElement.classList.add("js");try{if(local
 NAV = [("/webinar/", "Free webinar", "webinar"), ("/courses/", "Courses", "courses"), ("/playground/", "Playground", "playground"), ("/pricing/", "Pricing", "pricing"), ("/#instructor", "Instructor", None), ("/#faq", "FAQ", None)]
 
 
-def header(section: str | None) -> str:
+def pixel_boot() -> str:
+    # Meta's pixel starts in the head, before the deferred scripts, so a visitor who leaves within a
+    # second or two still counts as a landing page view. site.js sees window.OS_PIXEL_BOOT and skips its own init.
+    m = re.search(r'metaPixelId:\s*"(\d{6,20})"', (ROOT / "site" / "assets" / "js" / "config.js").read_text(encoding="utf-8"))
+    if not m:
+        return ""
+    return ('<script>window.OS_PIXEL_BOOT=1;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?'
+            'n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";'
+            'n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}'
+            '(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");'
+            f'fbq.disablePushState=!0;fbq("init","{m.group(1)}");fbq("track","PageView");</script>')
+
+
+def header(section: str | None, header_cta: str | None = None) -> str:
     links = "".join(
         f'<a href="{href}"{" aria-current=\"page\"" if key and key == section else ""}>{label}</a>' for href, label, key in NAV
     )
@@ -402,7 +415,7 @@ def header(section: str | None) -> str:
   <div class="container nav-inner">
     <a class="brand" href="/" aria-label="Optimizer Step home"><img src="{asset("img/emblem-72.webp")}" srcset="{asset("img/emblem-72.webp")} 1x, {asset("img/emblem-144.webp")} 2x" width="36" height="36" alt=""><span>optimizer<span class="brand-muted">step</span><span class="brand-period">.</span></span></a>
     <nav class="site-nav" aria-label="Main">{links}</nav>
-    <div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false">◐</button>{cta("Claim free seat", "header", cls="button button-primary button-small", arrow=False)}</div>
+    <div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false">◐</button>{header_cta or cta("Claim free seat", "header", cls="button button-primary button-small", arrow=False)}</div>
   </div>
 </header>"""
 
@@ -504,6 +517,7 @@ def layout(page: dict) -> str:
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 {page.get("head_extra", "")}
+{pixel_boot()}
 {preconnect}
 <link rel="stylesheet" href="{asset("css/site.css")}">
 {THEME_BOOT}
@@ -513,7 +527,7 @@ def layout(page: dict) -> str:
 <body{(" " + body_attrs) if body_attrs else ""}>
 <a class="skip-link" href="#main">Skip to content</a>
 {announcement() if show_marketing else ""}
-{header(page.get("section"))}
+{header(page.get("section"), page.get("header_cta"))}
 <main id="main" tabindex="-1">
 {page["body"]}
 </main>
@@ -1548,7 +1562,7 @@ def page_webinar() -> dict | None:
       <p>It takes 20 seconds. Here's what you get:</p>
       <ul class="check-list">{gets}</ul>
     </div>
-    <div class="offer-card" data-webinar-card>
+    <div class="offer-card" id="register-form" data-webinar-card>
       <div class="offer-top"><span class="offer-icon" aria-hidden="true">●</span><span>Free live webinar</span></div>
       <div class="price"><strong>₹0</strong><span>{e(day_short)} · {e(clock(start_ist))} IST</span></div>
       <p class="offer-sub" data-webinar-status>Register to get the live link, the reminders and the notebook.</p>
@@ -1584,6 +1598,7 @@ def page_webinar() -> dict | None:
         "section": "webinar",
         "scripts": ["webinar"],
         "marketing": False,
+        "header_cta": '<a class="button button-primary button-small" href="#register-form" data-cta="header-webinar">Register free</a>',
         "schema": [org_schema(), person_schema(), event_schema, faq_schema, breadcrumb_schema(crumbs)],
         "body_attrs": f'data-webinar-page="{e(w["id"])}"',
     }

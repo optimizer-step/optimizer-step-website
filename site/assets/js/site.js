@@ -144,7 +144,7 @@
       loadScript("https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ga || ads));
     }
 
-    if (/^\d{6,20}$/.test(pixel)) {
+    if (/^\d{6,20}$/.test(pixel) && !window.OS_PIXEL_BOOT) {
       /* Meta Pixel base code */
       (function (f, b, e, v) {
         if (f.fbq) return;
@@ -196,7 +196,8 @@
       }
       if (typeof window.fbq === "function") {
         var eventId = "signup-" + (info.ts || Date.now());
-        window.fbq("track", "Lead", { content_name: "Founding 100", content_category: trackName, value: 0, currency: "INR" }, { eventID: eventId + "-lead" });
+        // Founding 100 is not a Lead: Lead means a webinar registration, so ad results count only those.
+        window.fbq("trackCustom", "FoundingSignup", { content_name: "Founding 100", content_category: trackName }, { eventID: eventId + "-founding" });
         window.fbq("track", "CompleteRegistration", { content_name: "Founding 100", status: info.status, value: 0, currency: "INR" }, { eventID: eventId + "-reg" });
       }
       if (typeof window.clarity === "function") window.clarity("event", "sign_up");
