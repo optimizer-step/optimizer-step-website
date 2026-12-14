@@ -35,7 +35,7 @@
  *   POST { kind: "quiz", webinar, email, answers: [option index, ...], elapsedMs, company (honeypot) }
  *        -> { ok, accepted, duplicate, score, total, certificate, url }. Only emails registered for that webinar
  *        count, and only their first submission. A repeat gets { duplicate: true } without the score.
- *   GET  ?action=certificate&c=<code> -> { ok, code, name, title, date, start, minutes }
+ *   GET  ?action=certificate&code=<code> -> { ok, code, name, title, date, start, minutes }
  * Questions live in the "Quiz questions" sheet, answers in "Quiz answers", and "Quiz leaderboard" sorts them:
  * highest score first, then the earliest submission. Run setupQuiz() once (it also adds the Quiz column).
  *
@@ -115,7 +115,7 @@ function doGet(e) {
       return json_({ ok: true, id: id, registered: countWebinarSignups_(id) });
     }
     if (action === 'quiz') return json_(quizInfo_(clean_(e.parameter.id, 80)));
-    if (action === 'certificate') return json_(certificateInfo_(clean_(e.parameter.c, 20)));
+    if (action === 'certificate') return json_(certificateInfo_(clean_(e.parameter.code || e.parameter.c, 20)));
     if (action === 'health') return json_({ ok: true, time: new Date().toISOString() });
     return json_({ ok: false, error: 'Unknown action.' });
   } catch (err) {

@@ -69,7 +69,7 @@
   });
 
   function load(attempt) {
-    OS.fetchJSON(CFG.enrollmentEndpoint + "?action=certificate&c=" + encodeURIComponent(code), {}, 15000)
+    OS.fetchJSON(CFG.enrollmentEndpoint + "?action=certificate&code=" + encodeURIComponent(code), {}, 15000)
       .then(function (result) {
         if (result && result.ok) render(result);
         else say((result && result.error) || "We could not find this certificate. Please check the link.");
