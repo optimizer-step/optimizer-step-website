@@ -67,6 +67,11 @@
     var all = OS.store.get("localStorage", KEY) || {};
     return all[webinarId] || null;
   }
+  function cookie(name) {
+    var match = doc.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+    return match ? decodeURIComponent(match[1]).slice(0, 300) : "";
+  }
+
   function remember(info) {
     var all = OS.store.get("localStorage", KEY) || {};
     all[webinarId] = info;
@@ -199,7 +204,7 @@
         window.gtag("event", "generate_lead", { currency: "INR", value: 0, webinar: webinarId });
       }
       if (typeof window.fbq === "function") {
-        var eventId = "webinar-" + info.ts;
+        var eventId = info.eventKey || "webinar-" + info.ts;
         window.fbq("track", "Lead", { content_name: "Webinar: " + title, content_category: "Webinar", value: 0, currency: "INR" }, { eventID: eventId + "-lead" });
         window.fbq("trackCustom", "WebinarRegistration", { webinar: webinarId, whatsapp: info.whatsapp ? "yes" : "no" }, { eventID: eventId + "-reg" });
       }
@@ -250,7 +255,7 @@
     done.hidden = false;
     done.focus();
 
-    var info = { first: first, ts: Date.now(), whatsapp: Boolean(data.wa_optin) };
+    var info = { first: first, ts: Date.now(), whatsapp: Boolean(data.wa_optin), eventKey: data.eventKey };
     if (!result.duplicate) {
       remember(info);
       trackRegistration(info);
@@ -269,6 +274,8 @@
       return;
     }
     var openedAt = Number(form.getAttribute("data-opened-at")) || Date.now();
+    // One id per registration: the browser Lead and the server Lead share it, so Meta counts it once.
+    data.eventKey = "webinar-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
     var payload = {
       kind: "webinar",
       webinar: webinarId,
@@ -282,7 +289,8 @@
       page: location.pathname,
       device: /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "mobile" : "desktop",
       elapsedMs: Date.now() - openedAt,
-      attribution: OS.attribution ? OS.attribution() : {}
+      attribution: OS.attribution ? OS.attribution() : {},
+      meta: { event_id: data.eventKey + "-lead", fbp: cookie("_fbp"), fbc: cookie("_fbc"), url: location.href.slice(0, 500), ua: navigator.userAgent.slice(0, 400) }
     };
     setBusy(true);
     OS.fetchJSON(CFG.enrollmentEndpoint, { method: "POST", body: JSON.stringify(payload) }, 25000)

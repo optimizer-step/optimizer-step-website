@@ -693,8 +693,116 @@ function webinarPost_(data) {
       }
     }
     try { webinarSignupsSheet_().getRange(result.row, WSCOL['Confirmation']).setValue(note); } catch (err) { console.error(err); }
+    sendMetaLead_(webinar, entry);
+    notifyNewWebinarSignup_(webinar, entry, settings);
   }
   return json_({ ok: true, accepted: true, duplicate: result.duplicate });
+}
+
+// Meta Conversions API: tells Meta about each new registration from the server, so ads get credit for
+// sign-ups the browser pixel misses (Instagram's in-app browser often drops it). The event id matches the
+// browser's Lead event, so Meta counts each registration once. Needs the Script property META_CAPI_TOKEN
+// (Events Manager > dataset > Settings > Conversions API > Generate access token); without it this does nothing.
+// META_TEST_EVENT_CODE (optional) sends events to Events Manager's Test events tab instead.
+const META_PIXEL_ID = '1131433136148670';
+
+// One short email to the team for every new webinar registration. Goes to the Script property NOTIFY_EMAIL
+// (default admin@optimizerstep.com; set it to "off" to stop). Skipped when fewer than 20 emails are left today,
+// so student confirmations always come first.
+function notifyNewWebinarSignup_(webinar, entry, settings) {
+  try {
+    const to = (PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL') || 'admin@optimizerstep.com').trim();
+    if (!to || to.toLowerCase() === 'off') return;
+    if (MailApp.getRemainingDailyQuota() < 20) return;
+    const total = countWebinarSignups_(webinar.id);
+    const source = entry.utm_source
+      ? [entry.utm_source, entry.utm_medium, entry.utm_content].filter(Boolean).join(' / ')
+      : (entry.firstTouch || entry.referrer || 'direct');
+    const lines = [
+      'New registration for ' + webinar.title + '.',
+      '',
+      'Name: ' + entry.name,
+      'Email: ' + entry.email,
+      'Experience: ' + entry.experience,
+      'WhatsApp reminders: ' + (entry.whatsapp ? 'yes, ' + entry.whatsapp : 'no'),
+      'Came from: ' + source,
+      'Device: ' + (entry.device || 'unknown'),
+      entry.idea ? 'Wants to learn: ' + entry.idea : null,
+      '',
+      'Registered so far: ' + total,
+      'Time: ' + stamp_()
+    ].filter(function (line) { return line !== null; });
+    MailApp.sendEmail({
+      to: to,
+      subject: 'New registration #' + total + ': ' + entry.name + ' (' + webinar.title + ')',
+      body: lines.join('\n'),
+      name: (settings && settings.from_name) || 'Optimizer Step'
+    });
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+function sha256Hex_(text) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text, Utilities.Charset.UTF_8)
+    .map(function (b) { return ('0' + (b & 0xff).toString(16)).slice(-2); }).join('');
+}
+
+function metaClickCookie_(entry) {
+  if (entry.meta && entry.meta.fbc) return entry.meta.fbc;
+  const id = String(entry.clickId || '');
+  return id.indexOf('fbclid:') === 0 ? 'fb.1.' + Date.now() + '.' + id.slice(7) : '';
+}
+
+function sendMetaLead_(webinar, entry) {
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const token = props.getProperty('META_CAPI_TOKEN');
+    if (!token) return 'off';
+    const meta = entry.meta || {};
+    const userData = {
+      em: [sha256Hex_(entry.email)],
+      external_id: [sha256Hex_(entry.email)]
+    };
+    if (entry.whatsapp) userData.ph = [sha256Hex_(String(entry.whatsapp).replace(/\D/g, ''))];
+    const fbc = metaClickCookie_(entry);
+    if (fbc) userData.fbc = fbc;
+    if (meta.fbp) userData.fbp = meta.fbp;
+    if (meta.ua) userData.client_user_agent = meta.ua;
+    const event = {
+      event_name: 'Lead',
+      event_time: Math.floor(Date.now() / 1000),
+      action_source: 'website',
+      event_source_url: meta.url || (getSettings_().site_url || 'https://www.optimizerstep.com') + '/webinar/',
+      user_data: userData,
+      custom_data: { content_name: 'Webinar: ' + webinar.title, content_category: 'Webinar', value: 0, currency: 'INR' }
+    };
+    if (meta.eventId) event.event_id = meta.eventId;
+    const body = { data: [event] };
+    const testCode = props.getProperty('META_TEST_EVENT_CODE');
+    if (testCode) body.test_event_code = testCode;
+    const res = UrlFetchApp.fetch('https://graph.facebook.com/' + META_PIXEL_ID + '/events?access_token=' + encodeURIComponent(token), {
+      method: 'post', contentType: 'application/json', payload: JSON.stringify(body), muteHttpExceptions: true
+    });
+    const code = res.getResponseCode();
+    if (code !== 200) console.error('Meta Lead failed: ' + code + ' ' + res.getContentText().slice(0, 300));
+    return code === 200 ? 'sent' : 'failed ' + code;
+  } catch (err) {
+    console.error(err);
+    return 'error';
+  }
+}
+
+// Run from the editor after adding META_CAPI_TOKEN and META_TEST_EVENT_CODE (from Events Manager's Test events
+// tab): sends one Lead to that tab only, never to the ad results, and logs Meta's answer.
+function testMetaLead() {
+  if (!PropertiesService.getScriptProperties().getProperty('META_TEST_EVENT_CODE')) {
+    Logger.log('Add META_TEST_EVENT_CODE first, so the check does not count as a real lead.');
+    return 'no test code';
+  }
+  const out = sendMetaLead_({ title: 'Setup check' }, { email: 'setup-check@optimizerstep.com', meta: { eventId: 'setup-check-' + Date.now() } });
+  Logger.log('Meta Lead: ' + out);
+  return out;
 }
 
 function validateWebinar_(d) {
@@ -711,6 +819,14 @@ function validateWebinar_(d) {
   base.webinar = clean_(d.webinar, 80);
   base.whatsapp = whatsapp;
   base.idea = clean_(d.idea, 200);
+  const m = (d.meta && typeof d.meta === 'object') ? d.meta : {};
+  base.meta = {
+    eventId: clean_(m.event_id, 80),
+    fbp: clean_(m.fbp, 300),
+    fbc: clean_(m.fbc, 300),
+    url: clean_(m.url, 500),
+    ua: clean_(m.ua, 400)
+  };
   return base;
 }
 
