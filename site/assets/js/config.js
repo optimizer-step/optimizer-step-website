@@ -29,7 +29,7 @@ window.OS_CONFIG = {
   liveNotices: { enabled: true, showAfter: 10, perPage: 3, perSession: 6 },
   todayAfter: 3,
   tracking: {
-    ga4MeasurementId: "",
+    ga4MeasurementId: "G-S37Q4VM880", // property "optimizerstep.com" in account "Optimizer Step" (admin@optimizerstep.com)
     metaPixelId: "1131433136148670", // dataset "Optimizer Step website" in the Optimizer Step business portfolio
     googleAdsId: "",
     googleAdsLeadLabel: "",

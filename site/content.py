@@ -20,7 +20,7 @@ SITE = {
     "videos": "120+",
     "capacity": 100,
     # planned_price / price_* are filled in from PRICE_TIERS further down.
-    "policy_updated": "6 December 2026",
+    "policy_updated": "18 December 2026",
     # Meta Business settings > Brand safety > Domains: proves to Meta that the Optimizer Step
     # business portfolio owns optimizerstep.com. Keep it in <head> on the home page.
     "facebook_domain_verification": "jmv9t7o5fqeidwmqgq9tad9666v746",
