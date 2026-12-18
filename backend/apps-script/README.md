@@ -129,6 +129,22 @@ seat cap (you also get an "OVER CAP" email). Test-mode rows say so and never use
 **Each paid order:** a confirmation email to the student (`[TEST]` in test mode), a Meta `Purchase` through the
 Conversions API with the same event ID as the browser's, and a sale email to `NOTIFY_EMAIL` (or the owner).
 
+## Second gateway (Cashfree)
+
+The page offers Cashfree next to Razorpay. With keys for both, buyers see a "Pay with" choice; with one, they
+just get that one. A gateway with test keys only takes orders from `/cohort/?checkout=test`, so nobody pays in
+test mode by accident.
+
+1. In the Cashfree dashboard, switch to the test environment and open **Developers → API Keys**.
+2. **Script properties:** `CASHFREE_APP_ID`, `CASHFREE_SECRET`, and `CASHFREE_ENV` = `sandbox` (later `production`).
+3. Run `testCashfreeKeys`, then pay once on `/cohort/?checkout=test` with Cashfree's test card.
+4. Before live payments: production keys, `CASHFREE_ENV` = `production`, and `https://www.optimizerstep.com`
+   added under **Developers → Whitelisting** (Cashfree checks the contact, terms and refund pages).
+
+Cashfree order IDs start `cf-`. The page asks this script to check the order with Cashfree after the payment
+window closes (`kind: cfpayment`), and `paymentsTick` checks any it missed. Refunds are made in the Cashfree
+dashboard; then mark the row `refunded`.
+
 ## Updating the code
 
 1. Edit `Code.gs` (and `Payments.gs`) here, then paste each into the file of the same name in the Apps Script
