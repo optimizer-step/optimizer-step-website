@@ -615,7 +615,9 @@ function recordPayment_(orderId, paid) {
     }
   }
   setPaymentCell_(entry.row, 'Email sent', note);
-  setPaymentCell_(entry.row, 'Meta', entry.test ? 'skipped (test)' : sendMetaPurchase_(entry, product));
+  // Products whose ID starts with check- are small real payments that test the live gateway: never an ad conversion.
+  const check = /^check-/.test(entry.product);
+  setPaymentCell_(entry.row, 'Meta', entry.test ? 'skipped (test)' : check ? 'skipped (check)' : sendMetaPurchase_(entry, product));
   notifyNewPayment_(entry, product, overCap, settings);
   return result;
 }
