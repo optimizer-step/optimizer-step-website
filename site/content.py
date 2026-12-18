@@ -56,6 +56,7 @@ TRACKS = [
         "id": "foundations",
         "slug": "ml-foundations",
         "seo_title": "ML Foundations: Machine Learning Course for Beginners",
+        "seo_description": "Free machine learning course for beginners: how data becomes features, how gradient descent trains a model, and how to test it. Free for everyone.",
         "icon": "∑",
         "level": "Beginner",
         "title": "ML Foundations",
@@ -79,6 +80,7 @@ TRACKS = [
         "id": "deep-learning",
         "slug": "deep-learning-vision",
         "seo_title": "Deep Learning & Computer Vision Course with PyTorch",
+        "seo_description": "Deep learning course in PyTorch: tensors, autograd, a neural network built by hand, then CNNs on real images. Free for the first 100 founding students.",
         "icon": "◈",
         "level": "Intermediate",
         "title": "Deep Learning & Vision",
@@ -102,6 +104,7 @@ TRACKS = [
         "id": "nlp",
         "slug": "nlp-transformers",
         "seo_title": "NLP & Transformers Course: Embeddings and Attention",
+        "seo_description": "NLP course: tokens, embeddings, similarity and the attention behind transformers, then a text classifier you build. Free for the first 100 founding students.",
         "icon": "⌘",
         "level": "Intermediate",
         "title": "NLP & Transformers",
@@ -125,6 +128,7 @@ TRACKS = [
         "id": "rag",
         "slug": "rag",
         "seo_title": "RAG Course: Build LLM Apps on Your Own Data",
+        "seo_description": "RAG course: prepare documents, retrieve the right chunks, generate answers with citations and measure where it fails. Free for the first 100 founding students.",
         "icon": "▤",
         "level": "Advanced",
         "title": "Build with RAG",
@@ -152,7 +156,8 @@ NEW_COURSES = [
     {
         "id": "ai-full-course",
         "slug": "ai-full-course",
-        "seo_title": "AI Full Course for Beginners: LLMs, RAG and AI Agents from Zero",
+        "seo_title": "AI Full Course for Beginners: LLMs, RAG & AI Agents",
+        "seo_description": "Free AI course for beginners: run free AI on your own laptop, then build RAG and an AI agent app step by step. No paid API key needed.",
         "icon": "✦",
         "level": "Beginner",
         "kind": "Full course",
@@ -177,7 +182,8 @@ NEW_COURSES = [
     {
         "id": "agentic-ai",
         "slug": "agentic-ai",
-        "seo_title": "Agentic AI Course: Build AI Agents with Tools, Memory and Evals",
+        "seo_title": "Agentic AI Course: Build AI Agents with Tools & Evals",
+        "seo_description": "Free agentic AI course: build AI agents in plain Python with tool calling, memory and planning, then test them with evals and guard against prompt injection.",
         "icon": "⟳",
         "level": "Intermediate",
         "kind": "Course",
@@ -202,7 +208,8 @@ NEW_COURSES = [
     {
         "id": "claude",
         "slug": "claude-code",
-        "seo_title": "Claude and Claude Code Tutorial: Build Real Projects with AI",
+        "seo_title": "Claude Code Tutorial: Build Real Projects with Claude",
+        "seo_description": "Free Claude Code tutorial: plan with Claude, then let Claude Code read your project, write changes, run tests and fix bugs while you stay in control.",
         "icon": "❯",
         "level": "Beginner",
         "kind": "Tutorial",
@@ -228,7 +235,8 @@ NEW_COURSES = [
     {
         "id": "antigravity",
         "slug": "antigravity",
-        "seo_title": "Google Antigravity Tutorial: Build Apps with AI Coding Agents",
+        "seo_title": "Google Antigravity Tutorial for Beginners",
+        "seo_description": "Free Google Antigravity tutorial for beginners: install it, hand tasks to AI agents, review their plans, test their work in the browser and ship an app.",
         "icon": "◬",
         "level": "Beginner",
         "kind": "Tutorial",
@@ -264,8 +272,8 @@ LABS = [
         "h1": "Watch gradient descent <em>learn a curve.</em>",
         "lead": "Add or drag points, then watch gradient descent fit a curve one step at a time. Change the learning rate to see training converge, crawl or explode.",
         "card": "Drag points and watch a model fit them one optimizer step at a time. Push the learning rate until training explodes.",
-        "title": "Gradient Descent Visualizer: Interactive Demo",
-        "description": "Interactive gradient descent visualizer: add points, change the learning rate and polynomial degree, and watch the loss fall step by step. Free and runs in your browser.",
+        "title": "Gradient Descent Visualization: Interactive Demo",
+        "description": "Interactive gradient descent visualization: drag points, change the learning rate and watch the loss fall one optimizer step at a time. Free, in your browser.",
         "track": "foundations",
         "videos": ["IyYEGcmmaak", "AZ0jMY8ADXA"],
     },
@@ -323,7 +331,7 @@ LAB_EXPLAINERS = {
 <h3>1. Measure the error</h3>
 <p>For every point the model makes a prediction, and we measure how far off it is. Squaring those errors and averaging them gives the <strong>mean squared error</strong>: the loss shown in the panel.</p>
 <h3>2. Step downhill</h3>
-<p>The gradient says how the loss changes when each weight moves a little. Gradient descent moves every weight a small step against it: <code>w = w − learning_rate × gradient</code>. Repeat, and the loss falls.</p>
+<p>The gradient says how the loss changes when each weight moves a little. Gradient descent moves every weight a small step against it: <code>w = w − learning_rate × gradient</code>. Repeat, and the loss falls. In PyTorch this update is one call to <a href="/pytorch-optimizer-step/">optimizer.step()</a>.</p>
 <h3>3. Pick the learning rate carefully</h3>
 <p>Too small and training crawls. Too large and every step overshoots the minimum, so the loss explodes. Try the <strong>Exploding</strong> preset, then lower the rate.</p>
 <h3>4. Match the model to the data</h3>
@@ -363,6 +371,138 @@ LAB_EXPLAINERS = {
 <p>Softmax converts the scores into weights that add up to 100%. The sharpness slider scales the scores first: higher sharpness focuses attention on the best match, lower spreads it out.</p>
 <p>Real transformers use separate learned query, key and value vectors and many attention heads, but the central step, similarity followed by softmax, is the same.</p>
 """,
+}
+
+LAB_FAQS = {
+    "regression": [
+        ("What is gradient descent?",
+         "Gradient descent is how most machine learning models learn. It measures the loss, computes the gradient (how the loss changes when each weight moves a little), and moves every weight a small step in the direction that lowers the loss. Repeating that step trains the model."),
+        ("What does the learning rate do?",
+         "It sets the size of each step: new weight = old weight &minus; learning rate &times; gradient. Too small and training crawls. Too large and every step overshoots the minimum, so the loss grows instead of falling. Try the <strong>Exploding</strong> preset above."),
+        ("How is this related to optimizer.step() in PyTorch?",
+         'Every update you see in this lab is one optimizer step. In PyTorch, <code>loss.backward()</code> computes the gradients and <code>optimizer.step()</code> applies the update. See <a href="/pytorch-optimizer-step/">what optimizer.step() does</a>, with outputs from a real run.'),
+    ],
+    "boundary": [
+        ("What is a decision boundary?",
+         "It is the line or curve where a classifier's prediction switches from one class to the other. Points on one side get one label, points on the other side get the other."),
+        ("Why can't logistic regression solve XOR?",
+         "Logistic regression computes one weighted sum of the inputs, so its boundary is always a straight line. XOR needs more than one line. A neural network with a hidden layer combines several lines into one bent boundary."),
+        ("How does K change a KNN decision boundary?",
+         "A small K follows every training point, noise included, so the boundary is jagged. A larger K takes a vote over more neighbours and gives a smoother boundary that can miss small details."),
+    ],
+    "clusters": [
+        ("What is k-means clustering?",
+         "K-means is an unsupervised algorithm that splits unlabelled points into K groups. It repeats two steps until the groups stop changing: assign each point to its nearest centroid, then move each centroid to the average of its points."),
+        ("How do I choose K in k-means?",
+         "Try several values of K and compare the inertia. Inertia keeps falling as K grows, so look for the elbow where one more cluster stops helping much. K should also match how many groups make sense for your data."),
+        ("When does k-means fail?",
+         "When the clusters are not round and similar in size: rings, long thin shapes or groups of very different density. Try the <strong>Rings</strong> dataset above. K-means can also settle on a poor answer from a bad start, which is why libraries run it several times from different starting centroids."),
+    ],
+    "attention": [
+        ("What is attention in a transformer?",
+         "Attention lets each word build its meaning from the other words in the sentence. The model scores how relevant every word is to the current one, turns the scores into weights with softmax, and takes a weighted mix of the words' vectors."),
+        ("Why does attention use softmax?",
+         "Softmax turns any list of scores into positive weights that add up to 1, so the model can take a weighted average. High scores dominate; low scores fade but never become exactly zero."),
+        ("How is this lab different from a real transformer?",
+         "Here the word vectors come from the letters, and one vector plays the query, key and value. Real transformers learn their embeddings, use separate learned query, key and value vectors, scale the scores by the square root of the vector size and run many attention heads in parallel."),
+    ],
+}
+
+# The PyTorch optimizer.step() guide. Every output below was printed by the code above it (PyTorch 2.13, CPU).
+STEP_GUIDE = {
+    "slug": "pytorch-optimizer-step",
+    "title": "What optimizer.step() Does in PyTorch, Step by Step",
+    "description": "optimizer.step() moves every weight using the gradients from loss.backward(). One SGD step by hand, the loop order and the zero_grad bug, with real outputs.",
+    "torch": "2.13",
+    "videos": ["v1hW3qx8B98", "AZ0jMY8ADXA"],
+    "runs": {
+        "one_step": (
+"""import torch
+
+w = torch.tensor([2.0], requires_grad=True)
+optimizer = torch.optim.SGD([w], lr=0.05)
+
+x = torch.tensor([3.0])
+y = torch.tensor([12.0])
+
+loss = ((w * x - y) ** 2).mean()
+loss.backward()
+
+print("loss:", loss.item())
+print("weight before step:", w.item())
+print("gradient:", w.grad.item())
+
+optimizer.step()
+print("weight after step:", round(w.item(), 4))""",
+"""loss: 36.0
+weight before step: 2.0
+gradient: -36.0
+weight after step: 3.8"""),
+        "loop": (
+"""import torch
+
+w = torch.tensor([2.0], requires_grad=True)
+optimizer = torch.optim.SGD([w], lr=0.05)
+x = torch.tensor([3.0])
+y = torch.tensor([12.0])
+
+for step in range(1, 6):
+    optimizer.zero_grad()
+    loss = ((w * x - y) ** 2).mean()
+    loss.backward()
+    optimizer.step()
+    print(f"step {step}: loss {loss.item():.6f} -> w {w.item():.4f}")""",
+"""step 1: loss 36.000000 -> w 3.8000
+step 2: loss 0.359999 -> w 3.9800
+step 3: loss 0.003600 -> w 3.9980
+step 4: loss 0.000036 -> w 3.9998
+step 5: loss 0.000000 -> w 4.0000"""),
+        "no_zero_grad": (
+"""import torch
+
+w = torch.tensor([2.0], requires_grad=True)
+optimizer = torch.optim.SGD([w], lr=0.05)
+x = torch.tensor([3.0])
+y = torch.tensor([12.0])
+
+for step in range(1, 4):
+    loss = ((w * x - y) ** 2).mean()
+    loss.backward()
+    optimizer.step()
+    print(f"step {step}: grad {w.grad.item():.2f} -> w {w.item():.4f}")""",
+"""step 1: grad -36.00 -> w 3.8000
+step 2: grad -39.60 -> w 5.7800
+step 3: grad -7.56 -> w 6.1580"""),
+        "no_backward": (
+"""import torch
+
+w = torch.tensor([2.0], requires_grad=True)
+optimizer = torch.optim.SGD([w], lr=0.05)
+
+print("gradient:", w.grad)
+optimizer.step()
+print("weight after step:", w.item())""",
+"""gradient: None
+weight after step: 2.0"""),
+        "adam": (
+"""import torch
+
+x = torch.tensor([3.0])
+y = torch.tensor([12.0])
+
+for name in ["SGD", "Adam"]:
+    w = torch.tensor([2.0], requires_grad=True)
+    if name == "SGD":
+        optimizer = torch.optim.SGD([w], lr=0.05)
+    else:
+        optimizer = torch.optim.Adam([w], lr=0.05)
+    loss = ((w * x - y) ** 2).mean()
+    loss.backward()
+    optimizer.step()
+    print(f"{name}: gradient {w.grad.item()} -> w {w.item():.4f}")""",
+"""SGD: gradient -36.0 -> w 3.8000
+Adam: gradient -36.0 -> w 2.0500"""),
+    },
 }
 
 # Interactive lab markup. IDs are used by assets/js/playground.js.

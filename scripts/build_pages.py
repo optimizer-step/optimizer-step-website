@@ -28,6 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "site"
 OUT = ROOT / "docs"
+LASTMOD_FILE = SRC / "lastmod.json"
 KEEP = {"CNAME", ".nojekyll"}
 
 spec = importlib.util.spec_from_file_location("site_content", SRC / "content.py")
@@ -42,6 +43,8 @@ VIDEOS = content.VIDEOS
 FAQS = content.FAQS
 LAB_PANELS = content.LAB_PANELS
 LAB_EXPLAINERS = content.LAB_EXPLAINERS
+LAB_FAQS = getattr(content, "LAB_FAQS", {})
+STEP_GUIDE = content.STEP_GUIDE
 PRICE_TIERS = content.PRICE_TIERS
 TIER_BY_ID = {t["id"]: t for t in PRICE_TIERS}
 FOUNDING_DISCOUNT = content.FOUNDING_DISCOUNT
@@ -436,7 +439,7 @@ def footer() -> str:
       <p>{e(SITE["tagline"])} Hands-on AI and machine learning courses from the Optimizer Step YouTube channel.</p>
       <ul class="social-row" aria-label="Optimizer Step on social media">{social_links("footer")}</ul>
     </div>
-    <div class="footer-col"><h2>Learn</h2><ul><li><a href="/webinar/">Free live webinar</a></li><li><a href="/{COHORT["slug"]}/">Live cohort</a></li><li><a href="/courses/">All courses</a></li><li><a href="/{GUIDE["slug"]}/">AI &amp; ML roadmap</a></li><li><a href="/playground/">ML Playground</a></li><li><a href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="footer">Free YouTube lessons</a></li></ul></div>
+    <div class="footer-col"><h2>Learn</h2><ul><li><a href="/webinar/">Free live webinar</a></li><li><a href="/{COHORT["slug"]}/">Live cohort</a></li><li><a href="/courses/">All courses</a></li><li><a href="/{GUIDE["slug"]}/">AI &amp; ML roadmap</a></li><li><a href="/{STEP_GUIDE["slug"]}/">What optimizer.step() does</a></li><li><a href="/playground/">ML Playground</a></li><li><a href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="footer">Free YouTube lessons</a></li></ul></div>
     <div class="footer-col"><h2>Courses</h2><ul>{track_links}</ul></div>
     <div class="footer-col"><h2>Optimizer Step</h2><ul><li><a href="/#instructor">Meet the instructor</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/refund/">Refund policy</a></li><li><a href="/delivery/">Shipping and delivery</a></li></ul></div>
   </div>
@@ -690,8 +693,8 @@ def page_courses() -> dict:
     return {
         "path": "/courses/",
         "out": "courses/index.html",
-        "title": "AI & Machine Learning Courses: From ML to RAG | Optimizer Step",
-        "description": "Four project-first AI and machine learning tracks: ML Foundations, Deep Learning & Vision, NLP & Transformers and Build with RAG. Free for the first 100 founding students.",
+        "title": "AI & Machine Learning Courses: ML to RAG and AI Agents | Optimizer Step",
+        "description": f"{len(TRACKS) + len(NEW_COURSES)} project-first AI and machine learning courses: ML Foundations, deep learning, NLP, RAG, AI agents, Claude Code and Google Antigravity. Start free.",
         "body": body,
         "section": "courses",
         "schema": [org_schema(), item_list, breadcrumb_schema([("Home", "/"), ("Courses", "/courses/")])],
@@ -833,7 +836,7 @@ def page_track(t: dict) -> dict:
         "out": f'courses/{t["slug"]}/index.html',
         "title": f'{t["seo_title"]} | Optimizer Step',
         "og_title": f'{t["title"]}: free for founding students | Optimizer Step',
-        "description": f'{t["intro"]} Free for the first {SITE["capacity"]} founding students.'[:300],
+        "description": t.get("seo_description") or f'{t["intro"]} Free for the first {SITE["capacity"]} founding students.'[:300],
         "body": body,
         "section": "courses",
         "schema": [org_schema(), person_schema(), course_schema, faq_schema, breadcrumb_schema(crumbs)],
@@ -963,7 +966,7 @@ def page_new_course(c: dict) -> dict:
         "out": f'courses/{c["slug"]}/index.html',
         "title": f'{c["seo_title"]} | Optimizer Step',
         "og_title": f'{c["title"]}: free course | Optimizer Step',
-        "description": f'{c["intro"]} Free: ₹0.'[:300],
+        "description": c.get("seo_description") or f'{c["intro"]} Free: ₹0.'[:300],
         "body": body,
         "section": "courses",
         "schema": [org_schema(), person_schema(), course_schema, faq_schema, breadcrumb_schema(crumbs)],
@@ -1051,6 +1054,7 @@ def page_lab(lab: dict) -> dict:
     <div class="video-grid">{videos}</div>
   </aside>
 </section>
+{lab_faq_section(lab)}
 {cta_band("Go deeper", f"Learn this properly in <em>{e(track['title'])}.</em>", f"The {e(track['title'])} track turns this lab into real code and a project you can show. Free for the first {SITE['capacity']} founding students.", "Claim my free seat", "lab-band", track["id"], f'<a class="text-link" href="/courses/{track["slug"]}/">See the {e(track["title"])} syllabus</a>')}
 """
     return {
@@ -1061,9 +1065,29 @@ def page_lab(lab: dict) -> dict:
         "body": body,
         "section": "playground",
         "scripts": ["playground"],
-        "schema": [org_schema(), schema, breadcrumb_schema(crumbs)],
+        "schema": [org_schema(), schema, *faq_schema(LAB_FAQS.get(lab["id"], []), f'{URL}/playground/{lab["slug"]}/'), breadcrumb_schema(crumbs)],
         "body_attrs": f'data-lab="{e(lab["id"])}"',
     }
+
+
+def faq_schema(items: list[tuple[str, str]], url: str) -> list[dict]:
+    if not items:
+        return []
+    return [{
+        "@type": "FAQPage",
+        "@id": url + "#faq",
+        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": html.unescape(strip_tags(a))}} for q, a in items],
+    }]
+
+
+def lab_faq_section(lab: dict) -> str:
+    items = LAB_FAQS.get(lab["id"], [])
+    if not items:
+        return ""
+    return f"""<section class="section container faq-section" id="faq" aria-labelledby="lab-faq-title">
+  <div class="faq-aside"><span class="eyebrow">{e(lab["nav"])}</span><h2 id="lab-faq-title">Common questions.</h2><p>Try each answer in the lab above.</p></div>
+  {faq_list(items)}
+</section>"""
 
 
 def faq_list(items: list[tuple[str, str]]) -> str:
@@ -1663,10 +1687,10 @@ def page_cohort() -> dict:
     return {
         "path": f'/{c["slug"]}/',
         "out": f'{c["slug"]}/index.html',
-        "title": f'Live Cohort: {c["name"]}, in Hinglish | Optimizer Step',
+        "title": f'{c["name"]} | Live Cohort in Hinglish',
         "og_title": f'Ship an LLM app in 4 Sundays: {c["name"]} (live cohort)',
-        "description": (f'{c["label"]}: {c["name"]}. Live in Hinglish, 4 Sundays from {cohort_date(start)} {start[:4]}. '
-                        f'{c["promise"]} From {inr(t0["price"])}, {c["seats"]} seats.')[:300],
+        "description": (f'Live in Hinglish, 4 Sundays from {cohort_date(start)} {start[:4]}: ship a RAG + agent app on your own documents. '
+                        f'From {inr(t0["price"])}, {c["seats"]} seats.'),
         "body": body,
         "scripts": ["cohort"],
         "marketing": False,
@@ -1985,7 +2009,7 @@ def page_webinar() -> dict | None:
     return {
         "path": "/webinar/",
         "out": "webinar/index.html",
-        "title": f'{w["title"]}: free webinar, {day_short} | Optimizer Step',
+        "title": f'{w["title"]} | Free Webinar, {day_short}',
         "og_title": f'Free live webinar: {w["title"]} ({day_short}, {clock(start_ist)} IST)',
         "description": f'Free live webinar, {day}, {time_range}. {w["lead"]}'[:300],
         "body": body,
@@ -2189,6 +2213,119 @@ def page_404() -> dict:
     }
 
 
+def code_run(key: str) -> str:
+    code, output = STEP_GUIDE["runs"][key]
+    return (f'<figure class="code-run"><pre class="code-block"><code>{e(code)}</code></pre>'
+            f'<figcaption>Output</figcaption><pre class="code-output"><samp>{e(output)}</samp></pre></figure>')
+
+
+def page_step_guide() -> dict:
+    g = STEP_GUIDE
+    path = f'/{g["slug"]}/'
+    faqs = [
+        ("What is the difference between loss.backward() and optimizer.step()?",
+         "<code>loss.backward()</code> computes the gradient of the loss for every weight and stores it in that weight's <code>.grad</code>. "
+         "<code>optimizer.step()</code> reads those gradients and changes the weights. Backward measures, step moves."),
+        ("Why do we call optimizer.zero_grad()?",
+         "PyTorch adds each new gradient to <code>.grad</code> instead of replacing it. Without <code>zero_grad()</code>, every step uses the sum of all "
+         "earlier gradients too. In the run above that pushed the weight from 3.8 past the answer to 5.78."),
+        ("Where should optimizer.zero_grad() go in the loop?",
+         "Anywhere, as long as it runs once per iteration before the next <code>loss.backward()</code>. Most code calls it at the start of the loop. "
+         "Since PyTorch 2.0 it sets the gradients to <code>None</code> by default instead of filling them with zeros."),
+        ("Does optimizer.step() return anything?",
+         "Usually not: it returns <code>None</code>. If you pass a closure that recomputes the loss, as LBFGS requires, it returns that loss."),
+        ("Do I call scheduler.step() before or after optimizer.step()?",
+         "After. Call <code>optimizer.step()</code> first, then <code>scheduler.step()</code>. PyTorch prints a warning when the order is reversed, "
+         "because the first learning rate in the schedule would be skipped."),
+    ]
+    videos = "".join(video_card(v) for v in g["videos"])
+    article = {
+        "@type": "TechArticle",
+        "@id": URL + path + "#article",
+        "headline": g["title"],
+        "description": g["description"],
+        "url": URL + path,
+        "author": {"@id": PERSON_ID},
+        "publisher": {"@id": ORG_ID},
+        "dateModified": TODAY,
+        "inLanguage": "en-IN",
+        "proficiencyLevel": "Beginner",
+        "about": ["PyTorch", "Gradient descent", "Optimizers", "Deep learning"],
+    }
+    crumbs = [("Home", "/"), ("optimizer.step() in PyTorch", path)]
+    body = f"""
+<section class="container page-hero">
+  {breadcrumbs([("Home", "/"), ("optimizer.step() in PyTorch", None)])}
+  <p class="eyebrow" style="margin-top:28px">PyTorch guide</p>
+  <h1>What <code>optimizer.step()</code> does <em>in PyTorch.</em></h1>
+  <p class="lead">It is the line where a model actually learns. <code>optimizer.step()</code> reads the gradient that <code>loss.backward()</code> stored on each weight and moves the weight a small step against it. Here is one step worked by hand, then the bugs that break it, with the output of every snippet from a real run.</p>
+  <p class="muted">By <a class="text-link" href="/#instructor">{e(SITE["instructor"])}</a>, founder of Optimizer Step and creator of the <a class="text-link" href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="step-guide-byline">Optimizer Step YouTube channel</a>. Outputs from PyTorch {e(g["torch"])} on a CPU.</p>
+</section>
+<section class="section-tight container explainer" aria-label="Guide">
+  <div class="prose">
+    <h2>The short answer</h2>
+    <p>For plain SGD, <code>optimizer.step()</code> does this to every parameter the optimizer holds:</p>
+    <pre class="code-block"><code>w = w - lr * w.grad</code></pre>
+    <p>It does not compute gradients (<code>loss.backward()</code> does that) and it does not clear them (<code>optimizer.zero_grad()</code> does that). Other optimizers such as Adam change the size of the step, but they still only read <code>.grad</code> and move the weights.</p>
+
+    <h2>One step, worked by hand</h2>
+    <p>One weight, one data point. The model predicts <code>w * x</code>; with <code>x = 3</code> and target <code>y = 12</code>, the right answer is <code>w = 4</code>. We start at <code>w = 2</code>.</p>
+    {code_run("one_step")}
+    <p>Every number can be checked on paper:</p>
+    <ul>
+      <li><strong>Loss:</strong> the prediction is 2 &times; 3 = 6, so the loss is (6 &minus; 12)&sup2; = 36.</li>
+      <li><strong>Gradient:</strong> the derivative of (wx &minus; y)&sup2; is 2(wx &minus; y)x = 2 &times; (&minus;6) &times; 3 = &minus;36. Negative means a bigger <code>w</code> lowers the loss.</li>
+      <li><strong>Step:</strong> 2 &minus; 0.05 &times; (&minus;36) = 2 + 1.8 = 3.8. The weight moved most of the way to 4.</li>
+    </ul>
+
+    <h2>The training loop, in the right order</h2>
+    <p>A training loop repeats five lines: clear old gradients, predict, measure the loss, compute gradients, step.</p>
+    {code_run("loop")}
+    <p>Each line prints the loss measured before that step and the weight after it. The loss drops a hundredfold per step here, and after five steps the weight reads 4.0000. Watch the same thing happen to a whole curve in the <a href="/playground/gradient-descent/">gradient descent visualizer</a>: every update there is one optimizer step.</p>
+
+    <h2>Mistake 1: forgetting <code>zero_grad()</code></h2>
+    <p>Remove <code>optimizer.zero_grad()</code> and PyTorch keeps adding new gradients to the old ones:</p>
+    {code_run("no_zero_grad")}
+    <p>At <code>w = 3.8</code> the true gradient is only 2 &times; (11.4 &minus; 12) &times; 3 = &minus;3.6. But <code>.grad</code> still holds the &minus;36 from step 1, so the optimizer sees &minus;39.6 and jumps past the answer to 5.78. Nothing crashes; the model just trains badly. This is the most common silent bug in a PyTorch loop.</p>
+
+    <h2>Mistake 2: calling <code>step()</code> before <code>backward()</code></h2>
+    {code_run("no_backward")}
+    <p>With no gradient stored, SGD skips the weight and nothing changes. If your loss never moves, check that <code>loss.backward()</code> runs before <code>optimizer.step()</code>, and that the parameters you passed to the optimizer are the ones your model actually uses.</p>
+
+    <h2>SGD vs Adam: same gradient, different step</h2>
+    {code_run("adam")}
+    <p>SGD's step grows with the gradient: a gradient of &minus;36 moved the weight by 1.8. Adam divides by a running average of the gradient's size, so on its first step every weight moves by about the learning rate, 0.05, whatever the gradient. That is why Adam often needs a smaller learning rate than you would guess from SGD, and why the same <code>lr</code> means different things for different optimizers.</p>
+
+    <h2>Remember</h2>
+    <ol>
+      <li><code>loss.backward()</code> fills <code>.grad</code>; <code>optimizer.step()</code> uses it to move the weights.</li>
+      <li>Clear gradients once per iteration with <code>optimizer.zero_grad()</code>.</li>
+      <li>Order inside the loop: <code>zero_grad()</code>, forward pass, loss, <code>backward()</code>, <code>step()</code>.</li>
+      <li>The learning rate sets the step size, and its meaning depends on the optimizer.</li>
+    </ol>
+  </div>
+  <aside class="side-card" aria-label="Related lessons">
+    <h2>Watch the lessons</h2>
+    <div class="video-grid">{videos}</div>
+  </aside>
+</section>
+<section class="section container faq-section" id="faq" aria-labelledby="step-faq-title">
+  <div class="faq-aside"><span class="eyebrow">optimizer.step()</span><h2 id="step-faq-title">Common questions.</h2><p>See the update move in the free <a class="text-link" href="/playground/gradient-descent/">gradient descent lab</a>.</p></div>
+  {faq_list(faqs)}
+</section>
+{cta_band("Learn it properly", "Train your first model in <em>ML Foundations.</em>", "Gradient descent, loss functions and the training loop, built step by step in Python. ML Foundations is free for everyone.", "Claim my free seat", "step-guide-band", "foundations", '<a class="text-link" href="/courses/ml-foundations/">See the ML Foundations syllabus</a>')}
+"""
+    return {
+        "path": path,
+        "out": f'{g["slug"]}/index.html',
+        "title": f'{g["title"]} | Optimizer Step',
+        "og_title": "What optimizer.step() does in PyTorch, with real outputs",
+        "description": g["description"],
+        "body": body,
+        "schema": [org_schema(), person_schema(), article, *faq_schema(faqs, URL + path), breadcrumb_schema(crumbs)],
+    }
+
+
 def page_guide() -> dict:
     g = GUIDE
     path = f'/{g["slug"]}/'
@@ -2292,6 +2429,7 @@ Audience: beginners, students and developers, mainly in India. Courses are onlin
 ## Guides
 
 - [How to learn AI and machine learning: a step-by-step roadmap]({URL}/{GUIDE['slug']}/)
+- [What optimizer.step() does in PyTorch, step by step]({URL}/{STEP_GUIDE['slug']}/): one SGD update worked by hand, the training-loop order and common bugs, with real outputs.
 
 ## Free ML Playground (interactive, runs in the browser, no sign-up)
 
@@ -2431,11 +2569,33 @@ def copy_assets(stage: Path) -> None:
                 shutil.copy2(path, OUT / path.name)
 
 
+def page_dates(pages: list[dict]) -> dict[str, str]:
+    """The date each indexable page last changed. site/lastmod.json keeps a fingerprint of every page's title,
+    description and main content, so rebuilding without changing a page keeps its old date."""
+    try:
+        store = json.loads(LASTMOD_FILE.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        store = {}
+    dates = {}
+    for p in pages:
+        if p.get("noindex"):
+            continue
+        text = re.sub(r"\?v=[0-9a-f]+", "", f'{p["title"]}\n{p["description"]}\n{p["body"]}')
+        fingerprint = hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+        entry = store.get(p["path"])
+        if not entry or entry.get("hash") != fingerprint:
+            entry = {"hash": fingerprint, "date": TODAY}
+        dates[p["path"]] = entry
+    LASTMOD_FILE.write_text(json.dumps(dates, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    return {path: entry["date"] for path, entry in dates.items()}
+
+
 def write_meta_files(pages: list[dict]) -> None:
     urls = [p for p in pages if not p.get("noindex")]
-    priority = {"/": "1.0", "/courses/": "0.9", "/pricing/": "0.8", "/playground/": "0.8", f'/{GUIDE["slug"]}/': "0.8"}
+    lastmod = page_dates(pages)
+    priority = {"/": "1.0", "/courses/": "0.9", "/pricing/": "0.8", "/playground/": "0.8", f'/{GUIDE["slug"]}/': "0.8", f'/{STEP_GUIDE["slug"]}/': "0.8"}
     entries = "".join(
-        f"  <url><loc>{URL}{p['path']}</loc><lastmod>{TODAY}</lastmod><priority>{priority.get(p['path'], '0.7')}</priority></url>\n" for p in urls
+        f"  <url><loc>{URL}{p['path']}</loc><lastmod>{lastmod[p['path']]}</lastmod><priority>{priority.get(p['path'], '0.7')}</priority></url>\n" for p in urls
     )
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + "</urlset>\n",
@@ -2492,7 +2652,7 @@ def build() -> int:
     stage = stage_assets()
     clean_output()
     copy_assets(stage)
-    pages = [page_home(), page_courses(), page_pricing(), *[page_track(t) for t in TRACKS], *[page_new_course(c) for c in NEW_COURSES], page_guide(), page_playground(), *[page_lab(lab) for lab in LABS],
+    pages = [page_home(), page_courses(), page_pricing(), *[page_track(t) for t in TRACKS], *[page_new_course(c) for c in NEW_COURSES], page_guide(), page_step_guide(), page_playground(), *[page_lab(lab) for lab in LABS],
              page_cohort(), page_privacy(), page_terms(), page_refund(), page_delivery(), page_contact(), page_welcome(), page_404()]
     webinar = page_webinar()
     if webinar:

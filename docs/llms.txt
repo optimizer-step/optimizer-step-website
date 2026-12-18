@@ -21,6 +21,7 @@ Audience: beginners, students and developers, mainly in India. Courses are onlin
 ## Guides
 
 - [How to learn AI and machine learning: a step-by-step roadmap](https://www.optimizerstep.com/learn-ai-ml/)
+- [What optimizer.step() does in PyTorch, step by step](https://www.optimizerstep.com/pytorch-optimizer-step/): one SGD update worked by hand, the training-loop order and common bugs, with real outputs.
 
 ## Free ML Playground (interactive, runs in the browser, no sign-up)
 

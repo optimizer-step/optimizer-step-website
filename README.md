@@ -158,7 +158,14 @@ Reports → Engagement → Pages and screens.
 - **Bing, DuckDuckGo, Yahoo, Yandex:** run `python scripts/indexnow.py` after each deploy (IndexNow; the key file is
   `site/static/<key>.txt`, published at the site root).
 - Each page has a title, description, canonical URL, Open Graph tags and structured data (organisation, website with the
-  "OptimizerStep" alternate name, instructor, FAQ, courses, breadcrumbs). Keep the YouTube channel, Instagram and X
+  "OptimizerStep" alternate name, instructor, FAQ, courses, breadcrumbs).
+- Keep titles near 60 characters and descriptions near 155, with the searched words first: Google cuts longer ones.
+  Course pages take `seo_title` and `seo_description` from `site/content.py`.
+- `sitemap.xml` gives each page the date its words last changed, not the build date. `site/lastmod.json` holds a
+  fingerprint and date per page; the build updates it, so commit it with the change.
+- Search Console (Dec 2026) shows people searching "optimizer.step" and "optimizer step" find the site in the top 10.
+  `/pytorch-optimizer-step/` answers that search; its code outputs come from a real run (`STEP_GUIDE["runs"]`), so
+  rerun the snippets before changing a number. The lab pages answer common questions (`LAB_FAQS`). Keep the YouTube channel, Instagram and X
   profiles linking to https://www.optimizerstep.com/: those links help Google connect the brand to the site.
 
 ## Domain
