@@ -115,6 +115,12 @@ portfolio in Meta Business settings, together with the ad account. `optimizerste
 `facebook-domain-verification` meta tag in every page's head (`SITE["facebook_domain_verification"]`); keep the tag.
 Automatic advanced matching is on for email and name only (Events Manager → dataset → Settings).
 
+Google Analytics 4 (on since 18 December 2026): property "optimizerstep.com" (570886158, measurement ID
+`G-S37Q4VM880`) in the account "Optimizer Step" (421503334) of `admin@optimizerstep.com`. Data sharing is off except
+technical support, Google signals is off, retention is 2 months for events and 14 months for user data; the privacy
+page states all of this, so change it there too if a setting changes. Visitor counts: Reports → Realtime, or
+Reports → Engagement → Pages and screens.
+
 1. Paste your IDs into `site/assets/js/config.js` → `tracking` (Meta Pixel ID, GA4 measurement ID, Google Ads ID
    and sign-up conversion label, Microsoft Clarity project ID), rebuild and push. Empty IDs load nothing.
 2. Events sent automatically:
