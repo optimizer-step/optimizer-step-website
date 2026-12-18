@@ -1154,7 +1154,7 @@ def page_privacy() -> dict:
       <tr><td>You claim a founding seat or join the waitlist</td><td>Your name, email address, chosen track and experience level, the page you signed up on and whether you used a phone or a computer.</td></tr>
       <tr><td>You register for a free webinar</td><td>Your name, email address and experience level, the topic you'd like covered if you write one, your WhatsApp number if you tick "Also remind me on WhatsApp", which webinar you registered for, the page you registered on and whether you used a phone or a computer.</td></tr>
       <tr><td>You take a webinar's live quiz</td><td>The email you registered with, your answers, your score, when you submitted and how long the questions were open on your screen. When you submit, we make a certificate of participation with your registered name, the webinar's title and date, and a certificate ID.</td></tr>
-      <tr><td>You pay for a course</td><td>Your name, email address and mobile number, the course and seat you chose, the price, Razorpay's order and payment IDs, how you paid (such as UPI or card, never the card or account details), when you paid, the page you paid on and whether you used a phone or a computer. Razorpay handles the payment itself: your card number, UPI ID and bank details go to Razorpay, never to us.</td></tr>
+      <tr><td>You pay for a course</td><td>Your name, email address and mobile number, the course and seat you chose, the price, the payment gateway's order and payment IDs, how you paid (such as UPI or card, never the card or account details), when you paid, the page you paid on and whether you used a phone or a computer. Razorpay or Cashfree, whichever you pick, handles the payment itself: your card number, UPI ID and bank details go to them, never to us.</td></tr>
       <tr><td>You arrive from an ad, email or another website</td><td>The campaign details in the link (such as utm_source, utm_campaign, or an ad click ID like gclid or fbclid), the website that sent you and the first page you saw. We attach these to your signup so we know which channels bring students.</td></tr>
       <tr><td>You use the site</td><td>The Meta Pixel and Google Analytics (see "Advertising and analytics tools" below) record the pages you view, actions such as opening the signup form or signing up, how you arrived (such as an ad, a search or a link), and device and browser details.</td></tr>
       <tr><td>You email us</td><td>Your email address and whatever you choose to write.</td></tr>
@@ -1175,7 +1175,7 @@ def page_privacy() -> dict:
   <p>We process your signup and registration details because you ask us to reserve a seat or a webinar place and agree to these uses when you sign up. You can withdraw that consent at any time (see "Your rights"). We process payment details to complete the purchase you ask for, and we keep payment records because Indian tax and accounting law requires it.</p>
 
   <h2>Where it is stored and who can see it</h2>
-  <p>Signups, webinar registrations and course payments are stored in Google Sheets in our Google Workspace account, and confirmation emails are sent through Google (Gmail). Payments go through Razorpay (Razorpay Software Private Limited), which processes them under its own terms and privacy policy. If you ask for WhatsApp reminders, we send them from our WhatsApp Business account, run by Meta. The webinars are streamed on YouTube, so anything you write in the live chat follows YouTube's own terms and privacy policy. Only Optimizer Step can see your details. We share data only with the service providers that run these tools for us, or when the law requires it.</p>
+  <p>Signups, webinar registrations and course payments are stored in Google Sheets in our Google Workspace account, and confirmation emails are sent through Google (Gmail). Payments go through Razorpay (Razorpay Software Private Limited) or Cashfree (Cashfree Payments India Private Limited), whichever you pick at checkout; each processes them under its own terms and privacy policy. If you ask for WhatsApp reminders, we send them from our WhatsApp Business account, run by Meta. The webinars are streamed on YouTube, so anything you write in the live chat follows YouTube's own terms and privacy policy. Only Optimizer Step can see your details. We share data only with the service providers that run these tools for us, or when the law requires it.</p>
   <p>Two exceptions come from the quiz. Your certificate page shows your name, the webinar and its date to anyone who has its link; the link carries a random certificate ID, so nobody can find it without you sharing it. If you are in the quiz's top 3, we say your first name on the live stream, never your email.</p>
   <h2>Advertising and analytics tools</h2>
   <p>We use the <strong>Meta Pixel</strong> (Meta Platforms, which runs Instagram and Facebook) to measure our Instagram and Facebook ads and show them to people likely to be interested. It receives the pages you view and actions such as signing up or registering for a webinar, together with your browser and device details. When you sign up or register, it also receives a scrambled (hashed) copy of your email address and name, so Meta can match the signup to its ads without us sending the plain details. When you pay for a course, it receives the course and the amount, with a scrambled (hashed) copy of your email address and phone number. Meta processes this data under its own privacy policy. You can limit ad tracking in your Meta ad preferences and in your browser's privacy settings.</p>
@@ -1183,7 +1183,7 @@ def page_privacy() -> dict:
   <p>Google Ads and Microsoft Clarity are not switched on. If we add them, we will list them here first.</p>
 
   <h2>Cookies and local storage</h2>
-  <p>The site stores a few small items in your browser: your light/dark theme choice, the campaign that brought you (for up to 90 days), which signup notices you have already seen or closed (for the current visit only) and, after you sign up, register or pay, your first name and your seat number, webinar or course so the site can recognise you. After you take a quiz, it keeps your score and certificate ID so the quiz page can show them again. The Meta Pixel sets its own cookie (_fbp) to recognise your browser between visits, and Google Analytics sets its cookies (_ga and _ga_S37Q4VM880) to tell new visitors from returning ones; they last up to 2 years. When you open the payment window, Razorpay sets its own cookies to run the payment and prevent fraud. You can clear or block all of this at any time in your browser settings.</p>
+  <p>The site stores a few small items in your browser: your light/dark theme choice, the campaign that brought you (for up to 90 days), which signup notices you have already seen or closed (for the current visit only) and, after you sign up, register or pay, your first name and your seat number, webinar or course so the site can recognise you. After you take a quiz, it keeps your score and certificate ID so the quiz page can show them again. The Meta Pixel sets its own cookie (_fbp) to recognise your browser between visits, and Google Analytics sets its cookies (_ga and _ga_S37Q4VM880) to tell new visitors from returning ones; they last up to 2 years. When you open the payment window, Razorpay or Cashfree sets its own cookies to run the payment and prevent fraud. You can clear or block all of this at any time in your browser settings.</p>
 
   <h2>How long we keep it</h2>
   <p>We keep your signup details while the founding cohort and the courses you signed up for are running. We keep webinar registrations for up to 12 months after the webinar, so we can tell you about later webinars and courses. WhatsApp numbers are deleted within 30 days after the webinar. Quiz answers are kept for up to 12 months after the webinar too, while the details your certificate shows (your name, the webinar and the certificate ID) are kept so its link keeps working. We delete any of it sooner if you ask, and that switches the certificate link off. Payment records (who paid, for what, how much and when) are the exception: Indian tax and accounting law makes us keep them for up to 8 years, so we keep them that long and use them for nothing else.</p>
@@ -1250,7 +1250,7 @@ def page_terms() -> dict:
   <h2 id="cohorts">Live cohorts</h2>
   <ul>
     <li>A live cohort is a paid course taught live online to a small group. Its <a href="/{COHORT["slug"]}/">course page</a> shows the dates, times, price, number of seats and what each seat includes, and those make up your seat.</li>
-    <li>Prices are in Indian rupees and include all taxes. You pay once, through Razorpay, and nothing renews.</li>
+    <li>Prices are in Indian rupees and include all taxes. You pay once, through Razorpay or Cashfree, and nothing renews.</li>
     <li>Founding students pay {FOUNDING_DISCOUNT}% less when they pay with the email address they signed up with.</li>
     <li>A cohort runs only if its minimum number of students enrol (shown on its page). If not, we move it to the next dates and you choose: the new dates or a full refund.</li>
     <li>If a session has to be missed, the cohort moves by a week and we email everyone enrolled.</li>
@@ -1265,7 +1265,7 @@ def page_terms() -> dict:
   <ul>
     <li>ML Foundations (the Starter plan) is free for everyone. The paid plans, Single Track ({e(SITE["price_track"])}), All Tracks ({e(SITE["price_all"])}) and Pro ({e(SITE["price_pro"])}), open with the tracks. These are planned prices in Indian rupees and include all taxes.</li>
     <li>Every plan is a one-time payment. Nothing renews automatically.</li>
-    <li>Payments are processed by Razorpay. We never see or store your card, UPI or bank details.</li>
+    <li>Payments are processed by Razorpay or Cashfree. We never see or store your card, UPI or bank details.</li>
     <li>You can upgrade at any time: what you have already paid counts towards the higher plan, so you pay only the difference.</li>
     <li>Founding students get All Tracks free, can upgrade to Pro for {inr(founding_pro_upgrade())} and get {FOUNDING_DISCOUNT}% off any future paid track.</li>
     <li>Pro includes a live Q&amp;A session every month for {PRO_LIVE_MONTHS} months from the date of purchase, and written feedback on each of the student's track projects.</li>
@@ -1400,7 +1400,7 @@ def page_delivery() -> dict:
   <h2>Live cohorts</h2>
   <ul>
     <li>A live cohort is taught live on Google Meet on the dates shown on its <a href="/{c["slug"]}/">course page</a>. Every session is recorded and shared with the cohort, with a GitHub repo for each session.</li>
-    <li>After you pay, your confirmation email arrives within 30 minutes, from {email}. Razorpay emails its own payment receipt as well. Check your spam folder if you can't find them.</li>
+    <li>After you pay, your confirmation email arrives within 30 minutes, from {email}. The payment gateway may email its own receipt as well. Check your spam folder if you can't find them.</li>
     <li>The Meet link and the setup steps come by email before Session 1.</li>
     <li>If a cohort or a session moves, we email everyone enrolled. See the <a href="/refund/">refund policy</a> for your choices when that happens.</li>
   </ul>
@@ -1478,16 +1478,24 @@ def cohort_form() -> str:
   <div class="field">
     <label for="c-phone">Mobile number</label>
     <input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="98765 43210" aria-describedby="c-phone-hint c-phone-error">
-    <p class="field-hint" id="c-phone-hint">For Razorpay's receipt and payment updates. Indian numbers: just the 10 digits.</p>
+    <p class="field-hint" id="c-phone-hint">For the payment receipt and payment updates. Indian numbers: just the 10 digits.</p>
     <p class="field-error" id="c-phone-error" data-error-for="phone" hidden></p>
   </div>
+  <fieldset class="field gateway-pick" data-gateway-pick hidden>
+    <legend>Pay with</legend>
+    <div class="tier-pick">
+      <label class="tier-option"><input type="radio" name="gateway" value="razorpay"><span><strong>Razorpay</strong></span></label>
+      <label class="tier-option"><input type="radio" name="gateway" value="cashfree"><span><strong>Cashfree</strong></span></label>
+    </div>
+    <p class="field-hint">Both take UPI, cards and net banking. If one doesn't work for you, try the other.</p>
+  </fieldset>
   <label class="check-field check-terms"><input type="checkbox" name="terms" value="yes" required aria-describedby="c-terms-error"><span>I've read the <a href="/terms/#cohorts">terms</a> and the <a href="/refund/">refund policy</a>: a full refund until Session 2 starts.</span></label>
   <p class="field-error" id="c-terms-error" data-error-for="terms" hidden></p>
   <div class="hp" aria-hidden="true"><label for="c-company">Company</label><input id="c-company" type="text" name="company" tabindex="-1" autocomplete="off"></div>
   <p class="form-error" data-form-error role="alert" hidden></p>
   <button class="button button-primary button-block" type="submit" data-submit><span data-pay-label>Pay {inr(c["tiers"][0]["price"])} securely</span> <span class="arrow" aria-hidden="true">→</span></button>
-  <ul class="trust-row"><li>UPI, cards, net banking</li><li>Secured by Razorpay</li><li>Refund until Session 2</li></ul>
-  <p class="form-fineprint">The price includes all taxes. Razorpay handles the payment, so we never see your card or UPI details. See the <a href="/privacy/">privacy policy</a>.</p>
+  <ul class="trust-row"><li>UPI, cards, net banking</li><li data-gateway-names>Secured by Razorpay or Cashfree</li><li>Refund until Session 2</li></ul>
+  <p class="form-fineprint">The price includes all taxes. Razorpay or Cashfree handles the payment, so we never see your card or UPI details. See the <a href="/privacy/">privacy policy</a>.</p>
 </form>"""
 
 
@@ -1521,7 +1529,7 @@ def cohort_faqs() -> list[tuple[str, str]]:
                                             "the new dates or a full refund."),
         ("Can I get a refund?", 'Yes, in full, until Session 2 starts. Come to Session 1 and then decide. Details in the '
                                 '<a class="text-link" href="/refund/">refund policy</a>.'),
-        ("How do I pay?", "Through Razorpay: UPI, debit and credit cards, net banking and wallets. The price includes all taxes, and "
+        ("How do I pay?", "Through Razorpay or Cashfree, you pick at checkout: UPI, debit and credit cards, net banking and wallets. The price includes all taxes, and "
                           "you get a receipt by email."),
         ("Will this get me a job?", "We don't promise jobs or salaries. You leave with a deployed project you can show, and on a review "
                                     "seat, written feedback on your code."),
@@ -1636,7 +1644,7 @@ def page_cohort() -> dict:
     </div>
     <div class="offer-card" id="enrol-card" data-cohort data-products="{e(",".join(t["id"] for t in c["tiers"]))}" data-opens="{e(c["enrol_opens"])}" data-closes="{e(c["enrol_closes"])}">
       <div class="offer-top"><span class="offer-icon" aria-hidden="true">●</span><span>{e(c["label"])} · Sundays from {e(cohort_date(start)[4:])}</span></div>
-      <p class="test-banner" data-test-banner hidden>Test mode: pay with Razorpay's test UPI or cards. Nothing is charged.</p>
+      <p class="test-banner" data-test-banner hidden>Test mode: pay with the gateway's test cards or UPI. Nothing is charged.</p>
       <div class="enrol-wait" data-enrol-wait>
         <p class="enrol-status" data-enrol-status role="status">Enrolment opens {e(opens_text)}, at the second free webinar, and closes {e(cohort_date(c["enrol_closes"][:10]))} at {e(clock(closes))} IST.</p>
         <p class="offer-sub">Not a founding student yet? Founding seats close on {e(cohort_date(c["enrol_opens"][:10]))}, and founding students pay {inr(t0["founding_price"])} instead of {inr(t0["price"])}.</p>

@@ -974,6 +974,9 @@ main:focus { outline: none; }
 .tier-option input:checked + span { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
 .tier-option input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
 .tier-option input:disabled + span { opacity: 0.5; cursor: not-allowed; }
+.tier-option[hidden], .gateway-pick[hidden] { display: none; }
+.gateway-pick .tier-pick { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.gateway-pick .tier-option > span { grid-template-columns: 1fr; text-align: center; }
 .check-terms { align-items: flex-start; font-weight: 500; line-height: 1.45; }
 .check-terms input { margin-top: 2px; }
 .check-terms a { color: var(--accent); }

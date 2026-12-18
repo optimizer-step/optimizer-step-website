@@ -39,7 +39,7 @@
  * Questions live in the "Quiz questions" sheet, answers in "Quiz answers", and "Quiz leaderboard" sorts them:
  * highest score first, then the earliest submission. Run setupQuiz() once (it also adds the Quiz column).
  *
- * Paid enrolment through Razorpay (the site's /cohort/ page): GET ?action=products, POST { kind: "order" } and
+ * Paid enrolment through Razorpay or Cashfree (the site's /cohort/ page): GET ?action=products, POST { kind: "order" } and
  * POST { kind: "payment" } are handled in Payments.gs, which explains the keys, sheets and trigger it needs.
  *
  * @OnlyCurrentDoc
@@ -145,6 +145,7 @@ function doPost(e) {
   if (data.kind === 'quiz') return quizPost_(data);
   if (data.kind === 'order') return orderPost_(data);
   if (data.kind === 'payment') return paymentPost_(data);
+  if (data.kind === 'cfpayment') return cashfreePaymentPost_(data);
 
   const entry = validate_(data);
   if (entry.error) return json_({ ok: false, error: entry.error, field: entry.field });

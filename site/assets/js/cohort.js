@@ -1,4 +1,4 @@
-/* Optimizer Step — /cohort/: live prices and seats, the enrolment form and the Razorpay payment window. */
+/* Optimizer Step — /cohort/: live prices and seats, the enrolment form and the Razorpay or Cashfree payment window. */
 (function () {
   "use strict";
   var OS = window.OS;
@@ -7,7 +7,11 @@
   var CFG = OS.config || {};
   var KEY = "os-cohort-v1";
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  var CHECKOUT_JS = "https://checkout.razorpay.com/v1/checkout.js";
+  var CF_KEY = "os-cohort-cf";
+  var SCRIPTS = {
+    razorpay: { src: "https://checkout.razorpay.com/v1/checkout.js", global: "Razorpay", name: "Razorpay" },
+    cashfree: { src: "https://sdk.cashfree.com/js/v3/cashfree.js", global: "Cashfree", name: "Cashfree" }
+  };
 
   function $(s, scope) { return (scope || doc).querySelector(s); }
   function $$(s, scope) { return Array.prototype.slice.call((scope || doc).querySelectorAll(s)); }
@@ -26,9 +30,9 @@
   var ids = (card.getAttribute("data-products") || "").split(",").filter(Boolean);
   var opensAt = Date.parse(card.getAttribute("data-opens") || "");
   var closesAt = Date.parse(card.getAttribute("data-closes") || "");
-  // ?checkout=test shows the form before enrolment opens, but only while the backend uses a Razorpay test key.
+  // ?checkout=test shows the form before enrolment opens and offers only gateways that use a test key.
   var preview = /[?&]checkout=test(&|$)/.test(location.search);
-  var server = { mode: "", products: {} };
+  var server = { mode: "", gateways: [], products: {} };
 
   function whenText(ms) {
     try {
@@ -59,7 +63,38 @@
     return total + (own < shared ? " seats" : " seats in the cohort");
   }
 
-  function testing() { return preview && server.mode === "test"; }
+  // The ways to pay this page offers: live gateways normally, test gateways on ?checkout=test.
+  function usable() {
+    return server.gateways.filter(function (g) { return preview ? g.mode === "test" : g.mode === "live"; })
+      .map(function (g) { return g.id; });
+  }
+
+  function testing() { return preview && usable().length > 0; }
+
+  function renderGateways() {
+    var box = $("[data-gateway-pick]", form);
+    if (!box) return;
+    var ids = usable();
+    $$("input[name='gateway']", box).forEach(function (r) {
+      var on = ids.indexOf(r.value) >= 0;
+      r.disabled = !on;
+      r.closest("label").hidden = !on;
+      if (!on) r.checked = false;
+    });
+    var picked = $("input[name='gateway']:checked", box);
+    if (!picked && ids.length) {
+      var first = $("input[name='gateway'][value='" + ids[0] + "']", box);
+      if (first) first.checked = true;
+    }
+    box.hidden = ids.length < 2;
+    var names = $("[data-gateway-names]", form);
+    if (names && ids.length === 1) names.textContent = "Secured by " + SCRIPTS[ids[0]].name;
+  }
+
+  function chosenGateway() {
+    var picked = $("input[name='gateway']:checked:not(:disabled)", form);
+    return picked ? picked.value : (usable()[0] || "");
+  }
 
   function render() {
     ids.forEach(function (id) {
@@ -94,6 +129,7 @@
     }
     var banner = $("[data-test-banner]");
     if (banner) banner.hidden = !testing();
+    renderGateways();
     if (!done || done.hidden) {
       form.hidden = !open;
       if (wait) wait.hidden = open;
@@ -116,6 +152,8 @@
       .then(function (res) {
         if (!res || !res.ok) return;
         server.mode = res.mode || "";
+        // An older backend only says its Razorpay mode.
+        server.gateways = res.gateways || (res.mode && res.mode !== "off" ? [{ id: "razorpay", mode: res.mode }] : []);
         (res.products || []).forEach(function (p) { server.products[p.id] = p; });
         render();
       })
@@ -244,21 +282,22 @@
     } catch (e) { /* ignore */ }
   }
 
-  /* ---------------- Razorpay ---------------- */
-  var checkoutPromise = null;
-  function loadCheckout() {
-    if (window.Razorpay) return Promise.resolve();
-    if (checkoutPromise) return checkoutPromise;
-    checkoutPromise = new Promise(function (resolve, reject) {
+  /* ---------------- The payment window's script ---------------- */
+  var loading = {};
+  function loadCheckout(gateway) {
+    var info = SCRIPTS[gateway] || SCRIPTS.razorpay;
+    if (window[info.global]) return Promise.resolve();
+    if (loading[gateway]) return loading[gateway];
+    loading[gateway] = new Promise(function (resolve, reject) {
       var s = doc.createElement("script");
       var timer = setTimeout(function () { reject(new Error("timeout")); }, 20000);
-      s.src = CHECKOUT_JS;
+      s.src = info.src;
       s.async = true;
-      s.onload = function () { clearTimeout(timer); if (window.Razorpay) resolve(); else reject(new Error("no Razorpay")); };
+      s.onload = function () { clearTimeout(timer); if (window[info.global]) resolve(); else reject(new Error("no " + info.name)); };
       s.onerror = function () { clearTimeout(timer); reject(new Error("blocked")); };
       doc.head.appendChild(s);
-    }).catch(function (err) { checkoutPromise = null; throw err; });
-    return checkoutPromise;
+    }).catch(function (err) { loading[gateway] = null; throw err; });
+    return loading[gateway];
   }
 
   function setBusy(text) {
@@ -334,6 +373,51 @@
       });
   }
 
+  /* ---------------- Cashfree ---------------- */
+  function openCashfree(order, data) {
+    var cashfree = window.Cashfree({ mode: order.cf_mode === "production" ? "production" : "sandbox" });
+    // If the window has to leave the page (some in-app browsers), the return URL brings the buyer back here.
+    OS.store.set("sessionStorage", CF_KEY, { order: order, name: data.name, ts: Date.now() });
+    trackCheckout(order);
+    cashfree.checkout({ paymentSessionId: order.payment_session_id, redirectTarget: "_modal" }).then(function (result) {
+      if (result && result.redirect && !result.paymentDetails) return;
+      confirmCashfree(order, data);
+    }, function () { confirmCashfree(order, data); });
+  }
+
+  // Cashfree's window only says it closed; the server asks Cashfree whether the order was paid.
+  function confirmCashfree(order, data) {
+    setBusy("Checking your payment...");
+    OS.fetchJSON(CFG.enrollmentEndpoint, { method: "POST", body: JSON.stringify({ kind: "cfpayment", order_id: order.order_id }) }, 30000)
+      .then(function (result) {
+        if (result && result.ok && result.paid) {
+          OS.store.remove("sessionStorage", CF_KEY);
+          if (order.price == null) order.price = result.amount;
+          if (order.test == null) order.test = Boolean(result.test);
+          if (!order.product) order.product = result.product;
+          showDone(order, data, result.payment_id, false);
+          return;
+        }
+        setBusy("");
+        generalError((result && result.error) || "We couldn't confirm the payment. If money left your account, email admin@optimizerstep.com.");
+        OS.track(result && result.unpaid ? "checkout_closed" : "form_error", { form: "cohort", product: order.product, field: "verify" });
+      })
+      .catch(function () {
+        setBusy("");
+        generalError("We couldn't reach our server to check the payment. If money left your account, your confirmation email arrives within 30 minutes.");
+      });
+  }
+
+  // Back from Cashfree's own page: ?cf_order=... names the order to check.
+  function cashfreeLanding() {
+    var match = location.search.match(/[?&]cf_order=(cf-[A-Za-z0-9_-]+)/);
+    if (!match || !CFG.enrollmentEndpoint) return;
+    var saved = OS.store.get("sessionStorage", CF_KEY) || {};
+    var order = saved.order && saved.order.order_id === match[1] ? saved.order : { order_id: match[1], price: null, test: null, product: "" };
+    try { history.replaceState(null, "", location.pathname + (preview ? "?checkout=test" : "") + location.hash); } catch (e) { /* ignore */ }
+    confirmCashfree(order, { name: saved.name || "" });
+  }
+
   function showDone(order, data, paymentId, pending) {
     setBusy("");
     var first = firstName(data.name);
@@ -341,10 +425,10 @@
     var text = $("[data-done-text]", done);
     var payment = $("[data-done-payment]", done);
     var from = done.getAttribute("data-from") || "admin@optimizerstep.com";
-    if (heading) heading.textContent = (order.test ? "Test payment done, " : "You're in, ") + first + "!";
+    if (heading) heading.textContent = (order.test ? "Test payment done" : "You're in") + (first ? ", " + first : "") + "!";
     if (text) {
       text.textContent = pending
-        ? "Razorpay has your payment and we're confirming it. Your confirmation email from " + from + " arrives within 30 minutes."
+        ? "Your payment went through and we're confirming it. Your confirmation email from " + from + " arrives within 30 minutes."
         : "Your confirmation is on its way from " + from + ". The Meet link and the setup steps come by email before Session 1.";
     }
     if (payment) payment.textContent = (order.test ? "Test mode, nothing charged. " : "") + "Paid " + inr(order.price) + (order.founding ? " (founding price)" : "") + " · Payment ID " + paymentId;
@@ -365,8 +449,10 @@
     if (!data || honeypot) return;
     if (!CFG.enrollmentEndpoint) { generalError("Payments open very soon. Please check back in a few minutes."); return; }
     var openedAt = Number(form.getAttribute("data-opened-at")) || Date.now();
+    var gateway = chosenGateway();
     var payload = {
       kind: "order",
+      gateway: gateway,
       product: data.product,
       name: data.name,
       email: data.email,
@@ -381,8 +467,8 @@
       meta: { fbp: cookie("_fbp"), fbc: cookie("_fbc"), url: location.href.slice(0, 500), ua: navigator.userAgent.slice(0, 400) }
     };
     setBusy("Opening the payment window...");
-    // Start loading Razorpay's script while the order is being made.
-    var scriptReady = loadCheckout();
+    // Start loading the payment window's script while the order is being made.
+    var scriptReady = loadCheckout(gateway || "razorpay");
     scriptReady.catch(function () {});
     OS.fetchJSON(CFG.enrollmentEndpoint, { method: "POST", body: JSON.stringify(payload) }, 25000)
       .then(function (order) {
@@ -395,10 +481,15 @@
           if (order && /opens|closed|taken/i.test(message)) loadProducts();
           return;
         }
-        return scriptReady.then(function () { openCheckout(order, data); }, function () {
+        var used = order.gateway || "razorpay";
+        var ready = used === (gateway || "razorpay") ? scriptReady : loadCheckout(used);
+        return ready.then(function () {
+          if (used === "cashfree") openCashfree(order, data);
+          else openCheckout(order, data);
+        }, function () {
           setBusy("");
-          generalError("Razorpay's payment window didn't load. Check your connection, or switch off an ad blocker for this page, and try again.");
-          OS.track("form_error", { form: "cohort", field: "razorpay-script" });
+          generalError(SCRIPTS[used].name + "'s payment window didn't load. Check your connection, or switch off an ad blocker for this page, and try again.");
+          OS.track("form_error", { form: "cohort", field: used + "-script" });
         });
       })
       .catch(function () {
@@ -419,4 +510,5 @@
 
   render();
   loadProducts();
+  cashfreeLanding();
 })();

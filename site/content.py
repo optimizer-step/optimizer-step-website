@@ -781,7 +781,7 @@ WEBINARS = [
 ]
 
 
-# The live cohort sold on /cohort/ through Razorpay. The prices and seat counts the backend charges come from the
+# The live cohort sold on /cohort/ through Razorpay or Cashfree. The prices and seat counts the backend charges come from the
 # Products sheet (backend/apps-script/Payments.gs), and the page updates itself from it; keep these equal to it.
 COHORT = {
     "slug": "cohort",
