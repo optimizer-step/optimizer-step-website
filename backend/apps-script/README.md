@@ -99,9 +99,40 @@ If more than 100 people sign up in one day, their signups are still saved, but t
 emails fail and the **Email sent** column says `failed: …`. If the ads bring more than that, either
 email those students manually from the sheet, or move confirmations to an email service (Brevo, MailerLite, etc.).
 
+## Paid enrolment (Razorpay)
+
+`Payments.gs` sells the live cohort. The website never sees the secret key; it asks this script for a Razorpay
+order, opens Razorpay's payment window, and sends the payment back here to be checked.
+
+**One-time setup**
+
+1. In the Razorpay dashboard: **Account & Settings → API keys → Generate key** (test mode first).
+2. In the Apps Script editor: **Project Settings → Script properties → Add**: `RAZORPAY_KEY_ID` and
+   `RAZORPAY_KEY_SECRET`. Keys starting `rzp_test_` run in test mode; `rzp_live_` takes real money.
+3. Run `setupPayments` once (creates the **Products** and **Payments** sheets), then `testRazorpayKeys`.
+4. **Triggers → Add trigger:** `paymentsTick`, time-driven, every 10 minutes. It records payments whose
+   browser closed before confirming, captures authorized payments, and marks orders unpaid after 24 hours as
+   `abandoned`. (Apps Script can't read webhook headers, so this check replaces a Razorpay webhook.)
+5. In Razorpay, add `optimizerstep.com` and `www.optimizerstep.com` as the website; live payments only work from
+   registered domains.
+
+**Products sheet:** one row per seat type: ID, name, price and founding price (INR, taxes included), seats for
+that row, a seat group and the group's seats (both cohort seats share 25), opening and closing time (IST), status
+(`open` sells; anything else, such as `closed`, stops sales) and the extra lines for the confirmation email. Changes show on the site within
+30 seconds.
+
+**Payments sheet:** one row per order. Status goes `created` → `paid` (or `abandoned`). Change a row to
+`refunded` after refunding it in Razorpay: that frees the seat. A pending order holds a seat for 20 minutes.
+The **Flags** column notes anything to check by hand, such as an amount that doesn't match or a sale past the
+seat cap (you also get an "OVER CAP" email). Test-mode rows say so and never use seats.
+
+**Each paid order:** a confirmation email to the student (`[TEST]` in test mode), a Meta `Purchase` through the
+Conversions API with the same event ID as the browser's, and a sale email to `NOTIFY_EMAIL` (or the owner).
+
 ## Updating the code
 
-1. Edit `Code.gs` here, then paste it into the Apps Script editor (replace everything) and save.
+1. Edit `Code.gs` (and `Payments.gs`) here, then paste each into the file of the same name in the Apps Script
+   editor (replace everything) and save.
 2. **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy.**
    Editing the existing deployment keeps the same URL, so the website needs no change.
    (Creating a *new* deployment gives a new URL, which would then have to go into `config.js`.)

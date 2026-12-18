@@ -96,6 +96,22 @@ Details, limits (100 confirmation emails per day on this account) and how to red
 - Share links add `utm_source=referral&utm_medium=share&utm_campaign=<webinar id>`.
 - Adding the next webinar: add an entry to `WEBINARS`, add its row in the Webinars sheet, rebuild and push.
 
+## Paid live cohort (Razorpay)
+
+- `/cohort/` sells Cohort 1 from `site/content.py` → `COHORT`: dates, sessions, the two seats (`cohort1`,
+  `cohort1-review`), prices and founding prices. `/delivery/`, `/refund/`, `/terms/#cohorts` and `/privacy/`
+  carry the policies Razorpay's website review asks for.
+- `site/assets/js/cohort.js` reads live prices, seats and the open/closed state from the backend
+  (`?action=products`), so the page never needs a rebuild to show seats left. Pay asks the backend for a Razorpay
+  order, opens Razorpay's payment window on the page and sends the result back to be verified.
+- The backend (`backend/apps-script/Payments.gs`) is the source of truth: the **Products** sheet sets prices,
+  seats and dates; the **Payments** sheet lists every order. Founding students get the founding price
+  automatically when they pay with their signup email.
+- Test before enrolment opens: with a Razorpay **test** key in Script properties, open `/cohort/?checkout=test`.
+  The form shows with a test-mode banner, and test payments use no seats and send no Meta or GA events.
+- Tracking: GA4 `begin_checkout` and `purchase`, Meta `InitiateCheckout` and `Purchase` (the server sends the
+  same Purchase with the same event ID, so Meta counts it once).
+
 ## Pricing
 
 - **Starter (free for good):** ML Foundations, its project, the ML Playground and the YouTube lessons. It is the way

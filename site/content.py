@@ -777,3 +777,42 @@ WEBINARS = [
         "notebook": {"file": "w01_first_ml_model_starter.ipynb", "ref": "webinar-01-starter"},
     },
 ]
+
+
+# The live cohort sold on /cohort/ through Razorpay. The prices and seat counts the backend charges come from the
+# Products sheet (backend/apps-script/Payments.gs), and the page updates itself from it; keep these equal to it.
+COHORT = {
+    "slug": "cohort",
+    "group": "cohort1",
+    "label": "Cohort 1",
+    "name": "Applied AI Engineering: LLMs, RAG & Agents",
+    "for": "Developers and final-year students who know Python and want to ship an LLM app.",
+    "promise": "In 4 Sundays you ship a RAG + agent app on your own documents: deployed, with a test scorecard in its README.",
+    "language": "Hinglish (Hindi and English). Code, slides and notes in English.",
+    "seats": 25,
+    "min_seats": 6,
+    "enrol_opens": "2027-01-09T11:00:00+05:30",
+    "enrol_closes": "2027-01-27T23:59:00+05:30",
+    "fallback_start": "Sunday 28 February 2027",
+    "session_time": ("11:00", "13:30"),
+    "lab": "Every Thursday of the cohort, 8:00 to 9:00 PM IST: an hour of live help with setup, bugs and your own data.",
+    "sessions": [
+        ("2027-01-31", "From an API call to an answer with page citations",
+         "Call a model from Python, load your own PDFs and answer questions with the page each answer came from."),
+        ("2027-02-07", "Retrieval that holds up",
+         "Chunking, keyword and meaning search, reranking. Build a validation and a test question set, then measure before and after."),
+        ("2027-02-14", "Agents you can trust",
+         "Tool calling and the agent loop in plain Python, then LangGraph. Guardrails, prompt injection, and testing the agent before you trust it."),
+        ("2027-02-21", "Ship it",
+         "An API and a simple web page, deployed. Cost and speed measured, coding agents to go faster, and a demo hour."),
+    ],
+    "delivery": "Live on Google Meet. Every session is recorded and shared with the cohort, with a WhatsApp group for questions and a GitHub repo for each session.",
+    "tiers": [
+        {"id": "cohort1", "name": "Cohort", "price": 3999, "founding_price": 2399, "seats": None,
+         "features": ["4 live Sunday sessions", "Thursday lab hours", "Recordings of every session", "WhatsApp group and session repos",
+                      "Your deployed project with a test scorecard"]},
+        {"id": "cohort1-review", "name": "Cohort + Code Review", "price": 6999, "founding_price": 4199, "seats": 8,
+         "features": ["Everything in Cohort", "Two written reviews of your project repo", "One 20-minute call about your project",
+                      "Only 8 seats"]},
+    ],
+}

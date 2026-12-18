@@ -52,6 +52,7 @@ SKILLS_CHECKED = content.SKILLS_CHECKED
 SKILLS_POSTS_READ = content.SKILLS_POSTS_READ
 GUIDE = content.GUIDE
 WEBINARS = getattr(content, "WEBINARS", [])
+COHORT = content.COHORT
 TRACK_BY_ID = {t["id"]: t for t in TRACKS}
 LAB_BY_SLUG = {lab["slug"]: lab for lab in LABS}
 URL = SITE["url"]
@@ -435,9 +436,9 @@ def footer() -> str:
       <p>{e(SITE["tagline"])} Hands-on AI and machine learning courses from the Optimizer Step YouTube channel.</p>
       <ul class="social-row" aria-label="Optimizer Step on social media">{social_links("footer")}</ul>
     </div>
-    <div class="footer-col"><h2>Learn</h2><ul><li><a href="/webinar/">Free live webinar</a></li><li><a href="/courses/">All courses</a></li><li><a href="/{GUIDE["slug"]}/">AI &amp; ML roadmap</a></li><li><a href="/playground/">ML Playground</a></li><li><a href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="footer">Free YouTube lessons</a></li></ul></div>
+    <div class="footer-col"><h2>Learn</h2><ul><li><a href="/webinar/">Free live webinar</a></li><li><a href="/{COHORT["slug"]}/">Live cohort</a></li><li><a href="/courses/">All courses</a></li><li><a href="/{GUIDE["slug"]}/">AI &amp; ML roadmap</a></li><li><a href="/playground/">ML Playground</a></li><li><a href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="footer">Free YouTube lessons</a></li></ul></div>
     <div class="footer-col"><h2>Courses</h2><ul>{track_links}</ul></div>
-    <div class="footer-col"><h2>Optimizer Step</h2><ul><li><a href="/#instructor">Meet the instructor</a></li><li><a href="/#faq">FAQ</a></li><li><a href="mailto:{e(SITE["email"])}">Contact: {e(SITE["email"])}</a></li><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms</a></li></ul></div>
+    <div class="footer-col"><h2>Optimizer Step</h2><ul><li><a href="/#instructor">Meet the instructor</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/refund/">Refund policy</a></li><li><a href="/delivery/">Shipping and delivery</a></li></ul></div>
   </div>
   <div class="container footer-bottom"><span>© <span data-year>{date.today().year}</span> Optimizer Step. All rights reserved.</span><span>Free founding seats for the first {SITE["capacity"]} students.</span></div>
 </footer>"""
@@ -1083,7 +1084,7 @@ def page_pricing() -> dict:
         ("Can I upgrade later?", "Yes, at any time. Everything you have already paid counts towards the higher tier, so you only pay the difference."),
         ("What do founding students get?", f"All Tracks free (it costs {e(SITE['price_all'])} after the founding cohort), a Pro upgrade for {upgrade} instead of {pro_step}, and {FOUNDING_DISCOUNT}% off any future paid track."),
         ("How do the Pro live sessions work?", f"Pro includes a live Q&amp;A session every month for {PRO_LIVE_MONTHS} months from the date you buy it, plus written feedback on each of your track projects."),
-        ("What about refunds?", "The refund terms will be shown clearly before you pay."),
+        ("What about refunds?", 'Self-paced plans: a full refund within 7 days of paying. Live cohorts: a full refund until Session 2 starts. Details in the <a href="/refund/">refund policy</a>.'),
     ]
     faq_schema = {
         "@type": "FAQPage",
@@ -1153,6 +1154,7 @@ def page_privacy() -> dict:
       <tr><td>You claim a founding seat or join the waitlist</td><td>Your name, email address, chosen track and experience level, the page you signed up on and whether you used a phone or a computer.</td></tr>
       <tr><td>You register for a free webinar</td><td>Your name, email address and experience level, the topic you'd like covered if you write one, your WhatsApp number if you tick "Also remind me on WhatsApp", which webinar you registered for, the page you registered on and whether you used a phone or a computer.</td></tr>
       <tr><td>You take a webinar's live quiz</td><td>The email you registered with, your answers, your score, when you submitted and how long the questions were open on your screen. When you submit, we make a certificate of participation with your registered name, the webinar's title and date, and a certificate ID.</td></tr>
+      <tr><td>You pay for a course</td><td>Your name, email address and WhatsApp number, the course and seat you chose, the price, Razorpay's order and payment IDs, how you paid (such as UPI or card, never the card or account details), when you paid, the page you paid on and whether you used a phone or a computer. Razorpay handles the payment itself: your card number, UPI ID and bank details go to Razorpay, never to us.</td></tr>
       <tr><td>You arrive from an ad, email or another website</td><td>The campaign details in the link (such as utm_source, utm_campaign, or an ad click ID like gclid or fbclid), the website that sent you and the first page you saw. We attach these to your signup so we know which channels bring students.</td></tr>
       <tr><td>You use the site</td><td>The Meta Pixel and Google Analytics (see "Advertising and analytics tools" below) record the pages you view, actions such as opening the signup form or signing up, how you arrived (such as an ad, a search or a link), and device and browser details.</td></tr>
       <tr><td>You email us</td><td>Your email address and whatever you choose to write.</td></tr>
@@ -1165,25 +1167,26 @@ def page_privacy() -> dict:
     <li>To reserve your founding seat or waitlist place and send your confirmation.</li>
     <li>To run the free webinars you register for: the confirmation, the live link, reminders, the notebook afterwards, the quiz results, certificates and prizes.</li>
     <li>To send you webinar reminders on WhatsApp, only if you ticked that box. We use your number for nothing else.</li>
+    <li>When you pay for a course: to take the payment, deliver the course (the joining links, the cohort's WhatsApp group, the sessions and recordings), send your receipt, handle refunds and keep the accounts the law requires.</li>
     <li>To email you about the courses: start dates, access details and course updates.</li>
     <li>To understand which channels and ads bring students, and to improve the site.</li>
     <li>To show visitors short notices about recent signups, such as "Founding seat #23 claimed: a Python learner picked NLP &amp; Transformers, 5 minutes ago". They show a seat number, the track, the experience level and roughly how long ago the seat was claimed, never your name or your email. Email us if you would like your seat left out of these notices.</li>
   </ul>
-  <p>We process your signup and registration details because you ask us to reserve a seat or a webinar place and agree to these uses when you sign up. You can withdraw that consent at any time (see "Your rights").</p>
+  <p>We process your signup and registration details because you ask us to reserve a seat or a webinar place and agree to these uses when you sign up. You can withdraw that consent at any time (see "Your rights"). We process payment details to complete the purchase you ask for, and we keep payment records because Indian tax and accounting law requires it.</p>
 
   <h2>Where it is stored and who can see it</h2>
-  <p>Signups and webinar registrations are stored in Google Sheets in our Google Workspace account, and confirmation emails are sent through Google (Gmail). If you ask for WhatsApp reminders, we send them from our WhatsApp Business account, run by Meta. The webinars are streamed on YouTube, so anything you write in the live chat follows YouTube's own terms and privacy policy. Only Optimizer Step can see your details. We share data only with the service providers that run these tools for us, or when the law requires it.</p>
+  <p>Signups, webinar registrations and course payments are stored in Google Sheets in our Google Workspace account, and confirmation emails are sent through Google (Gmail). Payments go through Razorpay (Razorpay Software Private Limited), which processes them under its own terms and privacy policy. If you ask for WhatsApp reminders, we send them from our WhatsApp Business account, run by Meta. The webinars are streamed on YouTube, so anything you write in the live chat follows YouTube's own terms and privacy policy. Only Optimizer Step can see your details. We share data only with the service providers that run these tools for us, or when the law requires it.</p>
   <p>Two exceptions come from the quiz. Your certificate page shows your name, the webinar and its date to anyone who has its link; the link carries a random certificate ID, so nobody can find it without you sharing it. If you are in the quiz's top 3, we say your first name on the live stream, never your email.</p>
   <h2>Advertising and analytics tools</h2>
-  <p>We use the <strong>Meta Pixel</strong> (Meta Platforms, which runs Instagram and Facebook) to measure our Instagram and Facebook ads and show them to people likely to be interested. It receives the pages you view and actions such as signing up or registering for a webinar, together with your browser and device details. When you sign up or register, it also receives a scrambled (hashed) copy of your email address and name, so Meta can match the signup to its ads without us sending the plain details. Meta processes this data under its own privacy policy. You can limit ad tracking in your Meta ad preferences and in your browser's privacy settings.</p>
-  <p>We use <strong>Google Analytics</strong> (Google) to count how many people visit the site and which pages they read, so we can improve it. It receives the pages you view, how you arrived (such as a search, an ad or a link), your approximate location (city or country), your device and browser, and actions such as opening the signup form, signing up or registering for a webinar. We never send it your name, email address or phone number, and Google Analytics does not store your IP address. We have switched off Google's optional settings that would share this data for Google's own products, benchmarking or ad personalisation. Google keeps the details of each visit for 2 months and the data linked to your browser's Analytics cookie for up to 14 months; reports of overall totals are kept longer. Google processes this data under its own privacy policy, and you can opt out with Google's <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Analytics opt-out browser add-on</a>.</p>
+  <p>We use the <strong>Meta Pixel</strong> (Meta Platforms, which runs Instagram and Facebook) to measure our Instagram and Facebook ads and show them to people likely to be interested. It receives the pages you view and actions such as signing up or registering for a webinar, together with your browser and device details. When you sign up or register, it also receives a scrambled (hashed) copy of your email address and name, so Meta can match the signup to its ads without us sending the plain details. When you pay for a course, it receives the course and the amount, with a scrambled (hashed) copy of your email address and phone number. Meta processes this data under its own privacy policy. You can limit ad tracking in your Meta ad preferences and in your browser's privacy settings.</p>
+  <p>We use <strong>Google Analytics</strong> (Google) to count how many people visit the site and which pages they read, so we can improve it. It receives the pages you view, how you arrived (such as a search, an ad or a link), your approximate location (city or country), your device and browser, and actions such as opening the signup form, signing up, registering for a webinar or paying for a course (the course, the amount and a payment reference). We never send it your name, email address or phone number, and Google Analytics does not store your IP address. We have switched off Google's optional settings that would share this data for Google's own products, benchmarking or ad personalisation. Google keeps the details of each visit for 2 months and the data linked to your browser's Analytics cookie for up to 14 months; reports of overall totals are kept longer. Google processes this data under its own privacy policy, and you can opt out with Google's <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Analytics opt-out browser add-on</a>.</p>
   <p>Google Ads and Microsoft Clarity are not switched on. If we add them, we will list them here first.</p>
 
   <h2>Cookies and local storage</h2>
-  <p>The site stores a few small items in your browser: your light/dark theme choice, the campaign that brought you (for up to 90 days), which signup notices you have already seen or closed (for the current visit only) and, after you sign up or register, your first name and your seat number or webinar so the site can recognise you. After you take a quiz, it keeps your score and certificate ID so the quiz page can show them again. The Meta Pixel sets its own cookie (_fbp) to recognise your browser between visits, and Google Analytics sets its cookies (_ga and _ga_S37Q4VM880) to tell new visitors from returning ones; they last up to 2 years. You can clear or block all of this at any time in your browser settings.</p>
+  <p>The site stores a few small items in your browser: your light/dark theme choice, the campaign that brought you (for up to 90 days), which signup notices you have already seen or closed (for the current visit only) and, after you sign up, register or pay, your first name and your seat number, webinar or course so the site can recognise you. After you take a quiz, it keeps your score and certificate ID so the quiz page can show them again. The Meta Pixel sets its own cookie (_fbp) to recognise your browser between visits, and Google Analytics sets its cookies (_ga and _ga_S37Q4VM880) to tell new visitors from returning ones; they last up to 2 years. When you open the payment window, Razorpay sets its own cookies to run the payment and prevent fraud. You can clear or block all of this at any time in your browser settings.</p>
 
   <h2>How long we keep it</h2>
-  <p>We keep your signup details while the founding cohort and the courses you signed up for are running. We keep webinar registrations for up to 12 months after the webinar, so we can tell you about later webinars and courses. WhatsApp numbers are deleted within 30 days after the webinar. Quiz answers are kept for up to 12 months after the webinar too, while the details your certificate shows (your name, the webinar and the certificate ID) are kept so its link keeps working. We delete any of it sooner if you ask, and that switches the certificate link off.</p>
+  <p>We keep your signup details while the founding cohort and the courses you signed up for are running. We keep webinar registrations for up to 12 months after the webinar, so we can tell you about later webinars and courses. WhatsApp numbers are deleted within 30 days after the webinar. Quiz answers are kept for up to 12 months after the webinar too, while the details your certificate shows (your name, the webinar and the certificate ID) are kept so its link keeps working. We delete any of it sooner if you ask, and that switches the certificate link off. Payment records (who paid, for what, how much and when) are the exception: Indian tax and accounting law makes us keep them for up to 8 years, so we keep them that long and use them for nothing else.</p>
 
   <h2>Your rights</h2>
   <p>Under India's Digital Personal Data Protection Act, 2023, you can ask us to:</p>
@@ -1221,7 +1224,7 @@ def page_terms() -> dict:
   {breadcrumbs([("Home", "/"), ("Terms", None)])}
   <h1>Terms of use</h1>
   <p class="updated">Last updated: {e(SITE["policy_updated"])}</p>
-  <p>These terms cover your use of www.optimizerstep.com, the Founding {cap} offer and our free webinars. By using the site, claiming a seat or registering for a webinar, you agree to them.</p>
+  <p>These terms cover your use of www.optimizerstep.com, the Founding {cap} offer, our free webinars and our paid courses. By using the site, claiming a seat, registering for a webinar or paying for a course, you agree to them.</p>
 
   <h2>The Founding {cap} offer</h2>
   <ul>
@@ -1244,15 +1247,30 @@ def page_terms() -> dict:
   <h2>Course availability</h2>
   <p>The tracks open in stages. We will email you the start date for your track before it opens. Course content, schedules and formats may change as the platform grows. If we ever cannot deliver a launch track, we will tell founding students by email.</p>
 
+  <h2 id="cohorts">Live cohorts</h2>
+  <ul>
+    <li>A live cohort is a paid course taught live online to a small group. Its <a href="/{COHORT["slug"]}/">course page</a> shows the dates, times, price, number of seats and what each seat includes, and those make up your seat.</li>
+    <li>Prices are in Indian rupees and include all taxes. You pay once, through Razorpay, and nothing renews.</li>
+    <li>Founding students pay {FOUNDING_DISCOUNT}% less when they pay with the email address they signed up with.</li>
+    <li>A cohort runs only if its minimum number of students enrol (shown on its page). If not, we move it to the next dates and you choose: the new dates or a full refund.</li>
+    <li>If a session has to be missed, the cohort moves by a week and we email everyone enrolled.</li>
+    <li>Sessions are recorded for the people enrolled in that cohort. Please don't share the recordings, the meeting links or the course material outside it.</li>
+    <li>A seat is for one person. The code review seat includes the reviews and the call described on the course page, during the cohort.</li>
+    <li>We don't promise jobs, placements or salaries.</li>
+    <li>Optimizer Step is independent and not affiliated with OpenAI, Anthropic, Google or the makers of the other tools we teach.</li>
+    <li>Refunds follow our <a href="/refund/">refund policy</a>: for a cohort, a full refund until Session 2 starts. How the course reaches you is in the <a href="/delivery/">shipping and delivery policy</a>.</li>
+  </ul>
+
   <h2>Plans and payments</h2>
   <ul>
     <li>ML Foundations (the Starter plan) is free for everyone. The paid plans, Single Track ({e(SITE["price_track"])}), All Tracks ({e(SITE["price_all"])}) and Pro ({e(SITE["price_pro"])}), open with the tracks. These are planned prices in Indian rupees and include all taxes.</li>
     <li>Every plan is a one-time payment. Nothing renews automatically.</li>
+    <li>Payments are processed by Razorpay. We never see or store your card, UPI or bank details.</li>
     <li>You can upgrade at any time: what you have already paid counts towards the higher plan, so you pay only the difference.</li>
     <li>Founding students get All Tracks free, can upgrade to Pro for {inr(founding_pro_upgrade())} and get {FOUNDING_DISCOUNT}% off any future paid track.</li>
     <li>Pro includes a live Q&amp;A session every month for {PRO_LIVE_MONTHS} months from the date of purchase, and written feedback on each of the student's track projects.</li>
     <li>Paid plans include a certificate for each track a student completes, including its project.</li>
-    <li>Founding seats are free, so there is nothing to refund. For paid plans, the refund terms will be shown clearly before you pay.</li>
+    <li>Founding seats are free, so there is nothing to refund. Refunds for paid plans and live cohorts follow our <a href="/refund/">refund policy</a>.</li>
   </ul>
 
   <h2>Using the site and the ML Playground</h2>
@@ -1275,10 +1293,364 @@ def page_terms() -> dict:
         "path": "/terms/",
         "out": "terms/index.html",
         "title": "Terms of Use | Optimizer Step",
-        "description": f"The terms for using Optimizer Step and the Founding {cap} free seat offer.",
+        "description": f"The terms for using Optimizer Step, the Founding {cap} free seat offer, free webinars and paid live cohorts.",
         "body": body,
         "marketing": False,
         "schema": [breadcrumb_schema([("Home", "/"), ("Terms", "/terms/")])],
+    }
+
+
+def page_refund() -> dict:
+    email = e(SITE["email"])
+    body = f"""
+<article class="legal narrow">
+  {breadcrumbs([("Home", "/"), ("Refund policy", None)])}
+  <h1>Refund policy</h1>
+  <p class="updated">Last updated: 16 December 2026</p>
+  <p>This policy covers every payment made to Optimizer Step on www.optimizerstep.com. Prices are in Indian rupees and include all taxes.</p>
+
+  <h2>Free courses, seats and webinars</h2>
+  <p>Founding seats, the free courses and the free webinars cost nothing and never ask for payment details, so there is nothing to refund.</p>
+
+  <h2>Live cohorts</h2>
+  <ul>
+    <li>You get a full refund if you ask before Session 2 of your cohort starts. You can attend Session 1 first and then decide.</li>
+    <li>After Session 2 starts, the cohort is not refundable.</li>
+    <li>If we cancel a cohort or move it to new dates, you can choose a full refund or a seat in the new dates.</li>
+    <li>If a session has to move, we tell everyone by email and the recording stays available to you.</li>
+  </ul>
+
+  <h2>Self-paced plans</h2>
+  <p>You get a full refund if you ask within 7 days of paying. After 7 days, self-paced plans are not refundable. An upgrade counts as a new payment for this rule.</p>
+
+  <h2>How to ask</h2>
+  <p>Email <a href="mailto:{email}">{email}</a> from the address you paid with, with the payment ID from your receipt. We reply within 2 working days. Approved refunds go back to the original payment method within 5&ndash;7 working days; your bank or UPI app may take a few days more to show it.</p>
+
+  <h2>Contact</h2>
+  <p>See the <a href="/contact/">contact page</a>, our <a href="/terms/">terms</a> and the <a href="/privacy/">privacy policy</a>.</p>
+</article>
+"""
+    return {
+        "path": "/refund/",
+        "out": "refund/index.html",
+        "title": "Refund Policy | Optimizer Step",
+        "description": "How refunds work for Optimizer Step live cohorts and self-paced plans.",
+        "body": body,
+        "marketing": False,
+        "schema": [breadcrumb_schema([("Home", "/"), ("Refund policy", "/refund/")])],
+    }
+
+
+def page_contact() -> dict:
+    email = e(SITE["email"])
+    body = f"""
+<article class="legal narrow">
+  {breadcrumbs([("Home", "/"), ("Contact", None)])}
+  <h1>Contact us</h1>
+  <p>Optimizer Step is run by {e(SITE["instructor"])} in India. It teaches AI and machine learning in Hinglish through free YouTube lessons, free webinars, live cohorts and self-paced courses.</p>
+
+  <h2>Email</h2>
+  <p><a href="mailto:{email}">{email}</a>. We reply within 2 working days (Monday to Friday, 10:00&ndash;18:00 IST).</p>
+
+  <h2>What to include</h2>
+  <ul>
+    <li>Payments and refunds: the email you paid with and the payment ID from your receipt. The rules are in the <a href="/refund/">refund policy</a>.</li>
+    <li>Course or webinar questions: the course or webinar name.</li>
+    <li>Data requests: see the <a href="/privacy/">privacy policy</a>.</li>
+  </ul>
+
+  <h2>Elsewhere</h2>
+  <p><a href="{e(SITE["youtube"])}" target="_blank" rel="noopener">YouTube: Optimizer Step</a>. See also our <a href="/terms/">terms</a>.</p>
+</article>
+"""
+    return {
+        "path": "/contact/",
+        "out": "contact/index.html",
+        "title": "Contact | Optimizer Step",
+        "description": "How to reach Optimizer Step about courses, payments, refunds and data requests.",
+        "body": body,
+        "marketing": False,
+        "schema": [breadcrumb_schema([("Home", "/"), ("Contact", "/contact/")])],
+    }
+
+
+def page_delivery() -> dict:
+    email = e(SITE["email"])
+    c = COHORT
+    body = f"""
+<article class="legal narrow">
+  {breadcrumbs([("Home", "/"), ("Shipping and delivery", None)])}
+  <h1>Shipping and delivery policy</h1>
+  <p class="updated">Last updated: {e(SITE["policy_updated"])}</p>
+  <p>Optimizer Step sells online courses only. Nothing is shipped to you by post or courier, and there are no delivery charges.</p>
+
+  <h2>Live cohorts</h2>
+  <ul>
+    <li>A live cohort is taught live on Google Meet on the dates shown on its <a href="/{c["slug"]}/">course page</a>. Every session is recorded and shared with the cohort, with a WhatsApp group for questions and a GitHub repo for each session.</li>
+    <li>After you pay, your confirmation email arrives within 30 minutes, from {email}. Razorpay emails its own payment receipt as well. Check your spam folder if you can't find them.</li>
+    <li>The Meet link, the setup steps and the WhatsApp group link come by email before Session 1.</li>
+    <li>If a cohort or a session moves, we email everyone enrolled. See the <a href="/refund/">refund policy</a> for your choices when that happens.</li>
+  </ul>
+
+  <h2>Self-paced plans</h2>
+  <p>Self-paced plans are not on sale yet. When they are, access goes to the email you paid with as soon as the track opens.</p>
+
+  <h2>If something hasn't arrived</h2>
+  <p>Email <a href="mailto:{email}">{email}</a> from the address you paid with, with the payment ID from your receipt. We reply within 2 working days. See also the <a href="/contact/">contact page</a> and our <a href="/terms/">terms</a>.</p>
+</article>
+"""
+    return {
+        "path": "/delivery/",
+        "out": "delivery/index.html",
+        "title": "Shipping and Delivery Policy | Optimizer Step",
+        "description": "How Optimizer Step delivers its online courses and live cohorts after you pay. Nothing is shipped.",
+        "body": body,
+        "marketing": False,
+        "schema": [breadcrumb_schema([("Home", "/"), ("Shipping and delivery", "/delivery/")])],
+    }
+
+
+# --------------------------------------------------------------------------- paid live cohort
+
+def cohort_date(iso: str, fmt: str = "short") -> str:
+    d = date.fromisoformat(iso)
+    return f"{d:%a} {d.day} {d:%b}" if fmt == "short" else f"{d:%A} {d.day} {d:%B %Y}"
+
+
+def cohort_tier_card(t: dict) -> str:
+    featured = " is-featured" if t.get("seats") else ""
+    badge = f'<span class="tier-badge">Only {t["seats"]} seats</span>' if t.get("seats") else ""
+    features = "".join(f"<li>{e(f)}</li>" for f in t["features"])
+    seats = (f'<p class="tier-seats" data-seats-for="{e(t["id"])}">{t["seats"]} seats</p>' if t.get("seats")
+             else f'<p class="tier-seats" data-seats-for="{e(t["id"])}">{COHORT["seats"]} seats in the cohort</p>')
+    return f"""<article class="tier-card{featured}">
+  {badge}
+  <h3>{e(t["name"])}</h3>
+  <p class="tier-price"><strong data-price-for="{e(t["id"])}">{inr(t["price"])}</strong><span>one payment, all taxes included</span></p>
+  <p class="tier-founding">Founding students: <strong data-founding-price-for="{e(t["id"])}">{inr(t["founding_price"])}</strong> ({FOUNDING_DISCOUNT}% off)</p>
+  <ul class="check-list">{features}</ul>
+  {seats}
+  <a class="button button-primary" href="#enrol" data-pick="{e(t["id"])}">Choose this seat</a>
+</article>"""
+
+
+def cohort_form() -> str:
+    c = COHORT
+    options = "".join(
+        f'<label class="tier-option"><input type="radio" name="product" value="{e(t["id"])}"{" checked" if i == 0 else ""} '
+        f'data-price="{t["price"]}" data-name="{e(t["name"])}"><span><strong>{e(t["name"])}</strong>'
+        f'<em data-price-for="{e(t["id"])}">{inr(t["price"])}</em><small data-seats-for="{e(t["id"])}">'
+        f'{(str(t["seats"]) + " seats") if t.get("seats") else str(c["seats"]) + " seats in the cohort"}</small></span></label>'
+        for i, t in enumerate(c["tiers"])
+    )
+    return f"""<form class="signup-form" data-enrol-form novalidate hidden>
+  <p class="form-note" data-enrol-note hidden></p>
+  <fieldset class="field">
+    <legend>Your seat</legend>
+    <div class="tier-pick">{options}</div>
+    <p class="field-error" data-error-for="product" hidden></p>
+  </fieldset>
+  <div class="field">
+    <label for="c-name">Your name</label>
+    <input id="c-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Your full name" aria-describedby="c-name-error">
+    <p class="field-error" id="c-name-error" data-error-for="name" hidden></p>
+  </div>
+  <div class="field">
+    <label for="c-email">Email address</label>
+    <input id="c-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required maxlength="254" placeholder="you@example.com" aria-describedby="c-email-hint c-email-error">
+    <p class="field-hint" id="c-email-hint">Founding students: use the email you signed up with and the {FOUNDING_DISCOUNT}% off applies by itself.</p>
+    <p class="field-suggest" data-email-suggest hidden>Did you mean <button type="button"></button>?</p>
+    <p class="field-error" id="c-email-error" data-error-for="email" hidden></p>
+  </div>
+  <div class="field">
+    <label for="c-phone">WhatsApp number</label>
+    <input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="98765 43210" aria-describedby="c-phone-hint c-phone-error">
+    <p class="field-hint" id="c-phone-hint">For the cohort's WhatsApp group and Razorpay's receipt. Indian numbers: just the 10 digits.</p>
+    <p class="field-error" id="c-phone-error" data-error-for="phone" hidden></p>
+  </div>
+  <label class="check-field check-terms"><input type="checkbox" name="terms" value="yes" required aria-describedby="c-terms-error"><span>I've read the <a href="/terms/#cohorts">terms</a> and the <a href="/refund/">refund policy</a>: a full refund until Session 2 starts.</span></label>
+  <p class="field-error" id="c-terms-error" data-error-for="terms" hidden></p>
+  <div class="hp" aria-hidden="true"><label for="c-company">Company</label><input id="c-company" type="text" name="company" tabindex="-1" autocomplete="off"></div>
+  <p class="form-error" data-form-error role="alert" hidden></p>
+  <button class="button button-primary button-block" type="submit" data-submit><span data-pay-label>Pay {inr(c["tiers"][0]["price"])} securely</span> <span class="arrow" aria-hidden="true">→</span></button>
+  <ul class="trust-row"><li>UPI, cards, net banking</li><li>Secured by Razorpay</li><li>Refund until Session 2</li></ul>
+  <p class="form-fineprint">The price includes all taxes. Razorpay handles the payment, so we never see your card or UPI details. See the <a href="/privacy/">privacy policy</a>.</p>
+</form>"""
+
+
+def cohort_done() -> str:
+    return f"""<div class="webinar-done" data-enrol-done data-from="{e(SITE["email"])}" hidden tabindex="-1">
+  <div class="success-icon" aria-hidden="true">✓</div>
+  <h3 data-done-heading>You're in!</h3>
+  <p data-done-text>Your confirmation is on its way from {e(SITE["email"])}.</p>
+  <p class="done-small" data-done-payment></p>
+  <a class="button button-outline button-block" href="/webinar/">Meanwhile: the free webinar</a>
+</div>"""
+
+
+def cohort_faqs() -> list[tuple[str, str]]:
+    c = COHORT
+    t0, t1 = c["tiers"]
+    return [
+        ("Who is this for?", e(c["for"]) + " If you can write a Python function and install a package with pip, you're ready."),
+        ("What will I have at the end?", e(c["promise"])),
+        ("How is it taught?", e(c["delivery"]) + " " + e(c["language"])),
+        ("What if I miss a Sunday?", "Watch the recording and bring your questions to the Thursday lab or the WhatsApp group."),
+        ("Do I need to pay for any AI tools?", "No. The course runs on free tools and local models. If you'd rather use a paid model API "
+                                               "(OpenAI, Anthropic or Google), you pay that provider for your own use. That's optional."),
+        ("What's the difference between the two seats?", f"Both get the full cohort. {e(t1['name'])} adds two written reviews of your project "
+                                                          f"repo and one 20-minute call about it. There are only {t1['seats']} of those seats."),
+        ("I'm a founding student. What do I pay?", f"{inr(t0['founding_price'])} for {e(t0['name'])} or {inr(t1['founding_price'])} for "
+                                                    f"{e(t1['name'])}: {FOUNDING_DISCOUNT}% off. Pay with the email you signed up with and the "
+                                                    "discount applies by itself."),
+        ("What if not enough people join?", f"Cohort 1 runs with at least {c['min_seats']} students. If fewer enrol by "
+                                            f"{cohort_date(c['enrol_closes'][:10])}, it moves to {e(c['fallback_start'])} and you choose: "
+                                            "the new dates or a full refund."),
+        ("Can I get a refund?", 'Yes, in full, until Session 2 starts. Come to Session 1 and then decide. Details in the '
+                                '<a class="text-link" href="/refund/">refund policy</a>.'),
+        ("How do I pay?", "Through Razorpay: UPI, debit and credit cards, net banking and wallets. The price includes all taxes, and "
+                          "you get a receipt by email."),
+        ("Will this get me a job?", "We don't promise jobs or salaries. You leave with a deployed project you can show, and on a review "
+                                    "seat, written feedback on your code."),
+        ("Is this an official OpenAI, Anthropic or Google course?", "No. Optimizer Step is independent and not affiliated with OpenAI, "
+                                                                    "Anthropic or Google."),
+    ]
+
+
+def page_cohort() -> dict:
+    c = COHORT
+    url = f'{URL}/{c["slug"]}/'
+    t0, t1 = c["tiers"]
+    start, end = c["sessions"][0][0], c["sessions"][-1][0]
+    t_start, t_end = c["session_time"]
+    time_range = f"{clock(datetime.fromisoformat(start + 'T' + t_start))}–{clock(datetime.fromisoformat(start + 'T' + t_end))} IST"
+    opens = datetime.fromisoformat(c["enrol_opens"])
+    opens_text = f"{opens:%A} {opens.day} {opens:%B} at {clock(opens)} IST"
+    closes = datetime.fromisoformat(c["enrol_closes"])
+    sessions = "".join(
+        f'<li><h3>Session {i} · {e(cohort_date(d))}: {e(title)}</h3><p>{e(text)}</p></li>'
+        for i, (d, title, text) in enumerate(c["sessions"], 1)
+    )
+    tiers = "".join(cohort_tier_card(t) for t in c["tiers"])
+    before_pay = [
+        "The price includes all taxes. One payment; nothing renews.",
+        "A full refund until Session 2 starts: come to Session 1, then decide.",
+        f"Cohort 1 runs with at least {c['min_seats']} students. If fewer enrol by {cohort_date(c['enrol_closes'][:10])}, it moves to "
+        f"{c['fallback_start']} and you choose the new dates or a full refund.",
+        "Free tools and local models cover the course. A paid model API is optional, and its provider bills you for your own use.",
+        "No job or salary promises: you leave with a shipped project, and on a review seat, written feedback on your code.",
+        "Optimizer Step is independent and not affiliated with OpenAI, Anthropic or Google.",
+        f"The seat count on this page comes straight from real enrolments: {c['seats']} seats, {t1['seats']} of them with code review.",
+    ]
+    before_html = "".join(f"<li>{e(x)}</li>" for x in before_pay)
+    faqs = cohort_faqs()
+    course_schema = {
+        "@type": "Course",
+        "@id": f"{url}#course",
+        "name": f'{c["name"]} (live cohort)',
+        "description": c["promise"],
+        "url": url,
+        "provider": {"@id": ORG_ID},
+        "inLanguage": ["hi", "en"],
+        "offers": [{"@type": "Offer", "price": str(t["price"]), "priceCurrency": "INR", "category": "Paid", "url": url,
+                    "availability": "https://schema.org/PreOrder", "validFrom": c["enrol_opens"]} for t in c["tiers"]],
+        "hasCourseInstance": [{
+            "@type": "CourseInstance",
+            "courseMode": "Online",
+            "startDate": start,
+            "endDate": end,
+            "instructor": {"@id": PERSON_ID},
+            "courseSchedule": {"@type": "Schedule", "repeatFrequency": "P1W", "repeatCount": len(c["sessions"]),
+                               "byDay": "https://schema.org/Sunday", "startTime": t_start, "endTime": t_end,
+                               "startDate": start, "endDate": end, "scheduleTimezone": "Asia/Kolkata"},
+        }],
+    }
+    faq_schema = {
+        "@type": "FAQPage",
+        "@id": f"{url}#faq",
+        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": strip_tags(html.unescape(a))}} for q, a in faqs],
+    }
+    crumbs = [("Home", "/"), ("Live cohort", f'/{c["slug"]}/')]
+    body = f"""
+<section class="container page-hero webinar-hero">
+  {breadcrumbs([("Home", "/"), ("Live cohort", None)])}
+  <p class="eyebrow" style="margin-top:28px">{e(c["label"])} · live · Hinglish · {c["seats"]} seats</p>
+  <h1>Ship an LLM app on your own documents. <em>In 4 Sundays.</em></h1>
+  <p class="lead">{e(c["name"])}. {e(c["promise"])}</p>
+  <ul class="webinar-facts" aria-label="When, where and price">
+    <li><span>When</span><strong>Sundays, {e(cohort_date(start)[4:])} to {e(cohort_date(end)[4:])} {start[:4]}</strong><small>{e(time_range)}, plus Thursday labs</small></li>
+    <li><span>Where</span><strong>Live on Google Meet</strong><small>Recorded, in Hinglish</small></li>
+    <li><span>Price</span><strong>From <span data-price-for="{e(t0["id"])}">{inr(t0["price"])}</span></strong><small>Founding students {inr(t0["founding_price"])}</small></li>
+  </ul>
+  <div class="hero-actions"><a class="button button-primary" href="#enrol">Save my seat <span class="arrow" aria-hidden="true">→</span></a><a class="button button-outline" href="#plan">See the plan</a></div>
+</section>
+<section class="container" id="plan" aria-labelledby="plan-title">
+  <div class="track-layout">
+    <div>
+      <div class="content-block">
+        <h2 class="subhead" id="plan-title">Four Sundays, one shipped app</h2>
+        <ol class="module-list">{sessions}</ol>
+        <div class="project-card"><span class="eyebrow">What you leave with</span><h3>Your own RAG + agent app, deployed</h3><p>Built on your documents, live on the web, with a test scorecard in its README: how it does on a test question set you keep aside, measured, not guessed.</p></div>
+      </div>
+    </div>
+    <aside class="side-card" aria-label="Cohort details">
+      <h2>Details</h2>
+      <dl>
+        <div><dt>Sessions</dt><dd>Sundays {", ".join(e(cohort_date(d)[4:]) for d, _, _ in c["sessions"][:-1])} and {e(cohort_date(end)[4:])}, {e(time_range)}</dd></div>
+        <div><dt>Labs</dt><dd>{e(c["lab"])}</dd></div>
+        <div><dt>Language</dt><dd>{e(c["language"])}</dd></div>
+        <div><dt>Who it's for</dt><dd>{e(c["for"])}</dd></div>
+        <div><dt>You need</dt><dd>A laptop with Python and a free GitHub account. Setup steps come by email before Session 1.</dd></div>
+        <div><dt>Seats</dt><dd>{c["seats"]} in total, {t1["seats"]} of them with code review</dd></div>
+        <div><dt>Refund</dt><dd>In full, until Session 2 starts</dd></div>
+      </dl>
+      <a class="button button-primary button-block" href="#enrol">Save my seat</a>
+      <p class="form-fineprint" style="margin-top:12px">Taught by {e(SITE["instructor"])}, creator of the Optimizer Step YouTube channel.</p>
+    </aside>
+  </div>
+</section>
+<section class="section container" id="seats" aria-labelledby="seats-title">
+  <div class="section-heading"><div><span class="eyebrow">Two ways to join</span><h2 id="seats-title">Pick your seat.</h2></div><p>Both seats get every session, lab and recording. The review seat adds feedback on your own code.</p></div>
+  <div class="tier-grid cohort-tiers">{tiers}</div>
+</section>
+<section class="section offer-section" id="enrol" aria-labelledby="enrol-title">
+  <div class="container offer-grid">
+    <div class="offer-copy">
+      <span class="eyebrow">Before you pay</span>
+      <h2 id="enrol-title">Save your <em>seat.</em></h2>
+      <p>Good to know first:</p>
+      <ul class="check-list">{before_html}</ul>
+    </div>
+    <div class="offer-card" id="enrol-card" data-cohort data-products="{e(",".join(t["id"] for t in c["tiers"]))}" data-opens="{e(c["enrol_opens"])}" data-closes="{e(c["enrol_closes"])}">
+      <div class="offer-top"><span class="offer-icon" aria-hidden="true">●</span><span>{e(c["label"])} · Sundays from {e(cohort_date(start)[4:])}</span></div>
+      <p class="test-banner" data-test-banner hidden>Test mode: pay with Razorpay's test UPI or cards. Nothing is charged.</p>
+      <div class="enrol-wait" data-enrol-wait>
+        <p class="enrol-status" data-enrol-status role="status">Enrolment opens {e(opens_text)}, at the second free webinar, and closes {e(cohort_date(c["enrol_closes"][:10]))} at {e(clock(closes))} IST.</p>
+        <p class="offer-sub">Not a founding student yet? Founding seats close on {e(cohort_date(c["enrol_opens"][:10]))}, and founding students pay {inr(t0["founding_price"])} instead of {inr(t0["price"])}.</p>
+        <div class="enrol-actions">{cta("Claim a free founding seat", "cohort-wait", cls="button button-primary button-block")}<a class="button button-outline button-block" href="/webinar/">Join the free webinar</a></div>
+      </div>
+      {cohort_form()}
+      {cohort_done()}
+    </div>
+  </div>
+</section>
+<section class="section container faq-section" id="faq" aria-labelledby="cohort-faq-title">
+  <div class="faq-aside"><span class="eyebrow">Live cohort</span><h2 id="cohort-faq-title">Questions before you join.</h2><p>Anything else? Email <a class="text-link" href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a>.</p></div>
+  {faq_list(faqs)}
+</section>
+"""
+    return {
+        "path": f'/{c["slug"]}/',
+        "out": f'{c["slug"]}/index.html',
+        "title": f'Live Cohort: {c["name"]}, in Hinglish | Optimizer Step',
+        "og_title": f'Ship an LLM app in 4 Sundays: {c["name"]} (live cohort)',
+        "description": (f'{c["label"]}: {c["name"]}. Live in Hinglish, 4 Sundays from {cohort_date(start)} {start[:4]}. '
+                        f'{c["promise"]} From {inr(t0["price"])}, {c["seats"]} seats.')[:300],
+        "body": body,
+        "scripts": ["cohort"],
+        "marketing": False,
+        "header_cta": '<a class="button button-primary button-small" href="#enrol" data-cta="header-cohort">Save my seat</a>',
+        "schema": [org_schema(), person_schema(), course_schema, faq_schema, breadcrumb_schema(crumbs)],
     }
 
 
@@ -2100,7 +2472,7 @@ def build() -> int:
     clean_output()
     copy_assets(stage)
     pages = [page_home(), page_courses(), page_pricing(), *[page_track(t) for t in TRACKS], *[page_new_course(c) for c in NEW_COURSES], page_guide(), page_playground(), *[page_lab(lab) for lab in LABS],
-             page_privacy(), page_terms(), page_welcome(), page_404()]
+             page_cohort(), page_privacy(), page_terms(), page_refund(), page_delivery(), page_contact(), page_welcome(), page_404()]
     webinar = page_webinar()
     if webinar:
         pages.insert(1, webinar)
