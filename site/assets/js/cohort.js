@@ -183,7 +183,7 @@
     if (!phone) {
       fieldError("phone", form.elements.phone.value.trim()
         ? "Please check the number: 10 digits for India, or + and the country code."
-        : "Please enter your WhatsApp number.");
+        : "Please enter your mobile number.");
       firstInvalid = firstInvalid || form.elements.phone;
     }
     if (!form.elements.terms.checked) { fieldError("terms", "Please tick the box to accept the terms and refund policy."); firstInvalid = firstInvalid || form.elements.terms; }
@@ -345,7 +345,7 @@
     if (text) {
       text.textContent = pending
         ? "Razorpay has your payment and we're confirming it. Your confirmation email from " + from + " arrives within 30 minutes."
-        : "Your confirmation is on its way from " + from + ". The Meet link, the setup steps and the WhatsApp group come by email before Session 1.";
+        : "Your confirmation is on its way from " + from + ". The Meet link and the setup steps come by email before Session 1.";
     }
     if (payment) payment.textContent = (order.test ? "Test mode, nothing charged. " : "") + "Paid " + inr(order.price) + (order.founding ? " (founding price)" : "") + " · Payment ID " + paymentId;
     form.hidden = true;

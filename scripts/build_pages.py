@@ -1154,7 +1154,7 @@ def page_privacy() -> dict:
       <tr><td>You claim a founding seat or join the waitlist</td><td>Your name, email address, chosen track and experience level, the page you signed up on and whether you used a phone or a computer.</td></tr>
       <tr><td>You register for a free webinar</td><td>Your name, email address and experience level, the topic you'd like covered if you write one, your WhatsApp number if you tick "Also remind me on WhatsApp", which webinar you registered for, the page you registered on and whether you used a phone or a computer.</td></tr>
       <tr><td>You take a webinar's live quiz</td><td>The email you registered with, your answers, your score, when you submitted and how long the questions were open on your screen. When you submit, we make a certificate of participation with your registered name, the webinar's title and date, and a certificate ID.</td></tr>
-      <tr><td>You pay for a course</td><td>Your name, email address and WhatsApp number, the course and seat you chose, the price, Razorpay's order and payment IDs, how you paid (such as UPI or card, never the card or account details), when you paid, the page you paid on and whether you used a phone or a computer. Razorpay handles the payment itself: your card number, UPI ID and bank details go to Razorpay, never to us.</td></tr>
+      <tr><td>You pay for a course</td><td>Your name, email address and mobile number, the course and seat you chose, the price, Razorpay's order and payment IDs, how you paid (such as UPI or card, never the card or account details), when you paid, the page you paid on and whether you used a phone or a computer. Razorpay handles the payment itself: your card number, UPI ID and bank details go to Razorpay, never to us.</td></tr>
       <tr><td>You arrive from an ad, email or another website</td><td>The campaign details in the link (such as utm_source, utm_campaign, or an ad click ID like gclid or fbclid), the website that sent you and the first page you saw. We attach these to your signup so we know which channels bring students.</td></tr>
       <tr><td>You use the site</td><td>The Meta Pixel and Google Analytics (see "Advertising and analytics tools" below) record the pages you view, actions such as opening the signup form or signing up, how you arrived (such as an ad, a search or a link), and device and browser details.</td></tr>
       <tr><td>You email us</td><td>Your email address and whatever you choose to write.</td></tr>
@@ -1167,7 +1167,7 @@ def page_privacy() -> dict:
     <li>To reserve your founding seat or waitlist place and send your confirmation.</li>
     <li>To run the free webinars you register for: the confirmation, the live link, reminders, the notebook afterwards, the quiz results, certificates and prizes.</li>
     <li>To send you webinar reminders on WhatsApp, only if you ticked that box. We use your number for nothing else.</li>
-    <li>When you pay for a course: to take the payment, deliver the course (the joining links, the cohort's WhatsApp group, the sessions and recordings), send your receipt, handle refunds and keep the accounts the law requires.</li>
+    <li>When you pay for a course: to take the payment, deliver the course (the joining links, the sessions and recordings), send your receipt, handle refunds and keep the accounts the law requires.</li>
     <li>To email you about the courses: start dates, access details and course updates.</li>
     <li>To understand which channels and ads bring students, and to improve the site.</li>
     <li>To show visitors short notices about recent signups, such as "Founding seat #23 claimed: a Python learner picked NLP &amp; Transformers, 5 minutes ago". They show a seat number, the track, the experience level and roughly how long ago the seat was claimed, never your name or your email. Email us if you would like your seat left out of these notices.</li>
@@ -1351,6 +1351,7 @@ def page_contact() -> dict:
 
   <h2>Email</h2>
   <p><a href="mailto:{email}">{email}</a>. We reply within 2 working days (Monday to Friday, 10:00&ndash;18:00 IST).</p>
+{contact_phone_address()}
 
   <h2>What to include</h2>
   <ul>
@@ -1374,6 +1375,18 @@ def page_contact() -> dict:
     }
 
 
+def contact_phone_address() -> str:
+    parts = []
+    phone = SITE.get("phone", "").strip()
+    if phone:
+        digits = re.sub(r"\D", "", phone)
+        parts.append(f'  <h2>Phone</h2>\n  <p><a href="tel:+{digits}">{e(phone)}</a> (Monday to Friday, 10:00&ndash;18:00 IST).</p>')
+    address = SITE.get("address", "").strip()
+    if address:
+        parts.append(f'  <h2>Address</h2>\n  <p>{e(address)}</p>')
+    return "\n".join(parts)
+
+
 def page_delivery() -> dict:
     email = e(SITE["email"])
     c = COHORT
@@ -1386,9 +1399,9 @@ def page_delivery() -> dict:
 
   <h2>Live cohorts</h2>
   <ul>
-    <li>A live cohort is taught live on Google Meet on the dates shown on its <a href="/{c["slug"]}/">course page</a>. Every session is recorded and shared with the cohort, with a WhatsApp group for questions and a GitHub repo for each session.</li>
+    <li>A live cohort is taught live on Google Meet on the dates shown on its <a href="/{c["slug"]}/">course page</a>. Every session is recorded and shared with the cohort, with a GitHub repo for each session.</li>
     <li>After you pay, your confirmation email arrives within 30 minutes, from {email}. Razorpay emails its own payment receipt as well. Check your spam folder if you can't find them.</li>
-    <li>The Meet link, the setup steps and the WhatsApp group link come by email before Session 1.</li>
+    <li>The Meet link and the setup steps come by email before Session 1.</li>
     <li>If a cohort or a session moves, we email everyone enrolled. See the <a href="/refund/">refund policy</a> for your choices when that happens.</li>
   </ul>
 
@@ -1463,9 +1476,9 @@ def cohort_form() -> str:
     <p class="field-error" id="c-email-error" data-error-for="email" hidden></p>
   </div>
   <div class="field">
-    <label for="c-phone">WhatsApp number</label>
+    <label for="c-phone">Mobile number</label>
     <input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="98765 43210" aria-describedby="c-phone-hint c-phone-error">
-    <p class="field-hint" id="c-phone-hint">For the cohort's WhatsApp group and Razorpay's receipt. Indian numbers: just the 10 digits.</p>
+    <p class="field-hint" id="c-phone-hint">For Razorpay's receipt and payment updates. Indian numbers: just the 10 digits.</p>
     <p class="field-error" id="c-phone-error" data-error-for="phone" hidden></p>
   </div>
   <label class="check-field check-terms"><input type="checkbox" name="terms" value="yes" required aria-describedby="c-terms-error"><span>I've read the <a href="/terms/#cohorts">terms</a> and the <a href="/refund/">refund policy</a>: a full refund until Session 2 starts.</span></label>
@@ -1495,7 +1508,7 @@ def cohort_faqs() -> list[tuple[str, str]]:
         ("Who is this for?", e(c["for"]) + " If you can write a Python function and install a package with pip, you're ready."),
         ("What will I have at the end?", e(c["promise"])),
         ("How is it taught?", e(c["delivery"]) + " " + e(c["language"])),
-        ("What if I miss a Sunday?", "Watch the recording and bring your questions to the Thursday lab or the WhatsApp group."),
+        ("What if I miss a Sunday?", "Watch the recording and bring your questions to the Thursday lab or reply to any cohort email."),
         ("Do I need to pay for any AI tools?", "No. The course runs on free tools and local models. If you'd rather use a paid model API "
                                                "(OpenAI, Anthropic or Google), you pay that provider for your own use. That's optional."),
         ("What's the difference between the two seats?", f"Both get the full cohort. {e(t1['name'])} adds two written reviews of your project "

@@ -46,7 +46,7 @@ const PRODUCTS_CACHE_SECONDS = 30;
 
 const COHORT1_DETAILS = 'Sessions: Sundays 31 Jan, 7 Feb, 14 Feb and 21 Feb 2027, 11:00 AM to 1:30 PM IST, live on Google Meet, ' +
   'plus a lab hour every Thursday of the cohort, 8:00 to 9:00 PM IST. Every session is recorded for the cohort. ' +
-  'The Meet link, the setup steps and the WhatsApp group link come by email before Session 1. ' +
+  'The Meet link and the setup steps come by email before Session 1. Questions between sessions: reply to any cohort email, or bring them to the Thursday lab. ' +
   'Cohort 1 runs if at least 6 people enrol by Wed 27 Jan. If fewer do, it moves to Sun 28 Feb and you choose: the new dates or a full refund. ' +
   'You can get a full refund until Session 2 starts: reply to this email with your payment ID.';
 const FIRST_PRODUCTS = [
@@ -270,7 +270,7 @@ function orderPost_(data) {
     attribution: data.attribution, page: data.page, device: data.device, elapsedMs: data.elapsedMs });
   if (entry.error) return json_({ ok: false, error: entry.error, field: entry.field });
   entry.phone = normalisePhone_(data.phone);
-  if (!entry.phone) return json_({ ok: false, error: 'Please check your WhatsApp number: 10 digits for India, or + and the country code.', field: 'phone' });
+  if (!entry.phone) return json_({ ok: false, error: 'Please check your mobile number: 10 digits for India, or + and the country code.', field: 'phone' });
   if (data.terms !== true) return json_({ ok: false, error: 'Please tick the box to accept the terms and refund policy.', field: 'terms' });
   if (isFlooded_()) return json_({ ok: false, error: 'Lots of people are enrolling right now. Please try again in a minute.' });
 
@@ -651,7 +651,7 @@ function notifyNewPayment_(entry, product, overCap, settings) {
       '',
       'Name: ' + entry.name,
       'Email: ' + entry.email,
-      'WhatsApp: ' + entry.phone,
+      'Phone: ' + entry.phone,
       'Amount: ₹' + Number(entry.amount).toLocaleString('en-IN') + ' (' + (entry.price || 'regular') + ' price)',
       'Payment ID: ' + entry.paymentId + (entry.method ? ' (' + entry.method + ')' : ''),
       'Came from: ' + entry.source,
