@@ -1,0 +1,102 @@
+{
+ "/": {
+  "date": "2026-12-18",
+  "hash": "8aa18e3f7841a38b"
+ },
+ "/cohort/": {
+  "date": "2026-12-19",
+  "hash": "8c8807ce1f6dc6a3"
+ },
+ "/contact/": {
+  "date": "2026-12-18",
+  "hash": "53053331706b0d7b"
+ },
+ "/courses/": {
+  "date": "2026-12-18",
+  "hash": "9ed67a1fd2fd76cb"
+ },
+ "/courses/agentic-ai/": {
+  "date": "2026-12-18",
+  "hash": "b33274961b53ea77"
+ },
+ "/courses/ai-full-course/": {
+  "date": "2026-12-18",
+  "hash": "c9bebf111677f56b"
+ },
+ "/courses/antigravity/": {
+  "date": "2026-12-18",
+  "hash": "86456b2a6649be62"
+ },
+ "/courses/claude-code/": {
+  "date": "2026-12-18",
+  "hash": "493ec76c766ef5d3"
+ },
+ "/courses/deep-learning-vision/": {
+  "date": "2026-12-18",
+  "hash": "2e20d5ba07c53afd"
+ },
+ "/courses/ml-foundations/": {
+  "date": "2026-12-18",
+  "hash": "40047c6f7c8ce849"
+ },
+ "/courses/nlp-transformers/": {
+  "date": "2026-12-18",
+  "hash": "40874d580139bd5d"
+ },
+ "/courses/rag/": {
+  "date": "2026-12-18",
+  "hash": "d869639a851132dc"
+ },
+ "/delivery/": {
+  "date": "2026-12-18",
+  "hash": "f3ca3696495958f7"
+ },
+ "/learn-ai-ml/": {
+  "date": "2026-12-18",
+  "hash": "a6db2bc1c7ac9798"
+ },
+ "/playground/": {
+  "date": "2026-12-18",
+  "hash": "89b4259a57b5acf8"
+ },
+ "/playground/attention/": {
+  "date": "2026-12-18",
+  "hash": "1bed7b08ac9bbfe1"
+ },
+ "/playground/decision-boundary/": {
+  "date": "2026-12-18",
+  "hash": "c25739c91de17ae2"
+ },
+ "/playground/gradient-descent/": {
+  "date": "2026-12-18",
+  "hash": "702f015b1b3c98c9"
+ },
+ "/playground/k-means/": {
+  "date": "2026-12-18",
+  "hash": "7bce1fe029e59907"
+ },
+ "/pricing/": {
+  "date": "2026-12-18",
+  "hash": "455ba6e6fda22863"
+ },
+ "/privacy/": {
+  "date": "2026-12-18",
+  "hash": "b7118f24f5410e93"
+ },
+ "/pytorch-optimizer-step/": {
+  "date": "2026-12-18",
+  "hash": "043a40cf9822d3b9"
+ },
+ "/refund/": {
+  "date": "2026-12-18",
+  "hash": "6de1e51db2322656"
+ },
+ "/terms/": {
+  "date": "2026-12-18",
+  "hash": "1c1452c5a7ca1b55"
+ },
+ "/webinar/": {
+  "date": "2026-12-18",
+  "hash": "a147d6bd4104b315"
+ }
+}
