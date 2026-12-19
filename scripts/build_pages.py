@@ -2194,6 +2194,53 @@ def page_webinar_notebook() -> dict | None:
     }
 
 
+def page_webinar_draw() -> dict:
+    w = next_webinar()
+    notebook = ""
+    if w and w.get("notebook"):
+        notebook = ('<p class="muted" style="margin-top:22px"><a class="text-link" href="/webinar/notebook/">Open the webinar notebook</a>'
+                    ' to build this model yourself in Google Colab.</p>')
+    body = f"""
+<section class="container draw-hero">
+  {breadcrumbs([("Home", "/"), ("Free webinar", "/webinar/"), ("Draw a digit", None)])}
+  <h1>Draw a digit. The model guesses it.</h1>
+  <p class="lead">The same model you build in the webinar: it finds the closest of its 1,078 train images and copies that image's answer. It runs on your phone; nothing you draw is sent anywhere.</p>
+</section>
+<section class="container" aria-label="Draw a digit" style="padding-bottom:100px">
+  <div class="draw-card" data-draw>
+    <div class="draw-left">
+      <p class="draw-guess" data-draw-guess role="status" aria-live="polite">Draw a digit, 0 to 9</p>
+      <div class="draw-pad-wrap">
+        <canvas class="draw-pad" data-draw-pad width="360" height="360" aria-label="Drawing box: draw one digit with your finger or mouse"></canvas>
+        <p class="draw-hint" data-draw-hint>Draw one digit here, big</p>
+      </div>
+      <div class="draw-actions"><button class="button button-outline button-small" type="button" data-draw-clear>Clear</button></div>
+    </div>
+    <div class="draw-right">
+      <div class="draw-pair">
+        <figure><div class="draw-grid" data-draw-mine></div><figcaption>your digit, 8 × 8</figcaption></figure>
+        <figure><div class="draw-grid" data-draw-near></div><figcaption data-draw-near-label>closest train image</figcaption></figure>
+      </div>
+      <figure class="draw-numbers"><div class="draw-grid" data-draw-numbers></div><figcaption>What the computer sees: 64 numbers, 0 is black and 16 is white</figcaption></figure>
+      <p class="muted draw-note">Wrong guess? Draw it big, in the middle, one digit only. The model can only copy its train images, so a digit written very differently from all of them can get the wrong answer.</p>
+    </div>
+  </div>
+  {notebook}
+</section>
+"""
+    return {
+        "path": "/webinar/draw/",
+        "out": "webinar/draw/index.html",
+        "title": "Draw a digit: the webinar's handwriting model | Optimizer Step",
+        "description": "Draw a digit on your phone and watch the free webinar's 1-neighbour model guess it from 1,078 train images.",
+        "body": body,
+        "section": "webinar",
+        "scripts": ["digits-data", "draw"],
+        "marketing": False,
+        "noindex": True,
+    }
+
+
 def page_404() -> dict:
     body = f"""
 <section class="container not-found">
@@ -2658,6 +2705,7 @@ def build() -> int:
     if webinar:
         pages.insert(1, webinar)
         pages += [p for p in (page_webinar_quiz(), page_webinar_certificate(), page_webinar_notebook()) if p]
+        pages.append(page_webinar_draw())
     for page in pages:
         target = OUT / page["out"]
         target.parent.mkdir(parents=True, exist_ok=True)
