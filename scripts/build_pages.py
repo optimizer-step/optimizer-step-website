@@ -1572,6 +1572,7 @@ def page_cohort() -> dict:
     opens = datetime.fromisoformat(c["enrol_opens"])
     opens_text = f"{opens:%A} {opens.day} {opens:%B} at {clock(opens)} IST"
     closes = datetime.fromisoformat(c["enrol_closes"])
+    availability = "https://schema.org/InStock" if datetime.now(opens.tzinfo) >= opens else "https://schema.org/PreOrder"
     sessions = "".join(
         f'<li><h3>Session {i} · {e(cohort_date(d))}: {e(title)}</h3><p>{e(text)}</p></li>'
         for i, (d, title, text) in enumerate(c["sessions"], 1)
@@ -1598,7 +1599,7 @@ def page_cohort() -> dict:
         "provider": {"@id": ORG_ID},
         "inLanguage": ["hi", "en"],
         "offers": [{"@type": "Offer", "price": str(t["price"]), "priceCurrency": "INR", "category": "Paid", "url": url,
-                    "availability": "https://schema.org/PreOrder", "validFrom": c["enrol_opens"]} for t in c["tiers"]],
+                    "availability": availability, "validFrom": c["enrol_opens"]} for t in c["tiers"]],
         "hasCourseInstance": [{
             "@type": "CourseInstance",
             "courseMode": "Online",
@@ -1670,8 +1671,8 @@ def page_cohort() -> dict:
       <div class="offer-top"><span class="offer-icon" aria-hidden="true">●</span><span>{e(c["label"])} · Sundays from {e(cohort_date(start)[4:])}</span></div>
       <p class="test-banner" data-test-banner hidden>Test mode: pay with the gateway's test cards or UPI. Nothing is charged.</p>
       <div class="enrol-wait" data-enrol-wait>
-        <p class="enrol-status" data-enrol-status role="status">Enrolment opens {e(opens_text)}, at the second free webinar, and closes {e(cohort_date(c["enrol_closes"][:10]))} at {e(clock(closes))} IST.</p>
-        <p class="offer-sub">Not a founding student yet? Founding seats close on {e(cohort_date(c["enrol_opens"][:10]))}, and founding students pay {inr(t0["founding_price"])} instead of {inr(t0["price"])}.</p>
+        <p class="enrol-status" data-enrol-status role="status">Enrolment opens {e(opens_text)} and closes {e(cohort_date(c["enrol_closes"][:10]))} at {e(clock(closes))} IST.</p>
+        <p class="offer-sub">Not a founding student yet? Founding seats close on {e(cohort_date(c["founding_closes"]))}, and founding students pay {inr(t0["founding_price"])} instead of {inr(t0["price"])}.</p>
         <div class="enrol-actions">{cta("Claim a free founding seat", "cohort-wait", cls="button button-primary button-block")}<a class="button button-outline button-block" href="/webinar/">Join the free webinar</a></div>
       </div>
       {cohort_form()}

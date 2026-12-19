@@ -933,7 +933,9 @@ COHORT = {
     "language": "Hinglish (Hindi and English). Code, slides and notes in English.",
     "seats": 25,
     "min_seats": 6,
-    "enrol_opens": "2027-01-09T11:00:00+05:30",
+    # Opened early on Sat 19 Dec 2026 (his call). The Products sheet's "Opens (IST)" cells decide for real; keep them equal.
+    "enrol_opens": "2026-12-19T12:30:00+05:30",
+    "founding_closes": "2027-01-09",
     "enrol_closes": "2027-01-27T23:59:00+05:30",
     "fallback_start": "Sunday 28 February 2027",
     "session_time": ("11:00", "13:30"),
