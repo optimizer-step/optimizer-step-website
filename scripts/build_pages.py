@@ -1540,7 +1540,7 @@ def cohort_faqs() -> list[tuple[str, str]]:
         ("Who is this for?", e(c["for"]) + " If you can write a Python function and install a package with pip, you're ready."),
         ("What will I have at the end?", e(c["promise"])),
         ("How is it taught?", e(c["delivery"]) + " " + e(c["language"])),
-        ("What if I miss a Sunday?", "Watch the recording and bring your questions to the Thursday lab or reply to any cohort email."),
+        ("What if I miss a Saturday?", "Watch the recording and bring your questions to the live help after the next session, or reply to any cohort email."),
         ("Do I need to pay for any AI tools?", "No. The course runs on free tools and local models. If you'd rather use a paid model API "
                                                "(OpenAI, Anthropic or Google), you pay that provider for your own use. That's optional."),
         ("What's the difference between the two seats?", f"Both get the full cohort. {e(t1['name'])} adds two written reviews of your project "
@@ -1607,7 +1607,7 @@ def page_cohort() -> dict:
             "endDate": end,
             "instructor": {"@id": PERSON_ID},
             "courseSchedule": {"@type": "Schedule", "repeatFrequency": "P1W", "repeatCount": len(c["sessions"]),
-                               "byDay": "https://schema.org/Sunday", "startTime": t_start, "endTime": t_end,
+                               "byDay": "https://schema.org/Saturday", "startTime": t_start, "endTime": t_end,
                                "startDate": start, "endDate": end, "scheduleTimezone": "Asia/Kolkata"},
         }],
     }
@@ -1621,10 +1621,10 @@ def page_cohort() -> dict:
 <section class="container page-hero webinar-hero">
   {breadcrumbs([("Home", "/"), ("Live cohort", None)])}
   <p class="eyebrow" style="margin-top:28px">{e(c["label"])} · live · Hinglish · {c["seats"]} seats</p>
-  <h1>Ship an LLM app on your own documents. <em>In 4 Sundays.</em></h1>
+  <h1>Ship an LLM app on your own documents. <em>In 4 Saturdays.</em></h1>
   <p class="lead">{e(c["name"])}. {e(c["promise"])}</p>
   <ul class="webinar-facts" aria-label="When, where and price">
-    <li><span>When</span><strong>Sundays, {e(cohort_date(start)[4:])} to {e(cohort_date(end)[4:])} {start[:4]}</strong><small>{e(time_range)}, plus Thursday labs</small></li>
+    <li><span>When</span><strong>Saturdays, {e(cohort_date(start)[4:])} to {e(cohort_date(end)[4:])} {start[:4]}</strong><small>{e(time_range)}, plus live help after each session</small></li>
     <li><span>Where</span><strong>Live on Google Meet</strong><small>Recorded, in Hinglish</small></li>
     <li><span>Price</span><strong>From <span data-price-for="{e(t0["id"])}">{inr(t0["price"])}</span></strong><small>Founding students {inr(t0["founding_price"])}</small></li>
   </ul>
@@ -1634,7 +1634,7 @@ def page_cohort() -> dict:
   <div class="track-layout">
     <div>
       <div class="content-block">
-        <h2 class="subhead" id="plan-title">Four Sundays, one shipped app</h2>
+        <h2 class="subhead" id="plan-title">Four Saturdays, one shipped app</h2>
         <ol class="module-list">{sessions}</ol>
         <div class="project-card"><span class="eyebrow">What you leave with</span><h3>Your own RAG + agent app, deployed</h3><p>Built on your documents, live on the web, with a test scorecard in its README: how it does on a test question set you keep aside, measured, not guessed.</p></div>
       </div>
@@ -1642,8 +1642,8 @@ def page_cohort() -> dict:
     <aside class="side-card" aria-label="Cohort details">
       <h2>Details</h2>
       <dl>
-        <div><dt>Sessions</dt><dd>Sundays {", ".join(e(cohort_date(d)[4:]) for d, _, _ in c["sessions"][:-1])} and {e(cohort_date(end)[4:])}, {e(time_range)}</dd></div>
-        <div><dt>Labs</dt><dd>{e(c["lab"])}</dd></div>
+        <div><dt>Sessions</dt><dd>Saturdays {", ".join(e(cohort_date(d)[4:]) for d, _, _ in c["sessions"][:-1])} and {e(cohort_date(end)[4:])}, {e(time_range)}</dd></div>
+        <div><dt>Live help</dt><dd>{e(c["lab"])}</dd></div>
         <div><dt>Language</dt><dd>{e(c["language"])}</dd></div>
         <div><dt>Who it's for</dt><dd>{e(c["for"])}</dd></div>
         <div><dt>You need</dt><dd>A laptop with Python and a free GitHub account. Setup steps come by email before Session 1.</dd></div>
@@ -1668,7 +1668,7 @@ def page_cohort() -> dict:
       <ul class="check-list">{before_html}</ul>
     </div>
     <div class="offer-card" id="enrol-card" data-cohort data-products="{e(",".join(t["id"] for t in c["tiers"]))}" data-opens="{e(c["enrol_opens"])}" data-closes="{e(c["enrol_closes"])}">
-      <div class="offer-top"><span class="offer-icon" aria-hidden="true">●</span><span>{e(c["label"])} · Sundays from {e(cohort_date(start)[4:])}</span></div>
+      <div class="offer-top"><span class="offer-icon" aria-hidden="true">●</span><span>{e(c["label"])} · Saturdays from {e(cohort_date(start)[4:])}</span></div>
       <p class="test-banner" data-test-banner hidden>Test mode: pay with the gateway's test cards or UPI. Nothing is charged.</p>
       <div class="enrol-wait" data-enrol-wait>
         <p class="enrol-status" data-enrol-status role="status">Enrolment opens {e(opens_text)} and closes {e(cohort_date(c["enrol_closes"][:10]))} at {e(clock(closes))} IST.</p>
@@ -1689,8 +1689,8 @@ def page_cohort() -> dict:
         "path": f'/{c["slug"]}/',
         "out": f'{c["slug"]}/index.html',
         "title": f'{c["name"]} | Live Cohort in Hinglish',
-        "og_title": f'Ship an LLM app in 4 Sundays: {c["name"]} (live cohort)',
-        "description": (f'Live in Hinglish, 4 Sundays from {cohort_date(start)} {start[:4]}: ship a RAG + agent app on your own documents. '
+        "og_title": f'Ship an LLM app in 4 Saturdays: {c["name"]} (live cohort)',
+        "description": (f'Live in Hinglish, 4 Saturdays from {cohort_date(start)} {start[:4]}: ship a RAG + agent app on your own documents. '
                         f'From {inr(t0["price"])}, {c["seats"]} seats.'),
         "body": body,
         "scripts": ["cohort"],
