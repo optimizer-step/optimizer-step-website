@@ -54,10 +54,10 @@ const HOLD_MINUTES = 20;          // an unpaid order keeps its seat this long, s
 const ABANDON_AFTER_HOURS = 24;   // paymentsTick() gives up on an unpaid order after this
 const PRODUCTS_CACHE_SECONDS = 30;
 
-const COHORT1_DETAILS = 'Sessions: Sundays 31 Jan, 7 Feb, 14 Feb and 21 Feb 2027, 11:00 AM to 1:30 PM IST, live on Google Meet, ' +
-  'plus a lab hour every Thursday of the cohort, 8:00 to 9:00 PM IST. Every session is recorded for the cohort. ' +
-  'The Meet link and the setup steps come by email before Session 1. Questions between sessions: reply to any cohort email, or bring them to the Thursday lab. ' +
-  'Cohort 1 runs if at least 6 people enrol by Wed 27 Jan. If fewer do, it moves to Sun 28 Feb and you choose: the new dates or a full refund. ' +
+const COHORT1_DETAILS = 'Sessions: Saturdays 30 Jan, 6 Feb, 13 Feb and 20 Feb 2027, 1:00 to 3:30 PM IST, live on Google Meet, ' +
+  'with half an hour of live help right after each session, 3:30 to 4:00 PM IST. Every session is recorded for the cohort. ' +
+  'The Meet link and the setup steps come by email before Session 1. Questions between sessions: reply to any cohort email, or bring them to the live help. ' +
+  'Cohort 1 runs if at least 6 people enrol by Wed 27 Jan. If fewer do, it moves to Cohort 2 from Sat 27 Mar and you choose: the new dates or a full refund. ' +
   'You can get a full refund until Session 2 starts: reply to this email with your payment ID.';
 const FIRST_PRODUCTS = [
   ['cohort1', 'Cohort 1: Applied AI Engineering (LLMs, RAG & Agents)', 3999, 2399, 25, 'cohort1', 25,
