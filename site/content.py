@@ -918,6 +918,40 @@ WEBINARS = [
         # /webinar/notebook/. Colab reads it from GitHub at this tag (Colab can't read branch names with a slash).
         "notebook": {"file": "w01_first_ml_model_starter.ipynb", "ref": "webinar-01-starter"},
     },
+    {
+        "id": "talk-to-your-pdf-2027-01-09",
+        "announced": "2026-12-22",
+        "title": "Talk to your own PDF: build an AI app, live",
+        "start": "2027-01-09T11:00:00+05:30",
+        "minutes": 75,
+        "where": "YouTube Live",
+        "language": "Hinglish (Hindi and English), with code in English",
+        "lead": ("Ask a PDF a question and get an answer with the page it came from. We build that app together in free "
+                 "Google Colab, then ask it questions it gets wrong, so you see what a real app still needs."),
+        "agenda": [
+            ("See the finished app first", "Ask a PDF a question and get an answer with its page number, before we write any code."),
+            ("Turn a PDF into searchable pieces", "Read the pages, split the text and keep track of which page each piece came from."),
+            ("Find the right piece", "Search by meaning, not only by matching words, and look at what comes back."),
+            ("Answer with the page number", "Give the pieces we found to a language model and make it show its source."),
+            ("Break it", "Ask questions the app gets wrong and find out which step failed."),
+            ("Questions and a live quiz", "Ask anything. Then five quick questions: the top 3 scores win a seat in the Builder Lab."),
+        ],
+        "audience": ("Students, developers and working professionals who know a little Python and want to build with language "
+                     "models. New to Python? You can still follow: we explain every line."),
+        "needs": "A laptop or computer with a browser, and a Google account for Colab (free). On a phone you can watch, but coding along is hard.",
+        "gets": [
+            "The live session, with your questions answered",
+            "The notebook we build, by email after the session",
+            "A certificate of participation if you take the live quiz",
+            "Reminders and the live link by email",
+        ],
+        "prize_title": "The top 3 win a Builder Lab seat",
+        "prize_short": "a free Builder Lab seat",
+        "prize": ("The top 3 scores in the live quiz win a free seat in the Builder Lab on Saturday 16 January 2027 "
+                  "(1:00 to 4:00 PM IST, planned price ₹499): a small live class where you get this app working on your own PDF."),
+        "prize_rules": ("Register with the email you use for the quiz. One prize per person. Ties go to the earliest correct "
+                        "submission. Winners are announced live and emailed within 2 days."),
+    },
 ]
 
 

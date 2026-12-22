@@ -1955,7 +1955,7 @@ def page_webinar() -> dict | None:
       <div class="content-block">
         <h2 class="subhead" id="agenda-title">What we'll do, live</h2>
         <ol class="module-list">{agenda}</ol>
-        <div class="project-card"><span class="eyebrow">Live quiz prize</span><h3>The top 3 win Optimizer Step Pro</h3><p>{e(w["prize"])}</p><p class="muted">{e(w["prize_rules"])}</p></div>
+        <div class="project-card"><span class="eyebrow">Live quiz prize</span><h3>{e(w.get("prize_title", "The top 3 win Optimizer Step Pro"))}</h3><p>{e(w["prize"])}</p><p class="muted">{e(w["prize_rules"])}</p></div>
       </div>
     </div>
     <aside class="side-card" aria-label="Webinar details">
@@ -2063,7 +2063,7 @@ def page_webinar_quiz() -> dict | None:
   {breadcrumbs([("Home", "/"), ("Free webinar", "/webinar/"), ("Live quiz", None)])}
   <p class="eyebrow" style="margin-top:28px">Live quiz · {e(day_short)}</p>
   <h1>Live quiz: {e(w["title"])}</h1>
-  <p class="lead">Five questions from today's session. Everyone who submits gets a certificate of participation, and the top 3 scores win Optimizer Step Pro.</p>
+  <p class="lead">Five questions from today's session. Everyone who submits gets a certificate of participation, and the top 3 scores win {e(w.get("prize_short", "Optimizer Step Pro"))}.</p>
 </section>
 <section class="container" aria-label="The quiz" style="padding-bottom:100px">
   <div class="track-layout">
@@ -2101,7 +2101,7 @@ def page_webinar_quiz() -> dict | None:
       <ul class="check-list quiz-rules">
         <li>Use the email you registered with. Not registered yet? <a class="text-link" href="/webinar/#register">Register first</a>: it takes 30 seconds.</li>
         <li>One try per email: your first submission is final.</li>
-        <li>The top 3 scores win Optimizer Step Pro. On a tie, the earlier submission wins.</li>
+        <li>The top 3 scores win {e(w.get("prize_short", "Optimizer Step Pro"))}. On a tie, the earlier submission wins.</li>
         <li>Everyone who submits gets a certificate of participation.</li>
         <li>The right answers and the winners come live when the quiz closes.</li>
       </ul>
@@ -2113,7 +2113,7 @@ def page_webinar_quiz() -> dict | None:
         "path": "/webinar/quiz/",
         "out": "webinar/quiz/index.html",
         "title": f'Live quiz: {w["title"]} | Optimizer Step',
-        "description": "The live quiz of the free Optimizer Step webinar: five questions, a certificate of participation, and Optimizer Step Pro for the top 3.",
+        "description": f'The live quiz of the free Optimizer Step webinar: five questions, a certificate of participation, and {w.get("prize_short", "Optimizer Step Pro")} for the top 3.',
         "body": body,
         "section": "webinar",
         "scripts": ["quiz"],
@@ -2168,6 +2168,9 @@ def page_webinar_certificate() -> dict:
 
 def page_webinar_notebook() -> dict | None:
     w = next_webinar()
+    if w and not w.get("notebook"):
+        # Until the next notebook is ready, keep the last webinar's link working.
+        w = next((x for x in sorted(WEBINARS, key=webinar_start, reverse=True) if x.get("notebook")), None)
     if not w or not w.get("notebook"):
         return None
     colab = notebook_colab_url(w)
@@ -2205,7 +2208,7 @@ def page_webinar_draw() -> dict:
 <section class="container draw-hero">
   {breadcrumbs([("Home", "/"), ("Free webinar", "/webinar/"), ("Draw a digit", None)])}
   <h1>Draw a digit. The model guesses it.</h1>
-  <p class="lead">The same model you build in the webinar: it finds the closest of its 1,078 train images and copies that image's answer. It runs on your phone; nothing you draw is sent anywhere.</p>
+  <p class="lead">The same model we built in our first webinar: it finds the closest of its 1,078 train images and copies that image's answer. It runs on your phone; nothing you draw is sent anywhere.</p>
 </section>
 <section class="container" aria-label="Draw a digit" style="padding-bottom:100px">
   <div class="draw-card" data-draw>
