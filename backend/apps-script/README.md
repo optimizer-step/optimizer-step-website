@@ -1,7 +1,7 @@
-# Founding 100 signup backend (Google Apps Script)
+# Signup, webinar and payment backend (Google Apps Script)
 
-The website's signup form and live seat counter talk to a Google Apps Script web app that
-stores every signup in a Google Sheet and emails each student a confirmation.
+The website's forms and the live cohort checkout talk to a Google Apps Script web app that
+stores everything in a Google Sheet and emails each student a confirmation.
 
 | What | Where |
 | --- | --- |
@@ -14,14 +14,14 @@ stores every signup in a Google Sheet and emails each student a confirmation.
 
 ## What it does
 
-- `GET ?action=stats` returns `{ ok, claimed, capacity, remaining, open, today, recent }` for the live seat counter
-  (cached for 30 seconds). `today` counts signups in the last 24 hours. `recent` lists up to 6 signups from the last
-  72 hours for the site's anonymous "seat claimed" notices: seat number, status, track, experience level (as an index)
+- `GET ?action=stats` returns `{ ok, claimed, capacity, remaining, open, today, recent }`. The website stopped using it when
+  free founding seats closed (cached for 30 seconds). `today` counts signups in the last 24 hours. `recent` lists up to 6 signups from the last
+  72 hours without personal details: seat number, status, track, experience level (as an index)
   and how long ago (rounded down to whole minutes). It never includes names, emails or campaign data, and skips rows
   flagged `fast-submit`, `test` or `no-notice` (see Flags below).
 - `POST` (JSON sent as `text/plain`, so browsers skip the CORS preflight) validates the signup, refuses duplicates
   by email (case-insensitive), hands out seat numbers inside a script lock, appends a row and sends the confirmation email.
-  The first `capacity` signups are `founding`; later ones are `waitlist`.
+  Every new signup is `waitlist`. Only while `founding_open` is `TRUE` do the first `capacity` signups become `founding`.
 - Bots that fill the hidden `company` field get a fake success and nothing is stored.
 - Text that starts with `= + - @` is stored with a leading apostrophe, so nobody can inject a formula into the sheet.
 
@@ -36,7 +36,7 @@ To remove a test or spam entry from the counts, change its **Status** to `remove
 Each new founding signup gets the lowest free seat number from 1 to `capacity`, so a removed row's number is
 reused and no two active students ever share a seat number.
 
-The **Flags** column also controls the site's "seat claimed" notices:
+The **Flags** column also controls `recent` and `today` in `?action=stats`:
 
 | Flag | Effect |
 | --- | --- |
@@ -51,7 +51,8 @@ status, so nobody can look up another person's signup by typing their email. The
 
 | Setting | Meaning |
 | --- | --- |
-| `capacity` | Number of free founding seats (default 100). Raise it to open more seats. |
+| `founding_open` | Free founding seats. `FALSE`, or no such row, sends every new signup to the waitlist. |
+| `capacity` | Number of free founding seats while `founding_open` is `TRUE`. The code deployed before December 2026 doesn't know `founding_open`: there, set `capacity` to the number already claimed to close the free seats. |
 | `campaign_open` | `FALSE` pauses new signups. |
 | `send_emails` | `FALSE` stops confirmation emails. |
 | `from_name`, `reply_to` | Sender name and reply address of the confirmation email. |
@@ -85,8 +86,10 @@ The site's `/webinar/` page posts to the same web app with `kind: "webinar"`.
   from the WhatsApp Business app.
 - Registered count, no names: `?action=webinar&id=<webinar id>`.
 
-First time: paste the code, run `setupWebinars()` once from the editor (it adds both sheets and the first
-webinar, and does nothing twice), redeploy as a new version, then add the trigger.
+First time: paste the code, run `setupWebinars()` once from the editor (it adds both sheets and the webinars in
+`SEED_WEBINARS`), redeploy as a new version, then add the trigger. Running it again only adds webinars that are
+missing. A new webinar can also be typed into the sheet by hand: `ID`, `Title`, `Start (IST)`, `Minutes`, `Status`.
+Registrations fail with "This webinar is not open for registration" until its row exists.
 
 **Email limit:** confirmations and reminders share the 100 emails a day. Around 80 registrations, the
 24-hour and 1-hour reminders alone use most of the day's quota, so move webinar emails to an email service
@@ -144,6 +147,14 @@ test mode by accident.
 Cashfree order IDs start `cf-`. The page asks this script to check the order with Cashfree after the payment
 window closes (`kind: cfpayment`), and `paymentsTick` checks any it missed. Refunds are made in the Cashfree
 dashboard; then mark the row `refunded`.
+
+## Before enrolment opens: checklist
+
+1. `?action=products&ids=cohort1,cohort1-review` says `mode: live`, lists the gateways you expect as `live`, and
+   shows both products with `state: before` and the right `opens` time.
+2. Each live gateway has taken one small real payment end to end: paid row in **Payments**, confirmation email, refund.
+3. `paymentsTick` and `webinarReminderTick` have their time-driven triggers.
+4. At opening time the page switches by itself, including pages that were already open.
 
 ## Updating the code
 

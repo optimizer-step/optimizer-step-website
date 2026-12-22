@@ -1,6 +1,6 @@
 # Optimizer Step: full details
 
-> Optimizer Step (https://www.optimizerstep.com/) is an online school for hands-on AI and machine learning courses, founded and taught by Kalluri Venkatesh, creator of the Optimizer Step YouTube channel (4,300+ subscribers, 120+ videos). Four project-first tracks go from ML foundations to deep learning, NLP and transformers, and retrieval-augmented generation (RAG). ML Foundations is free for everyone. The first 100 founding students get all four tracks free; after that, advanced tracks cost ₹999 each, All Tracks ₹1,999 and Pro ₹4,999 (one-time, taxes included, planned prices).
+> Optimizer Step (https://www.optimizerstep.com/) is an online school for hands-on AI and machine learning courses, founded and taught by Kalluri Venkatesh, creator of the Optimizer Step YouTube channel (4,300+ subscribers, 120+ videos). Four project-first tracks go from ML foundations to deep learning, NLP and transformers, and retrieval-augmented generation (RAG). On sale: Cohort 1, Applied AI Engineering: LLMs, RAG & Agents, a live cohort on four Saturdays from 30 January 2027 (₹3,999, or ₹6,999 with code review; enrolment Saturday 9 January 2027, 11:00 AM IST to Wednesday 27 January 2027, 11:59 PM IST). The self-paced tracks have a waitlist; planned prices are ₹999 per advanced track, ₹1,999 for All Tracks and ₹4,999 for Pro (one-time, taxes included).
 
 ## Instructor
 
@@ -34,7 +34,7 @@ Modules:
   - Model selection and practical pitfalls: Spot overfitting, use validation data, and pick a model you can defend.
 Project: You will take a real dataset from raw table to trained model, then explain which features drive the predictions and where the model goes wrong.
 Tools and topics: Python, NumPy, Scikit-learn, Regression
-Price: Free for everyone (Starter course).
+Price: Not on sale yet (waitlist). Planned: included in All Tracks, ₹1,999.
 
 ### Deep Learning & Vision
 
@@ -50,7 +50,7 @@ Modules:
   - Transfer learning and model debugging: Reuse pretrained models and diagnose the bugs that make training fail.
 Project: You will train, evaluate and debug an image classifier in PyTorch, then improve it with transfer learning.
 Tools and topics: PyTorch, Neural networks, CNNs, Computer vision
-Price: Free for the first 100 founding students; then ₹999 for this track or ₹1,999 for All Tracks.
+Price: Not on sale yet (waitlist). Planned: ₹999 for this track or ₹1,999 for All Tracks.
 
 ### NLP & Transformers
 
@@ -66,7 +66,7 @@ Modules:
   - Text classification and evaluation: Build a classifier, evaluate it fairly, and learn from the examples it gets wrong.
 Project: You will build a text classifier, measure it honestly, and dig into the examples it misclassifies to understand why.
 Tools and topics: NLP, Embeddings, Attention, Transformers
-Price: Free for the first 100 founding students; then ₹999 for this track or ₹1,999 for All Tracks.
+Price: Not on sale yet (waitlist). Planned: ₹999 for this track or ₹1,999 for All Tracks.
 
 ### Build with RAG
 
@@ -82,41 +82,49 @@ Modules:
   - Evaluate answers and failure cases: Measure answer quality and find the failure cases before your users do.
 Project: You will build a question-answering system over your own documents that cites its sources, then evaluate where it breaks.
 Tools and topics: RAG, Vector search, LLMs, Evaluation
-Price: Free for the first 100 founding students; then ₹999 for this track or ₹1,999 for All Tracks.
+Price: Not on sale yet (waitlist). Planned: ₹999 for this track or ₹1,999 for All Tracks.
 
-## Pricing (planned, Indian rupees, one-time, all taxes included)
+## Live cohort (on sale)
 
-- Starter (Free): Your way into Optimizer Step. Free, for good. Includes: ML Foundations: the complete beginner track; Its project: predict a real-world outcome; The ML Playground and every free YouTube lesson.
-- Single Track (₹999): Go deep on the one skill you need. Includes: Everything in Starter; One advanced track of your choice: Deep Learning & Vision, NLP & Transformers or Build with RAG; That track's project; A certificate for each track you complete.
-- All Tracks (₹1,999): The whole path, from regression to RAG. Includes: Everything in Starter; All three advanced tracks; All four projects for your portfolio; A certificate for each track you complete.
+Cohort 1: Applied AI Engineering: LLMs, RAG & Agents. In 4 Saturdays you ship a RAG + agent app on your own documents: deployed, with a test scorecard in its README.
+Who it's for: Developers and final-year students who know Python and want to ship an LLM app.
+Sessions: Sat 30 Jan: From an API call to an answer with page citations; Sat 6 Feb: Retrieval that holds up; Sat 13 Feb: Agents you can trust; Sat 20 Feb: Ship it
+Price: ₹3,999, or ₹6,999 with code review (8 seats). One payment, all taxes included.
+Enrolment: Saturday 9 January 2027, 11:00 AM IST to Wednesday 27 January 2027, 11:59 PM IST. 25 seats. Full refund until Session 2 starts.
+URL: https://www.optimizerstep.com/cohort/
+
+## Self-paced pricing (planned, not on sale yet; Indian rupees, one-time, all taxes included)
+
+- Single Track (₹999): Go deep on the one skill you need. Includes: One advanced track of your choice: Deep Learning & Vision, NLP & Transformers or Build with RAG; That track's project; A certificate for each track you complete.
+- All Tracks (₹1,999): The whole path, from regression to RAG. Includes: ML Foundations and all three advanced tracks; All four projects for your portfolio; A certificate for each track you complete.
 - Pro (₹4,999): All Tracks, plus live help and feedback on your projects. Includes: Everything in All Tracks; A live Q&A every month for 12 months; Written feedback on each of your track projects; A certificate for each track you complete.
-Upgrades cost only the difference. Founding students get All Tracks free and 40% off future upgrades.
+Upgrades cost only the difference. Free founding seats closed in December 2026; students who have one keep it.
 
 ## Frequently asked questions
 
-Q: Is it really free?
-A: Yes. The first 100 students who claim a founding seat get all four launch tracks free: the All Tracks tier, which costs ₹1,999 after the founding cohort. You don't enter any payment details. After the founding cohort, ML Foundations stays free for everyone and the other tracks are paid. See pricing.
+Q: What can I enrol in now?
+A: The live cohort. Cohort 1, Applied AI Engineering: LLMs, RAG & Agents, runs on four Saturdays from 30 January 2027. Enrolment runs from Saturday 9 January 2027, 11:00 AM IST to Wednesday 27 January 2027, 11:59 PM IST, and there are 25 seats.
 
-Q: What will the paid tracks cost?
-A: ML Foundations is free for everyone. After that it's ₹999 for one advanced track, ₹1,999 for All Tracks, or ₹4,999 for Pro, which adds a monthly live Q&A and written feedback on your projects. These are one-time prices that include all taxes, and you can upgrade any time by paying only the difference. Founding students keep 40% off every upgrade.
+Q: What does it cost?
+A: The live cohort is ₹3,999, or ₹6,999 with code review: one payment, all taxes included. The self-paced courses are not on sale yet. Their planned prices are ₹999 for one advanced track, ₹1,999 for All Tracks and ₹4,999 for Pro. See pricing.
 
-Q: When do the courses start?
-A: The tracks open in stages. Founding students get the start date for their track by email before it opens. Until then you can use the free ML Playground and the YouTube lessons.
+Q: When do the self-paced courses start?
+A: They open in stages. Join the waitlist and we'll email you the start date and the price before your course opens.
 
 Q: Do I need to know Python already?
-A: No. ML Foundations starts with the core ideas and guided Python examples. Basic coding familiarity helps, but you can begin as a curious beginner.
+A: For the live cohort, yes: you should be able to write a function and install a package with pip. ML Foundations starts with the core ideas and guided Python examples, so you can begin it as a curious beginner.
 
 Q: What will I build?
-A: Every track ends with a project: a model that predicts a real-world outcome, a PyTorch image classifier, a text classifier you can inspect, and a grounded question-answering system built with RAG.
+A: In the cohort, a RAG and agent app on your own documents, deployed. Every self-paced track ends with a project too: a model that predicts a real-world outcome, a PyTorch image classifier, a text classifier you can inspect, or a question-answering system built with RAG.
 
-Q: What happens when the 100 seats are gone?
-A: You can still sign up. ML Foundations stays free for everyone, and you'll join the waitlist in case more founding seats open.
+Q: Is anything free?
+A: Yes: the YouTube lessons, the ML Playground and the live webinars. The courses are paid.
 
-Q: Is the seat counter real?
-A: Yes. It counts confirmed founding signups and updates as people join. The "seat claimed" notices are real signups too: they show the seat number, track, experience level and roughly when, never a name.
+Q: I claimed a free founding seat earlier. Is it still mine?
+A: Yes. Free founding seats closed in December 2026, and everyone who has one keeps it: all four launch tracks free, and 40% off the live cohort when you pay with the email you signed up with.
 
 Q: How do you use my details?
-A: Only to manage your seat and email you about the courses. We never sell your data, and you can ask us to delete it at any time. The privacy policy has the details.
+A: Only to manage your place and email you about the courses. We never sell your data, and you can ask us to delete it at any time. The privacy policy has the details.
 
 Q: Does the ML Playground use an AI API?
 A: No. The labs run entirely in your browser with JavaScript and Canvas. There's no API key, account or backend involved.

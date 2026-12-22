@@ -130,7 +130,8 @@
     var banner = $("[data-test-banner]");
     if (banner) banner.hidden = !testing();
     renderGateways();
-    if (!done || done.hidden) {
+    // Never take the form away from someone who is in the middle of paying.
+    if ((!done || done.hidden) && !form.getAttribute("data-busy")) {
       form.hidden = !open;
       if (wait) wait.hidden = open;
     }
@@ -146,6 +147,36 @@
     label.textContent = "Pay " + inr(radio.getAttribute("data-price")) + " securely";
   }
 
+  // When enrolment opens (or closes) while the page is already open, ask the server again so the payment form
+  // appears without a reload. The answer can be 30 seconds old and this device's clock can be off, so once the
+  // time has come it asks every few seconds until the server agrees. The random part spreads out a full webinar.
+  // After two minutes of asking it slows down to once a minute, for a device whose clock is simply wrong.
+  var recheck = 0;
+  var overdue = 0;
+  function scheduleRecheck() {
+    clearTimeout(recheck);
+    if (preview || (done && !done.hidden)) return;
+    var now = Date.now();
+    var times = [];
+    ids.forEach(function (id) {
+      var p = server.products[id] || {};
+      var state = productState(id);
+      var at = state === "before" ? (p.opens ? Date.parse(p.opens) : opensAt)
+        : state === "open" ? (p.closes ? Date.parse(p.closes) : closesAt) : NaN;
+      if (!isNaN(at)) times.push(at);
+    });
+    if (!times.length) return;
+    var wait = Math.min.apply(null, times) - now;
+    overdue = wait > 0 ? 0 : overdue + 1;
+    var delay = wait > 0 ? wait + 500 + Math.random() * 3000 : overdue <= 12 ? 8000 + Math.random() * 4000 : 60000;
+    recheck = setTimeout(loadProducts, Math.min(delay, 30 * 60000));
+  }
+
+  doc.addEventListener("visibilitychange", function () {
+    // Phones pause timers in the background: check at once when the buyer comes back to the page.
+    if (doc.visibilityState === "visible" && form.hidden && (!done || done.hidden)) loadProducts();
+  });
+
   function loadProducts() {
     if (!CFG.enrollmentEndpoint || !ids.length) { render(); return; }
     OS.fetchJSON(CFG.enrollmentEndpoint + "?action=products&ids=" + encodeURIComponent(ids.join(",")), { method: "GET" }, 15000)
@@ -157,7 +188,8 @@
         (res.products || []).forEach(function (p) { server.products[p.id] = p; });
         render();
       })
-      .catch(function () { /* the page's own dates decide until the server answers */ });
+      .catch(function () { /* the page's own dates decide until the server answers */ })
+      .then(scheduleRecheck);
   }
 
   /* ---------------- Choosing a seat from the cards ---------------- */
@@ -165,7 +197,7 @@
     link.addEventListener("click", function () {
       var radio = $("input[name='product'][value='" + link.getAttribute("data-pick") + "']", form);
       if (radio && !radio.disabled) { radio.checked = true; updatePayLabel(); }
-      OS.track("cta_click", { cta: "cohort-pick", product: link.getAttribute("data-pick") });
+      OS.track("cta_click", { location: "cohort-pick", product: link.getAttribute("data-pick") });
     });
   });
   $$("input[name='product']", form).forEach(function (r) { r.addEventListener("change", updatePayLabel); });

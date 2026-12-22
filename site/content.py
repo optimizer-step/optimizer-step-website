@@ -4,6 +4,8 @@ Edit the words here, then run `python scripts/build_pages.py` to rebuild /docs.
 Keep facts true: the build publishes everything in this file.
 """
 
+from datetime import datetime as _datetime
+
 SITE = {
     "name": "Optimizer Step",
     "url": "https://www.optimizerstep.com",
@@ -20,9 +22,10 @@ SITE = {
     "instructor_first": "Venkatesh",
     "subscribers": "4,300+",
     "videos": "120+",
-    "capacity": 100,
+    # Free founding seats closed in this month. The people who claimed one keep it (see /terms/).
+    "founding_closed": "December 2026",
     # planned_price / price_* are filled in from PRICE_TIERS further down.
-    "policy_updated": "18 December 2026",
+    "policy_updated": "22 December 2026",
     # Meta Business settings > Brand safety > Domains: proves to Meta that the Optimizer Step
     # business portfolio owns optimizerstep.com. Keep it in <head> on the home page.
     "facebook_domain_verification": "jmv9t7o5fqeidwmqgq9tad9666v746",
@@ -56,7 +59,7 @@ TRACKS = [
         "id": "foundations",
         "slug": "ml-foundations",
         "seo_title": "ML Foundations: Machine Learning Course for Beginners",
-        "seo_description": "Free machine learning course for beginners: how data becomes features, how gradient descent trains a model, and how to test it. Free for everyone.",
+        "seo_description": "Machine learning course for beginners: how data becomes features, how gradient descent trains a model, and how to test it. Join the waitlist.",
         "icon": "∑",
         "level": "Beginner",
         "title": "ML Foundations",
@@ -80,7 +83,7 @@ TRACKS = [
         "id": "deep-learning",
         "slug": "deep-learning-vision",
         "seo_title": "Deep Learning & Computer Vision Course with PyTorch",
-        "seo_description": "Deep learning course in PyTorch: tensors, autograd, a neural network built by hand, then CNNs on real images. Free for the first 100 founding students.",
+        "seo_description": "Deep learning course in PyTorch: tensors, autograd, a neural network built by hand, then CNNs on real images. Join the waitlist.",
         "icon": "◈",
         "level": "Intermediate",
         "title": "Deep Learning & Vision",
@@ -104,7 +107,7 @@ TRACKS = [
         "id": "nlp",
         "slug": "nlp-transformers",
         "seo_title": "NLP & Transformers Course: Embeddings and Attention",
-        "seo_description": "NLP course: tokens, embeddings, similarity and the attention behind transformers, then a text classifier you build. Free for the first 100 founding students.",
+        "seo_description": "NLP course: tokens, embeddings, similarity and the attention behind transformers, then a text classifier you build. Join the waitlist.",
         "icon": "⌘",
         "level": "Intermediate",
         "title": "NLP & Transformers",
@@ -128,7 +131,7 @@ TRACKS = [
         "id": "rag",
         "slug": "rag",
         "seo_title": "RAG Course: Build LLM Apps on Your Own Data",
-        "seo_description": "RAG course: prepare documents, retrieve the right chunks, generate answers with citations and measure where it fails. Free for the first 100 founding students.",
+        "seo_description": "RAG course: prepare documents, retrieve the right chunks, generate answers with citations and measure where it fails. Join the waitlist.",
         "icon": "▤",
         "level": "Advanced",
         "title": "Build with RAG",
@@ -150,14 +153,14 @@ TRACKS = [
     },
 ]
 
-# Free courses added 5 Dec 2026. They sit outside the four launch tracks and the price ladder: free for everyone,
-# seats now, start date by email. Sign-ups from these pages arrive as "undecided" with the page in "Signup page".
+# Courses added 5 Dec 2026. They sit outside the four launch tracks and the price ladder: waitlist only, with the
+# start date and price by email. Sign-ups from these pages arrive as "undecided" with the page in "Signup page".
 NEW_COURSES = [
     {
         "id": "ai-full-course",
         "slug": "ai-full-course",
         "seo_title": "AI Full Course for Beginners: LLMs, RAG & AI Agents",
-        "seo_description": "Free AI course for beginners: run free AI on your own laptop, then build RAG and an AI agent app step by step. No paid API key needed.",
+        "seo_description": "AI course for beginners: run free AI on your own laptop, then build RAG and an AI agent app step by step. No paid API key needed.",
         "icon": "✦",
         "level": "Beginner",
         "kind": "Full course",
@@ -183,7 +186,7 @@ NEW_COURSES = [
         "id": "agentic-ai",
         "slug": "agentic-ai",
         "seo_title": "Agentic AI Course: Build AI Agents with Tools & Evals",
-        "seo_description": "Free agentic AI course: build AI agents in plain Python with tool calling, memory and planning, then test them with evals and guard against prompt injection.",
+        "seo_description": "Agentic AI course: build AI agents in plain Python with tool calling, memory and planning, then test them with evals and guard against prompt injection.",
         "icon": "⟳",
         "level": "Intermediate",
         "kind": "Course",
@@ -209,7 +212,7 @@ NEW_COURSES = [
         "id": "claude",
         "slug": "claude-code",
         "seo_title": "Claude Code Tutorial: Build Real Projects with Claude",
-        "seo_description": "Free Claude Code tutorial: plan with Claude, then let Claude Code read your project, write changes, run tests and fix bugs while you stay in control.",
+        "seo_description": "Claude Code tutorial: plan with Claude, then let Claude Code read your project, write changes, run tests and fix bugs while you stay in control.",
         "icon": "❯",
         "level": "Beginner",
         "kind": "Tutorial",
@@ -226,7 +229,7 @@ NEW_COURSES = [
         "project": "Build and ship an app with Claude Code.",
         "project_detail": "You will build a working project with Claude Code, review every change it makes, and finish with code you understand and can explain.",
         "audience": "Students and developers who want to code faster with AI without losing understanding.",
-        "background": "Basic coding helps. Claude Code needs a paid Claude plan or API credits; the tutorial itself is free.",
+        "background": "Basic coding helps. Claude Code needs a paid Claude plan or API credits, which you pay Anthropic for.",
         "lab": "gradient-descent",
         "videos": ["9tOL3HL1dxo", "I0UKTp3-ndg"],
         "catalog_line": "Plan, write and review real code with Claude as your pair.",
@@ -236,7 +239,7 @@ NEW_COURSES = [
         "id": "antigravity",
         "slug": "antigravity",
         "seo_title": "Google Antigravity Tutorial for Beginners",
-        "seo_description": "Free Google Antigravity tutorial for beginners: install it, hand tasks to AI agents, review their plans, test their work in the browser and ship an app.",
+        "seo_description": "Google Antigravity tutorial for beginners: install it, hand tasks to AI agents, review their plans, test their work in the browser and ship an app.",
         "icon": "◬",
         "level": "Beginner",
         "kind": "Tutorial",
@@ -572,53 +575,50 @@ LAB_PANELS = {
 }
 
 FAQS = [
-    ("Is it really free?",
-     "Yes. The first 100 students who claim a founding seat get all four launch tracks free. You don't enter any payment details. The planned regular price is {planned_price}."),
-    ("When do the courses start?",
-     "The tracks open in stages. Founding students get the start date for their track by email before it opens. Until then you can use the free ML Playground and the YouTube lessons."),
+    ("What can I enrol in now?",
+     "The live cohort. {cohort_label}, <a href=\"/cohort/\">{cohort_name}</a>, runs on four Saturdays from {cohort_start}. "
+     "Enrolment runs from {enrol_opens} to {enrol_closes}, and there are {cohort_seats} seats."),
+    ("What does it cost?",
+     "The live cohort is {cohort_price}, or {cohort_review_price} with code review: one payment, all taxes included. The self-paced "
+     "courses are not on sale yet. Their planned prices are {price_track} for one advanced track, {price_all} for All Tracks and "
+     "{price_pro} for Pro. See <a href=\"/pricing/\">pricing</a>."),
+    ("When do the self-paced courses start?",
+     "They open in stages. Join the waitlist and we'll email you the start date and the price before your course opens."),
     ("Do I need to know Python already?",
-     "No. ML Foundations starts with the core ideas and guided Python examples. Basic coding familiarity helps, but you can begin as a curious beginner."),
+     "For the live cohort, yes: you should be able to write a function and install a package with pip. ML Foundations starts with the core "
+     "ideas and guided Python examples, so you can begin it as a curious beginner."),
     ("What will I build?",
-     "Every track ends with a project: a model that predicts a real-world outcome, a PyTorch image classifier, a text classifier you can inspect, and a grounded question-answering system built with RAG."),
-    ("What happens when the 100 seats are gone?",
-     "You can still sign up. ML Foundations stays free for everyone, and you'll join the waitlist in case more founding seats open."),
-    ("Is the seat counter real?",
-     "Yes. It counts confirmed founding signups and updates as people join. The \"seat claimed\" notices are real signups too: they show the seat number, track, experience level and roughly when, never a name."),
+     "In the cohort, a RAG and agent app on your own documents, deployed. Every self-paced track ends with a project too: a model that "
+     "predicts a real-world outcome, a PyTorch image classifier, a text classifier you can inspect, or a question-answering system built with RAG."),
+    ("Is anything free?",
+     "Yes: the YouTube lessons, the <a href=\"/playground/\">ML Playground</a> and the live <a href=\"/webinar/\">webinars</a>. The courses are paid."),
+    ("I claimed a free founding seat earlier. Is it still mine?",
+     "Yes. Free founding seats closed in {founding_closed}, and everyone who has one keeps it: all four launch tracks free, and "
+     "{founding_discount}% off the live cohort when you pay with the email you signed up with."),
     ("How do you use my details?",
-     "Only to manage your seat and email you about the courses. We never sell your data, and you can ask us to delete it at any time. The <a href=\"/privacy/\">privacy policy</a> has the details."),
+     "Only to manage your place and email you about the courses. We never sell your data, and you can ask us to delete it at any time. The <a href=\"/privacy/\">privacy policy</a> has the details."),
     ("Does the ML Playground use an AI API?",
      "No. The labs run entirely in your browser with JavaScript and Canvas. There's no API key, account or backend involved."),
 ]
 
 # ---------------------------------------------------------------------------
-# Price ladder (planned prices: the paid tiers open with the tracks).
-# A free entry course brings people into Optimizer Step; each paid tier then costs a little
-# more than the one below for a clearly bigger result (good / better / best), with a premium
+# Price ladder for the self-paced tracks (planned prices: nothing here is on sale yet, the pages offer a waitlist).
+# Each tier costs a little more than the one below for a clearly bigger result (good / better / best), with a premium
 # Pro tier at the top as the anchor. "Pay only the difference" makes every step up small.
 # Prices come from the market research in notes/pricing-research-2026-11-20.md.
-# Founding students get All Tracks free and keep FOUNDING_DISCOUNT % off upgrades.
+# ML Foundations used to be the free Starter tier. It has no price of its own yet: it comes with All Tracks and Pro,
+# and the pages say its own price goes to the waitlist first.
+# Students who claimed a founding seat before it closed have All Tracks free and keep FOUNDING_DISCOUNT % off.
 # Every promise here is published on the site: keep it deliverable.
 FOUNDING_DISCOUNT = 40
 PRO_LIVE_MONTHS = 12
 PRICE_TIERS = [
-    {
-        "id": "starter",
-        "name": "Starter",
-        "price": 0,
-        "tagline": "Your way into Optimizer Step. Free, for good.",
-        "includes": [
-            "ML Foundations: the complete beginner track",
-            "Its project: predict a real-world outcome",
-            "The ML Playground and every free YouTube lesson",
-        ],
-    },
     {
         "id": "track",
         "name": "Single Track",
         "price": 999,
         "tagline": "Go deep on the one skill you need.",
         "includes": [
-            "Everything in Starter",
             "One advanced track of your choice: Deep Learning & Vision, NLP & Transformers or Build with RAG",
             "That track's project",
             "A certificate for each track you complete",
@@ -631,8 +631,7 @@ PRICE_TIERS = [
         "badge": "Best value",
         "tagline": "The whole path, from regression to RAG.",
         "includes": [
-            "Everything in Starter",
-            "All three advanced tracks",
+            "ML Foundations and all three advanced tracks",
             "All four projects for your portfolio",
             "A certificate for each track you complete",
         ],
@@ -652,24 +651,11 @@ PRICE_TIERS = [
 ]
 
 # Every price the site prints comes from PRICE_TIERS, so the pages can never disagree.
-# The founding offer gives All Tracks free, so its planned price is the All Tracks price.
 _PRICE = {t["id"]: t["price"] for t in PRICE_TIERS}
-SITE["planned_price_number"] = _PRICE["all"]
-SITE["planned_price"] = f"₹{_PRICE['all']:,}"
 SITE["price_track"] = f"₹{_PRICE['track']:,}"
 SITE["price_all"] = f"₹{_PRICE['all']:,}"
 SITE["price_pro"] = f"₹{_PRICE['pro']:,}"
 SITE["founding_discount"] = FOUNDING_DISCOUNT
-
-FAQS[0] = ("Is it really free?",
-           "Yes. The first 100 students who claim a founding seat get all four launch tracks free: the All Tracks tier, "
-           "which costs {planned_price} after the founding cohort. You don't enter any payment details. After the founding cohort, ML Foundations "
-           "stays free for everyone and the other tracks are paid. See <a href=\"/pricing/\">pricing</a>.")
-FAQS.insert(1, ("What will the paid tracks cost?",
-                "ML Foundations is free for everyone. After that it's {price_track} for one advanced track, {price_all} for "
-                "All Tracks, or {price_pro} for Pro, which adds a monthly live Q&A and written feedback on your projects. "
-                "These are one-time prices that include all taxes, and you can upgrade any time by paying only the difference. "
-                "Founding students keep {founding_discount}% off every upgrade."))
 
 # ---------------------------------------------------------------------------
 # "What AI teams hire for" (home page). Skills named in current technical AI / machine-learning
@@ -866,8 +852,8 @@ GUIDE = {
          "Yes, but only the parts you need: core Python, NumPy and pandas. You can start machine learning as soon as you can load a "
          "dataset, transform it and write small functions."),
         ("Can I learn AI and ML for free?",
-         "Yes. The Optimizer Step YouTube channel and the ML Playground are free, and the ML Foundations track is free for everyone. "
-         "The advanced tracks are free for the first {capacity} founding students and paid after that."),
+         "You can get a long way for free: the Optimizer Step YouTube lessons, the ML Playground and the live webinars cost nothing. "
+         "The structured courses and the live cohort are paid."),
         ("What should I learn first: machine learning, deep learning or generative AI?",
          "Machine learning foundations first. Deep learning, NLP and generative AI all build on the same ideas: a loss, gradients, "
          "training and evaluation. Learn those once and every later topic is easier."),
@@ -880,8 +866,8 @@ GUIDE = {
 # ---------------------------------------------------------------------------
 # Free webinars (added 6 Dec 2026). /webinar/ shows the next one that has not ended; registrations go to the
 # "Webinar signups" sheet through the same Apps Script backend (kind "webinar"; the webinar's row in the
-# "Webinars" sheet must have the same id). Times are IST. Keep every promise deliverable: the notebook,
-# the certificate and the quiz prize.
+# "Webinars" sheet must have the same id). Times are IST. Keep every promise deliverable: the notebook and
+# the certificate. "prize" and "prize_rules" are optional: leave them out and the pages mention no prize.
 WEBINARS = [
     {
         "id": "first-ml-model-2026-12-19",
@@ -918,6 +904,36 @@ WEBINARS = [
         # /webinar/notebook/. Colab reads it from GitHub at this tag (Colab can't read branch names with a slash).
         "notebook": {"file": "w01_first_ml_model_starter.ipynb", "ref": "webinar-01-starter"},
     },
+    {
+        "id": "talk-to-your-pdf-2027-01-09",
+        "announced": "2026-12-22",
+        "title": "Talk to your own PDF: RAG with page citations, live",
+        "start": "2027-01-09T11:00:00+05:30",
+        "minutes": 75,
+        "where": "YouTube Live",
+        "language": "Hinglish (Hindi and English), with code in English",
+        "lead": ("Build a small app that answers questions from your own PDF and names the page each answer came from, "
+                 "so you can check it. We type it together, line by line, in free Google Colab."),
+        "agenda": [
+            ("Why a chatbot guesses about your document", "Ask a model about a PDF it has never seen, and look closely at what comes back."),
+            ("From a PDF to searchable pieces", "Pull out the text, cut it into chunks and keep the page number with every piece."),
+            ("Find the right passage", "Turn the pieces into embeddings and search by meaning instead of by exact words."),
+            ("Answer with the page number", "Give the model only the passages we found, and make it cite the page for every answer."),
+            ("Try to break it", "Ask something the PDF doesn't cover, and see what a careful app should say."),
+            ("Questions, a live quiz and what comes next", "Ask anything, take five quick questions, and see how Cohort 1 takes this app to a deployed one."),
+        ],
+        "audience": ("Developers, students and working professionals who want to build with LLMs on their own documents. "
+                     "Basic Python helps, but you can follow along without it: we type every line together."),
+        "needs": ("A laptop or computer with a browser, a Google account for Colab (free) and a PDF you'd like to ask questions about. "
+                  "On a phone you can watch, but coding along is hard."),
+        "gets": [
+            "The live session, with your questions answered",
+            "The notebook we build, by email after the session",
+            "A certificate of participation if you take the live quiz",
+            "Reminders and the live link by email (and on WhatsApp if you choose)",
+        ],
+        # Add "notebook" (see the first webinar) once its starter notebook is in site/webinars/ and tagged.
+    },
 ]
 
 
@@ -933,9 +949,8 @@ COHORT = {
     "language": "Hinglish (Hindi and English). Code, slides and notes in English.",
     "seats": 25,
     "min_seats": 6,
-    # Opened early on Sat 19 Dec 2026 (his call). The Products sheet's "Opens (IST)" cells decide for real; keep them equal.
-    "enrol_opens": "2026-12-19T12:30:00+05:30",
-    "founding_closes": "2027-01-09",
+    # Opens with the free webinar on Sat 9 Jan 2027. The Products sheet's "Opens (IST)" cells decide for real; keep them equal.
+    "enrol_opens": "2027-01-09T11:00:00+05:30",
     "enrol_closes": "2027-01-27T23:59:00+05:30",
     "fallback_start": "Saturday 27 March 2027 (Cohort 2)",
     "session_time": ("13:00", "15:30"),
@@ -960,3 +975,18 @@ COHORT = {
                       "Only 8 seats"]},
     ],
 }
+
+# Cohort facts used in the FAQS above, so the home page can never disagree with /cohort/.
+def _ist(iso):
+    d = _datetime.fromisoformat(iso)
+    return f"{d:%A} {d.day} {d:%B %Y}, " + d.strftime("%I:%M %p").lstrip("0") + " IST"
+
+
+SITE["cohort_label"] = COHORT["label"]
+SITE["cohort_name"] = COHORT["name"]
+SITE["cohort_start"] = "{0.day} {0:%B %Y}".format(_datetime.fromisoformat(COHORT["sessions"][0][0]))
+SITE["enrol_opens"] = _ist(COHORT["enrol_opens"])
+SITE["enrol_closes"] = _ist(COHORT["enrol_closes"])
+SITE["cohort_seats"] = COHORT["seats"]
+SITE["cohort_price"] = f"₹{COHORT['tiers'][0]['price']:,}"
+SITE["cohort_review_price"] = f"₹{COHORT['tiers'][1]['price']:,}"

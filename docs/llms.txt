@@ -1,27 +1,32 @@
 # Optimizer Step
 
-> Optimizer Step (https://www.optimizerstep.com/) is an online school for hands-on AI and machine learning courses, founded and taught by Kalluri Venkatesh, creator of the Optimizer Step YouTube channel (4,300+ subscribers, 120+ videos). Four project-first tracks go from ML foundations to deep learning, NLP and transformers, and retrieval-augmented generation (RAG). ML Foundations is free for everyone. The first 100 founding students get all four tracks free; after that, advanced tracks cost ₹999 each, All Tracks ₹1,999 and Pro ₹4,999 (one-time, taxes included, planned prices).
+> Optimizer Step (https://www.optimizerstep.com/) is an online school for hands-on AI and machine learning courses, founded and taught by Kalluri Venkatesh, creator of the Optimizer Step YouTube channel (4,300+ subscribers, 120+ videos). Four project-first tracks go from ML foundations to deep learning, NLP and transformers, and retrieval-augmented generation (RAG). On sale: Cohort 1, Applied AI Engineering: LLMs, RAG & Agents, a live cohort on four Saturdays from 30 January 2027 (₹3,999, or ₹6,999 with code review; enrolment Saturday 9 January 2027, 11:00 AM IST to Wednesday 27 January 2027, 11:59 PM IST). The self-paced tracks have a waitlist; planned prices are ₹999 per advanced track, ₹1,999 for All Tracks and ₹4,999 for Pro (one-time, taxes included).
 
 Every lesson follows the same idea: see the concept visually, build it in Python, then ship a project you can explain.
 Audience: beginners, students and developers, mainly in India. Courses are online.
 
 ## Courses
 
+- [Cohort 1: Applied AI Engineering: LLMs, RAG & Agents](https://www.optimizerstep.com/cohort/): live cohort in Hinglish, 25 seats. In 4 Saturdays you ship a RAG + agent app on your own documents: deployed, with a test scorecard in its README.
 - [All courses](https://www.optimizerstep.com/courses/): the four tracks and the suggested order.
 - [ML Foundations](https://www.optimizerstep.com/courses/ml-foundations/): Beginner. Understand the algorithms before you reach for a library. Project: Predict a real-world outcome and explain the model.
 - [Deep Learning & Vision](https://www.optimizerstep.com/courses/deep-learning-vision/): Intermediate. Build neural networks and make images useful. Project: Train an image classifier with PyTorch.
 - [NLP & Transformers](https://www.optimizerstep.com/courses/nlp-transformers/): Intermediate. Turn text into useful signals and understand attention. Project: Build a text classifier and inspect its errors.
 - [Build with RAG](https://www.optimizerstep.com/courses/rag/): Advanced. Connect language models to your own knowledge base. Project: Create a grounded question-answering workflow.
-- [AI Full Course: Zero to Agents](https://www.optimizerstep.com/courses/ai-full-course/): Full course, free for everyone. Run free AI on your own laptop, then build RAG and AI agents step by step. Project: Ship your own AI agent app with a scorecard.
-- [Agentic AI: Build AI Agents](https://www.optimizerstep.com/courses/agentic-ai/): Course, free for everyone. Build agents that use tools, plan multi-step work and stay safe. Project: Build a tool-using agent and prove it works with evals.
-- [Claude & Claude Code Tutorial](https://www.optimizerstep.com/courses/claude-code/): Tutorial, free for everyone. Use Claude as your coding partner: plan, build, test and ship. Project: Build and ship an app with Claude Code.
-- [Google Antigravity Tutorial](https://www.optimizerstep.com/courses/antigravity/): Tutorial, free for everyone. Build apps with AI agents in Google's agent-first code editor. Project: Build a complete app with Antigravity's agents.
-- [Pricing](https://www.optimizerstep.com/pricing/): Starter (free), Single Track ₹999, All Tracks ₹1,999, Pro ₹4,999.
+- [AI Full Course: Zero to Agents](https://www.optimizerstep.com/courses/ai-full-course/): Full course, waitlist open. Run free AI on your own laptop, then build RAG and AI agents step by step. Project: Ship your own AI agent app with a scorecard.
+- [Agentic AI: Build AI Agents](https://www.optimizerstep.com/courses/agentic-ai/): Course, waitlist open. Build agents that use tools, plan multi-step work and stay safe. Project: Build a tool-using agent and prove it works with evals.
+- [Claude & Claude Code Tutorial](https://www.optimizerstep.com/courses/claude-code/): Tutorial, waitlist open. Use Claude as your coding partner: plan, build, test and ship. Project: Build and ship an app with Claude Code.
+- [Google Antigravity Tutorial](https://www.optimizerstep.com/courses/antigravity/): Tutorial, waitlist open. Build apps with AI agents in Google's agent-first code editor. Project: Build a complete app with Antigravity's agents.
+- [Pricing](https://www.optimizerstep.com/pricing/): live cohort ₹3,999 or ₹6,999; planned self-paced plans: Single Track ₹999, All Tracks ₹1,999, Pro ₹4,999.
 
 ## Guides
 
 - [How to learn AI and machine learning: a step-by-step roadmap](https://www.optimizerstep.com/learn-ai-ml/)
 - [What optimizer.step() does in PyTorch, step by step](https://www.optimizerstep.com/pytorch-optimizer-step/): one SGD update worked by hand, the training-loop order and common bugs, with real outputs.
+
+## Free live webinars
+
+- [Next webinar](https://www.optimizerstep.com/webinar/): live on YouTube, free to attend.
 
 ## Free ML Playground (interactive, runs in the browser, no sign-up)
 

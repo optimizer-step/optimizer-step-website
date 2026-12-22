@@ -29,19 +29,19 @@
   }
   if (badge) {
     badge.textContent = info.duplicate
-      ? "Seat already reserved"
+      ? "Already signed up"
       : info.pending
-      ? "Seat request received"
+      ? "Signup received"
       : waitlist ? "Waitlist place #" + info.seat : "Founding seat #" + info.seat;
   }
   if (lead) {
     var trackText = info.track && info.track !== "undecided" ? " for " + trackName : "";
     lead.textContent = info.pending
-      ? "We've received your details. Your confirmation email with your seat number will arrive shortly."
+      ? "We've received your details. Your confirmation email will arrive shortly."
       : info.duplicate
-        ? "This email already has a seat. We didn't create a second one: your seat number is in your original confirmation email from admin@optimizerstep.com."
+        ? "This email is already on our list, so we didn't add it twice. The details are in your original confirmation email from admin@optimizerstep.com."
         : waitlist
-          ? "All founding seats were taken, so you're on the waitlist" + trackText + ". We'll email you as soon as more seats open."
+          ? "You're on the waitlist" + trackText + ". We'll email you the start date and the price before your course opens. Your confirmation comes from admin@optimizerstep.com."
           : "Your free founding seat" + trackText + " is reserved. We've emailed your confirmation. It comes from admin@optimizerstep.com.";
   }
 
@@ -73,8 +73,8 @@
   }
 
   // Share buttons
-  var shareUrl = "https://www.optimizerstep.com/?utm_source=referral&utm_medium=share&utm_campaign=founding100";
-  var shareText = "I just claimed a free founding seat for Optimizer Step's hands-on AI and machine learning courses. The first 100 students join free:";
+  var shareUrl = "https://www.optimizerstep.com/webinar/?utm_source=referral&utm_medium=share&utm_campaign=waitlist";
+  var shareText = "Optimizer Step runs free live webinars where you build with AI, line by line. Join me at the next one:";
   var wa = $("[data-share='whatsapp']");
   var x = $("[data-share='x']");
   var li = $("[data-share='linkedin']");
@@ -100,7 +100,7 @@
   if (native && navigator.share) {
     native.hidden = false;
     native.addEventListener("click", function () {
-      navigator.share({ title: "Optimizer Step: free founding seats", text: shareText, url: shareUrl }).catch(function () {});
+      navigator.share({ title: "Optimizer Step: free live webinars", text: shareText, url: shareUrl }).catch(function () {});
       OS.track("share", { method: "native" });
     });
   }

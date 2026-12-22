@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Optimizer Step//Webinars//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:talk-to-your-pdf-2027-01-09@optimizerstep.com
+DTSTAMP:20261222T000000Z
+DTSTART:20270109T053000Z
+DTEND:20270109T064500Z
+SUMMARY:Talk to your own PDF: RAG with page citations\, live (Optimizer S
+ tep\, free webinar)
+DESCRIPTION:Free live webinar on YouTube Live. The live link comes by ema
+ il before we start. Details: https://www.optimizerstep.com/webinar/
+LOCATION:YouTube Live (link by email)
+URL:https://www.optimizerstep.com/webinar/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Talk to your own PDF: RAG with page citations\, live
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

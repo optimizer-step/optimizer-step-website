@@ -16,9 +16,9 @@
  *        A duplicate email gets { duplicate: true } without its seat or status, so nobody can look
  *        up another person's signup by typing their email address.
  *
- * Seats are handed out inside a script lock, so two people can never get the same seat: each new
- * founding signup gets the lowest free seat number from 1 to `capacity` (Settings sheet), and
- * everyone after that joins the waitlist.
+ * Free founding seats closed in December 2026: every new signup joins the waitlist. If `founding_open` in the
+ * Settings sheet is TRUE, a new signup gets the lowest free seat number from 1 to `capacity` instead, handed out
+ * inside a script lock so two people can never get the same seat.
  * To exclude a row from the counts (a test or spam entry), change its Status to "removed".
  * Flags column: "no-notice" keeps a signup out of the site's notices (for students who ask),
  * "test" keeps it out of the notices and the 24-hour count; "fast-submit" is set automatically.
@@ -65,6 +65,7 @@ const EXPERIENCE = ['Just starting', 'Know some Python', 'Building ML projects']
 const TRACK_IDS = Object.keys(TRACKS).reduce(function (map, id) { map[TRACKS[id]] = id; return map; }, {});
 
 const DEFAULT_SETTINGS = {
+  founding_open: false,
   capacity: 100,
   campaign_open: true,
   send_emails: true,
@@ -74,7 +75,8 @@ const DEFAULT_SETTINGS = {
   youtube_url: 'https://www.youtube.com/@optimizerstep'
 };
 const SETTING_NOTES = {
-  capacity: 'Number of free founding seats. Signups after this join the waitlist.',
+  founding_open: 'Free founding seats. FALSE (or no row): every new signup joins the waitlist. TRUE: free seats up to capacity.',
+  capacity: 'Number of free founding seats while founding_open is TRUE. Signups after this join the waitlist.',
   campaign_open: 'Set to FALSE to pause new signups (the site shows a "paused" message).',
   send_emails: 'Set to FALSE to stop confirmation emails.',
   from_name: 'Sender name on confirmation emails.',
@@ -138,7 +140,7 @@ function doPost(e) {
 
   // Bots fill the hidden "company" field: answer like a success, store nothing.
   if (String(data.company || '').trim()) {
-    return json_({ ok: true, accepted: true, duplicate: false, status: 'founding', seat: 0 });
+    return json_({ ok: true, accepted: true, duplicate: false, status: 'waitlist', seat: 0 });
   }
 
   if (data.kind === 'webinar') return webinarPost_(data);
@@ -171,14 +173,14 @@ function doPost(e) {
     if (existing) {
       result = { duplicate: true, status: existing.status, seat: existing.seat, row: existing.row };
     } else {
-      const place = allocateSeat_(sheet, settings.capacity);
+      const place = allocateSeat_(sheet, settings.founding_open ? settings.capacity : 0);
       sheet.appendRow(rowFor_(entry, place.status, place.seat));
       SpreadsheetApp.flush();
       result = { duplicate: false, status: place.status, seat: place.seat, row: sheet.getLastRow() };
     }
   } catch (err) {
     console.error(err);
-    return json_({ ok: false, error: 'We could not save your seat. Please try again.' });
+    return json_({ ok: false, error: 'We could not save your signup. Please try again.' });
   } finally {
     lock.releaseLock();
   }
@@ -375,7 +377,7 @@ function findByEmail_(sheet, email) {
 
 // Called inside the script lock. A founding signup gets the lowest seat number from 1 to capacity
 // that no active founding row holds, so numbers freed by removed rows are reused and never doubled.
-// Once capacity is reached, signups join the waitlist after its highest number.
+// Once capacity is reached (or with capacity 0, when founding seats are closed), signups join the waitlist after its highest number.
 function allocateSeat_(sheet, capacity) {
   const taken = {};
   let founding = 0;
@@ -413,7 +415,7 @@ function getStats_(fresh) {
   const stats = {
     claimed: Math.min(activity.founding, settings.capacity),
     capacity: settings.capacity,
-    remaining: Math.max(0, settings.capacity - activity.founding),
+    remaining: settings.founding_open ? Math.max(0, settings.capacity - activity.founding) : 0,
     open: Boolean(settings.campaign_open),
     today: activity.today,
     recent: activity.recent
@@ -512,7 +514,7 @@ function sendConfirmation_(entry, result, settings) {
   const firstName = entry.name.split(' ')[0];
   const trackName = TRACKS[entry.track];
   const site = settings.site_url.replace(/\/+$/, '');
-  const playground = site + '/playground/?utm_source=email&utm_medium=confirmation&utm_campaign=founding100';
+  const playground = site + '/playground/?utm_source=email&utm_medium=confirmation&utm_campaign=' + (result.status === 'founding' ? 'founding100' : 'waitlist');
   const youtube = settings.youtube_url;
   const founding = result.status === 'founding';
 
@@ -522,7 +524,9 @@ function sendConfirmation_(entry, result, settings) {
 
   const intro = founding
     ? 'Your Optimizer Step founding seat is confirmed. You are founding student #' + result.seat + ' of ' + settings.capacity + ', and your seat is free. No payment is needed.'
-    : 'All ' + settings.capacity + ' free founding seats have been claimed, so you are #' + result.seat + ' on the waitlist. We will email you as soon as more seats open.';
+    : 'You are on the Optimizer Step course waitlist (#' + result.seat + '). We will email you the start date and the price before your course opens, and you decide then. There is nothing to pay now.';
+  const cohort = site + '/cohort/?utm_source=email&utm_medium=confirmation&utm_campaign=waitlist';
+  const cohortLine = 'Do not want to wait? Our live cohort is the course you can join first. Dates, price and seats: ';
 
   const trackLine = entry.track === 'undecided'
     ? 'You have not picked a track yet. Reply to this email with what you want to build and we will help you choose.'
@@ -533,6 +537,7 @@ function sendConfirmation_(entry, result, settings) {
     'While you wait, try the free ML Playground: ' + playground,
     'Free lessons on YouTube: ' + youtube
   ];
+  if (!founding) steps.push(cohortLine + cohort);
 
   const text = [
     'Hi ' + firstName + ',',
@@ -549,7 +554,7 @@ function sendConfirmation_(entry, result, settings) {
     'Venkatesh',
     'Optimizer Step',
     '',
-    'You are getting this email because you claimed a seat at optimizerstep.com. If that was not you, reply and we will delete your details.'
+    'You are getting this email because you signed up at optimizerstep.com. If that was not you, reply and we will delete your details.'
   ].join('\n');
 
   const p = 'margin:0 0 16px;font-size:16px;line-height:1.6;color:#1d2433;';
@@ -563,11 +568,12 @@ function sendConfirmation_(entry, result, settings) {
     '<li style="margin-bottom:6px;">The tracks open in stages. We will email you the start date for your track before it opens.</li>',
     '<li style="margin-bottom:6px;">While you wait, try the free <a href="' + playground + '" style="color:#5b3fd6;">ML Playground</a>: move a point and watch a model learn.</li>',
     '<li style="margin-bottom:6px;">Watch free lessons on the <a href="' + youtube + '" style="color:#5b3fd6;">Optimizer Step YouTube channel</a>.</li>',
+    founding ? '' : '<li style="margin-bottom:6px;">' + cohortLine + '<a href="' + cohort + '" style="color:#5b3fd6;">optimizerstep.com/cohort</a>.</li>',
     '</ul>',
     '<p style="margin:0 0 24px;"><a href="' + playground + '" style="display:inline-block;background:#6b4fe3;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px;font-size:15px;">Open the ML Playground</a></p>',
     '<p style="' + p + '">Questions? Just reply to this email.</p>',
     '<p style="' + p + '">Venkatesh<br>Optimizer Step</p>',
-    '<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#6b7280;">You are getting this email because you claimed a seat at optimizerstep.com. If that was not you, reply and we will delete your details.</p>',
+    '<p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#6b7280;">You are getting this email because you signed up at optimizerstep.com. If that was not you, reply and we will delete your details.</p>',
     '</div>'
   ].join('');
 
@@ -605,11 +611,19 @@ const FIRST_WEBINAR = {
   minutes: 75,
   prize: 'The top 3 quiz scores win Optimizer Step Pro free.'
 };
+// setupWebinars() adds a row for each of these that the Webinars sheet doesn't have yet. IDs match site/content.py.
+const SEED_WEBINARS = [FIRST_WEBINAR, {
+  id: 'talk-to-your-pdf-2027-01-09',
+  title: 'Talk to your own PDF: RAG with page citations, live',
+  start: '2027-01-09T11:00:00+05:30',
+  minutes: 75
+}];
 const TZ = 'Asia/Kolkata';
 const MAIL_RESERVE = 10; // reminders stop here so new registrations still get their confirmation today
 const WHATSAPP_KEEP_DAYS = 30;
 
-// Run once from the editor: adds the Webinars and Webinar signups sheets and the first webinar.
+// Run from the editor: adds the Webinars and Webinar signups sheets and any SEED_WEBINARS row that is missing.
+// Safe to run again: it never changes a webinar row that is already there.
 function setupWebinars() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let list = ss.getSheetByName(WEBINARS_SHEET);
@@ -618,17 +632,18 @@ function setupWebinars() {
     .setBackground('#101522').setFontColor('#ffffff');
   list.setFrozenRows(1);
   list.getRange('C:C').setNumberFormat('ddd dd mmm yyyy, hh:mm');
-  if (!webinarRow_(list, FIRST_WEBINAR.id)) {
+  SEED_WEBINARS.forEach(function (w) {
+    if (webinarRow_(list, w.id)) return;
     const values = {};
-    values['ID'] = FIRST_WEBINAR.id;
-    values['Title'] = FIRST_WEBINAR.title;
-    values['Start (IST)'] = new Date(FIRST_WEBINAR.start);
-    values['Minutes'] = FIRST_WEBINAR.minutes;
+    values['ID'] = w.id;
+    values['Title'] = w.title;
+    values['Start (IST)'] = new Date(w.start);
+    values['Minutes'] = w.minutes;
     values['Status'] = 'scheduled';
-    values['Prize'] = FIRST_WEBINAR.prize;
+    values['Prize'] = w.prize || '';
     values['Notes'] = 'Status: scheduled, closed (no new registrations) or cancelled. Paste the YouTube live link in Live URL once it is scheduled; Replay URL sends the replay email. Quiz: leave empty and it opens 50 minutes after the start and closes 20 minutes later; type open or closed to override.';
     list.appendRow(WEBINAR_HEADERS.map(function (h) { return values[h] === undefined ? '' : values[h]; }));
-  }
+  });
   const listWidths = { ID: 220, Title: 320, 'Start (IST)': 170, 'Live URL': 260, 'Replay URL': 260, 'Notebook URL': 260, Prize: 300, Notes: 420, Quiz: 110 };
   Object.keys(listWidths).forEach(function (h) { list.setColumnWidth(WCOL[h], listWidths[h]); });
 
@@ -1102,7 +1117,7 @@ function sendWebinarEmail_(kind, w, entry, settings) {
   const live = w.live || settings.youtube_url.replace(/\/+$/, '') + '/live';
   const utm = function (medium) { return 'utm_source=email&utm_medium=' + medium + '&utm_campaign=' + encodeURIComponent(w.id); };
   const share = site + '/webinar/?utm_source=referral&utm_medium=email-share&utm_campaign=' + encodeURIComponent(w.id);
-  const seatLink = site + '/?join=1&' + utm('webinar-' + kind);
+  const cohortLink = site + '/cohort/?' + utm('webinar-' + kind);
   const calendar = gcalLink_(w, site);
 
   let subject, intro, button, paragraphs, list = [], closing = [];
@@ -1151,7 +1166,7 @@ function sendWebinarEmail_(kind, w, entry, settings) {
     if (entry.certificate) paragraphs.push('Your certificate of participation: ' + certificateUrl_(site, entry.certificate) + ' (you can save it as a PDF or add it to your LinkedIn profile from that page).');
     paragraphs.push('Replay: ' + w.replay);
     if (w.notebook) paragraphs.push('Notebook: ' + w.notebook);
-    paragraphs.push('Want to keep going? Founding students get all four launch tracks free while seats last: ' + seatLink);
+    paragraphs.push('Want to keep going? In our paid live cohort you ship an LLM app on your own documents. Dates, price and seats: ' + cohortLink);
     button = { label: 'Watch the replay', url: w.replay };
   } else {
     throw new Error('Unknown webinar email: ' + kind);
