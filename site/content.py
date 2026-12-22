@@ -994,3 +994,24 @@ COHORT = {
                       "Only 8 seats"]},
     ],
 }
+
+# The Builder Lab sold on /lab/. Prices, seats and dates that charge people come from the Products sheet (id "lab1").
+LAB = {
+    "slug": "lab",
+    "id": "lab1",
+    "name": "Builder Lab",
+    "date": "2027-01-16",
+    "time": ("13:00", "16:00"),
+    "price": 499,
+    "founding_price": 299,
+    "seats": 30,
+    "enrol_opens": "2027-01-09T11:00:00+05:30",
+    "enrol_closes": "2027-01-15T18:00:00+05:30",
+    "included_until": "2027-01-10",
+    "plan": [
+        ("Get the app running", "Open the notebook, load the sample PDF and get a first answer with its page number."),
+        ("Switch to your own PDF", "Load your document, check the text came out right and fix what didn't."),
+        ("Ask real questions", "Write five questions you know the answers to, and see how many the app gets right."),
+        ("Give it a page and share it", "Put a simple page on top so someone else can ask your PDF a question, then show it to the group."),
+    ],
+}

@@ -67,6 +67,19 @@ const FIRST_PRODUCTS = [
     COHORT1_DETAILS + ' Your Code Review seat adds two written reviews of your project repo and one 20-minute call during the cohort.']
 ];
 
+// The Builder Lab: a small paid class. What someone paid for it comes off a Cohort 1 seat bought with the same
+// email, and Cohort 1 seats bought before LAB_INCLUDED_UNTIL include a lab seat.
+const LAB_ID = 'lab1';
+const LAB_GROUP = 'lab1';
+const LAB_COHORT_GROUP = 'cohort1';
+const LAB_INCLUDED_UNTIL = '2027-01-10T23:59:59+05:30';
+const LAB_PRODUCT = [LAB_ID, 'Builder Lab: your own PDF app, working in 3 hours', 499, 299, 30, LAB_GROUP, 30,
+  '2027-01-09T11:00:00+05:30', '2027-01-15T18:00:00+05:30', 'open',
+  'The lab is on Saturday 16 January 2027, 1:00 to 4:00 PM IST, live on Google Meet. The Meet link and the setup steps come by email ' +
+  'by Friday 15 January. Bring a laptop, a Google account and one PDF with text you can select (not a scan, nothing private). ' +
+  'What you paid comes off the price of a Cohort 1 seat if you enrol by Wed 27 January: use this same email. ' +
+  'You can get a full refund until Friday 15 January, 6:00 PM IST: reply to this email with your payment ID.'];
+
 /* ------------------------------------------------------------------ */
 /* One-time setup (run from the editor)                                */
 /* ------------------------------------------------------------------ */
@@ -109,6 +122,21 @@ function setupPayments() {
 }
 
 // Run from the editor after pasting the keys into Script properties: checks that Razorpay accepts them.
+// Run once from the editor, after setupPayments(): adds the Builder Lab row to the Products sheet. Does nothing twice.
+function setupLab() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(PRODUCTS_SHEET);
+  if (!sheet) throw new Error('Run setupPayments() first: the Products sheet is missing.');
+  if (readProducts_()[LAB_ID]) { Logger.log('The lab is already in Products.'); return 'Already there'; }
+  const row = LAB_PRODUCT.slice();
+  row[7] = new Date(row[7]);
+  row[8] = new Date(row[8]);
+  sheet.appendRow(row);
+  sheet.getRange(sheet.getLastRow(), PRCOL['Opens (IST)'], 1, 2).setNumberFormat('ddd d mmm yyyy, hh:mm');
+  forgetProducts_();
+  Logger.log('Builder Lab added to Products.');
+  return 'Added';
+}
+
 function testRazorpayKeys() {
   const keys = razorpayKeys_();
   if (!keys) {
@@ -303,6 +331,28 @@ function forgetProducts_() {
   CacheService.getScriptCache().put('products-gen', String(Date.now()), 21600);
 }
 
+// What this email has paid for the lab and not had refunded: { amount, cohort }. `test` picks test rows or real ones,
+// so a test payment can never make a real seat cheaper. cohort: this email already has a paid Cohort 1 seat.
+function labHistory_(email, test) {
+  const out = { amount: 0, cohort: false, cohortBeforeDeadline: false };
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(PAYMENTS_SHEET);
+  if (!sheet || sheet.getLastRow() < 2) return out;
+  const products = readProducts_();
+  const me = String(email || '').toLowerCase();
+  sheet.getRange(2, 1, sheet.getLastRow() - 1, PAY_HEADERS.length).getValues().forEach(function (row) {
+    if (/\btest\b/i.test(String(row[PAYCOL['Flags'] - 1] || '')) !== Boolean(test)) return;
+    if (statusOf_(row[PAYCOL['Status'] - 1]) !== 'paid') return;
+    if (String(row[PAYCOL['Email'] - 1] || '').replace(/^'/, '').trim().toLowerCase() !== me) return;
+    const id = String(row[PAYCOL['Product'] - 1] || '').trim();
+    if (id === LAB_ID) out.amount = Math.max(out.amount, Number(row[PAYCOL['Amount (INR)'] - 1]) || 0);
+    if (products[id] && products[id].group === LAB_COHORT_GROUP) {
+      out.cohort = true;
+      if (timeOf_(row[PAYCOL['Paid at'] - 1]) <= Date.parse(LAB_INCLUDED_UNTIL)) out.cohortBeforeDeadline = true;
+    }
+  });
+  return out;
+}
+
 /* ------------------------------------------------------------------ */
 /* Orders                                                              */
 /* ------------------------------------------------------------------ */
@@ -345,7 +395,7 @@ function orderPost_(data) {
   }
   if (test && !preview) return json_(off);
   if (!test && counts.paidEmails[group + '|' + entry.email]) {
-    return json_({ ok: false, error: 'This email can\'t start another payment for this cohort. If you have already paid, your confirmation email has the details; otherwise email admin@optimizerstep.com.', field: 'email' });
+    return json_({ ok: false, error: 'This email can\'t start another payment for this course. If you have already paid, your confirmation email has the details; otherwise email admin@optimizerstep.com.', field: 'email' });
   }
   if (!preview && seatsLeft_(product, counts, true) <= 0) {
     return json_({ ok: false, error: 'The last seats are being paid for right now. Please try again in ' + HOLD_MINUTES + ' minutes.' });
@@ -353,7 +403,14 @@ function orderPost_(data) {
 
   const signup = findByEmail_(signupsSheet_(), entry.email);
   const founding = Boolean(signup && signup.status === 'founding' && product.foundingPrice);
-  const price = founding ? product.foundingPrice : product.price;
+  const fullPrice = founding ? product.foundingPrice : product.price;
+  const lab = product.group === LAB_COHORT_GROUP || product.id === LAB_ID ? labHistory_(entry.email, test) : { amount: 0 };
+  if (product.id === LAB_ID && lab.cohortBeforeDeadline) {
+    return json_({ ok: false, error: 'You already have a lab seat: it came with your cohort seat. No need to pay again.', field: 'email' });
+  }
+  const labCredit = product.group === LAB_COHORT_GROUP ? Math.min(lab.amount, fullPrice - 1) : 0;
+  const price = fullPrice - labCredit;
+  const pagePath = product.id === LAB_ID ? '/lab/' : '/cohort/';
   let order;
   if (gw.id === 'cashfree') {
     const cfId = ('cf-' + product.id + '-' + now + '-' + Math.random().toString(36).slice(2, 6)).slice(0, 45);
@@ -365,7 +422,7 @@ function orderPost_(data) {
       order_amount: price,
       order_currency: 'INR',
       customer_details: customer,
-      order_meta: { return_url: site + '/cohort/?' + (preview ? 'checkout=test&' : '') + 'cf_order=' + cfId },
+      order_meta: { return_url: site + pagePath + '?' + (preview ? 'checkout=test&' : '') + 'cf_order=' + cfId },
       order_note: product.name.slice(0, 200),
       order_tags: { product: product.id, price: founding ? 'founding' : 'regular' }
     }, keys);
@@ -390,7 +447,7 @@ function orderPost_(data) {
 
   const m = (data.meta && typeof data.meta === 'object') ? data.meta : {};
   const adMatch = JSON.stringify({ fbp: clean_(m.fbp, 300), fbc: clean_(m.fbc, 300), url: clean_(m.url, 500), ua: clean_(m.ua, 400) });
-  const flags = [entry.flags, test ? 'test' : ''].filter(Boolean).join(', ');
+  const flags = [entry.flags, test ? 'test' : '', labCredit ? 'lab-credit ' + labCredit : ''].filter(Boolean).join(', ');
   const values = {
     'Timestamp': new Date(),
     'Status': 'created',
@@ -441,6 +498,7 @@ function orderPost_(data) {
     price: price,
     description: product.name,
     founding: founding,
+    lab_credit: labCredit,
     prefill: { name: entry.name, email: entry.email, contact: entry.phone },
     test: test
   };
@@ -575,6 +633,8 @@ function recordPayment_(orderId, paid) {
     if (!entry.alreadyPaid) {
       const flags = entry.flags ? [entry.flags] : [];
       if (Math.round(p.amount * 100) !== Math.round(entry.amount * 100)) flags.push('amount-mismatch ' + p.amount);
+      const bought = readProducts_()[entry.product];
+      if (bought && bought.group === LAB_COHORT_GROUP && (p.paidAt || Date.now()) <= Date.parse(LAB_INCLUDED_UNTIL)) flags.push('lab-included');
       sheet.getRange(rowIndex, PAYCOL['Status']).setValue('paid');
       sheet.getRange(rowIndex, PAYCOL['Payment ID']).setValue(p.id);
       sheet.getRange(rowIndex, PAYCOL['Method']).setValue(entry.method);
@@ -780,7 +840,13 @@ function sendEnrolmentEmail_(entry, product, settings) {
       ' through ' + gatewayName + '. Your payment ID is ' + entry.paymentId + '.' +
       (entry.gateway === 'razorpay' ? ' Razorpay also emails you its own receipt.' : '');
   const site = String(settings.site_url || 'https://www.optimizerstep.com').replace(/\/+$/, '');
-  const pageUrl = site + '/cohort/';
+  const pageUrl = site + (product.id === LAB_ID ? '/lab/' : '/cohort/');
+  const creditMatch = /lab-credit (\d+)/.exec(entry.flags || '');
+  const extras = [
+    creditMatch ? 'The ₹' + creditMatch[1] + ' you paid for the Builder Lab has been taken off this price.' : '',
+    /lab-included/.test(entry.flags || '') ? 'Your seat includes the Builder Lab on Saturday 16 January 2027, 1:00 to 4:00 PM IST. The Meet link comes by email by Friday 15 January.' : ''
+  ].filter(Boolean).join(' ');
+  const nextSteps = [extras, product.details || 'We will email you the dates and the joining link before the first session.'].filter(Boolean).join(' ');
   const text = [
     'Hi ' + first + ',',
     '',
@@ -789,7 +855,7 @@ function sendEnrolmentEmail_(entry, product, settings) {
     paidLine,
     '',
     'What happens next:',
-    product.details || 'We will email you the dates and the joining link before the first session.',
+    nextSteps,
     '',
     'Course page: ' + pageUrl,
     'Refund policy: ' + site + '/refund/',
@@ -806,7 +872,7 @@ function sendEnrolmentEmail_(entry, product, settings) {
     '<p style="' + p + '"><strong>You\'re enrolled in ' + escapeHtml_(product.name) + '.</strong></p>',
     '<p style="' + p + '">' + escapeHtml_(paidLine) + '</p>',
     '<p style="' + p + 'margin-bottom:8px;"><strong>What happens next</strong></p>',
-    '<p style="' + p + '">' + escapeHtml_(product.details || 'We will email you the dates and the joining link before the first session.') + '</p>',
+    '<p style="' + p + '">' + escapeHtml_(nextSteps) + '</p>',
     '<p style="margin:0 0 24px;"><a href="' + pageUrl + '" style="display:inline-block;background:#6b4fe3;color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px;font-size:15px;">See the course page</a></p>',
     '<p style="' + p + '">Questions? Just reply to this email.</p>',
     '<p style="' + p + '">Venkatesh<br>Optimizer Step</p>',
@@ -832,6 +898,7 @@ function notifyNewPayment_(entry, product, overCap, settings) {
       'Email: ' + entry.email,
       'Phone: ' + entry.phone,
       'Amount: ₹' + Number(entry.amount).toLocaleString('en-IN') + ' (' + (entry.price || 'regular') + ' price)',
+      entry.flags ? 'Flags: ' + entry.flags : null,
       'Payment ID: ' + entry.paymentId + (entry.method ? ' (' + entry.method + ')' : ''),
       'Came from: ' + entry.source,
       '',
@@ -869,7 +936,7 @@ function sendMetaPurchase_(entry, product) {
         event_time: Math.floor(Date.now() / 1000),
         event_id: 'purchase-' + entry.paymentId,
         action_source: 'website',
-        event_source_url: match.url || 'https://www.optimizerstep.com/cohort/',
+        event_source_url: match.url || 'https://www.optimizerstep.com' + (product.id === LAB_ID ? '/lab/' : '/cohort/'),
         user_data: userData,
         custom_data: { value: entry.amount, currency: 'INR', content_ids: [product.id], content_type: 'product', content_name: product.name }
       }]

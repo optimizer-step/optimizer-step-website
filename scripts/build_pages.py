@@ -56,6 +56,7 @@ SKILLS_POSTS_READ = content.SKILLS_POSTS_READ
 GUIDE = content.GUIDE
 WEBINARS = getattr(content, "WEBINARS", [])
 COHORT = content.COHORT
+LAB = content.LAB
 TRACK_BY_ID = {t["id"]: t for t in TRACKS}
 LAB_BY_SLUG = {lab["slug"]: lab for lab in LABS}
 URL = SITE["url"]
@@ -439,7 +440,7 @@ def footer() -> str:
       <p>{e(SITE["tagline"])} Hands-on AI and machine learning courses from the Optimizer Step YouTube channel.</p>
       <ul class="social-row" aria-label="Optimizer Step on social media">{social_links("footer")}</ul>
     </div>
-    <div class="footer-col"><h2>Learn</h2><ul><li><a href="/webinar/">Free live webinar</a></li><li><a href="/{COHORT["slug"]}/">Live cohort</a></li><li><a href="/courses/">All courses</a></li><li><a href="/{GUIDE["slug"]}/">AI &amp; ML roadmap</a></li><li><a href="/{STEP_GUIDE["slug"]}/">What optimizer.step() does</a></li><li><a href="/playground/">ML Playground</a></li><li><a href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="footer">Free YouTube lessons</a></li></ul></div>
+    <div class="footer-col"><h2>Learn</h2><ul><li><a href="/webinar/">Free live webinar</a></li><li><a href="/{LAB["slug"]}/">Builder Lab</a></li><li><a href="/{COHORT["slug"]}/">Live cohort</a></li><li><a href="/courses/">All courses</a></li><li><a href="/{GUIDE["slug"]}/">AI &amp; ML roadmap</a></li><li><a href="/{STEP_GUIDE["slug"]}/">What optimizer.step() does</a></li><li><a href="/playground/">ML Playground</a></li><li><a href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="footer">Free YouTube lessons</a></li></ul></div>
     <div class="footer-col"><h2>Courses</h2><ul>{track_links}</ul></div>
     <div class="footer-col"><h2>Optimizer Step</h2><ul><li><a href="/#instructor">Meet the instructor</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/refund/">Refund policy</a></li><li><a href="/delivery/">Shipping and delivery</a></li></ul></div>
   </div>
@@ -1285,6 +1286,14 @@ def page_terms() -> dict:
     <li>Refunds follow our <a href="/refund/">refund policy</a>: for a cohort, a full refund until Session 2 starts. How the course reaches you is in the <a href="/delivery/">shipping and delivery policy</a>.</li>
   </ul>
 
+  <h2 id="lab">Builder Lab</h2>
+  <ul>
+    <li>The <a href="/{LAB["slug"]}/">Builder Lab</a> is one paid live class. Its page shows the date, time, price and number of seats. It runs whatever the number of students.</li>
+    <li>What you pay for the lab comes off the price of a Cohort 1 seat bought with the same email while Cohort 1 enrolment is open, unless the lab was refunded.</li>
+    <li>Cohort 1 seats bought by Sunday 10 January 2027, 11:59 PM IST include a lab seat.</li>
+    <li>Use a PDF you have the right to use, with nothing private in it.</li>
+  </ul>
+
   <h2>Plans and payments</h2>
   <ul>
     <li>ML Foundations (the Starter plan) is free for everyone. The paid plans, Single Track ({e(SITE["price_track"])}), All Tracks ({e(SITE["price_all"])}) and Pro ({e(SITE["price_pro"])}), open with the tracks. These are planned prices in Indian rupees and include all taxes.</li>
@@ -1330,7 +1339,7 @@ def page_refund() -> dict:
 <article class="legal narrow">
   {breadcrumbs([("Home", "/"), ("Refund policy", None)])}
   <h1>Refund policy</h1>
-  <p class="updated">Last updated: 16 December 2026</p>
+  <p class="updated">Last updated: 22 December 2026</p>
   <p>This policy covers every payment made to Optimizer Step on www.optimizerstep.com. Prices are in Indian rupees and include all taxes.</p>
 
   <h2>Free courses, seats and webinars</h2>
@@ -1342,6 +1351,14 @@ def page_refund() -> dict:
     <li>After Session 2 starts, the cohort is not refundable.</li>
     <li>If we cancel a cohort or move it to new dates, you can choose a full refund or a seat in the new dates.</li>
     <li>If a session has to move, we tell everyone by email and the recording stays available to you.</li>
+  </ul>
+
+  <h2>Builder Lab</h2>
+  <ul>
+    <li>You get a full refund if you ask by Friday 15 January 2027, 6:00 PM IST. After that, the lab is not refundable.</li>
+    <li>If we cancel or move the lab, you can choose a full refund or a seat on the new date.</li>
+    <li>If your lab payment was taken off a cohort price, a cohort refund gives back what you paid for the cohort seat. If the lab has already happened, its price is not part of that refund.</li>
+    <li>A lab seat that came free with a cohort seat has no separate refund.</li>
   </ul>
 
   <h2>Self-paced plans</h2>
@@ -1429,6 +1446,9 @@ def page_delivery() -> dict:
     <li>If a cohort or a session moves, we email everyone enrolled. See the <a href="/refund/">refund policy</a> for your choices when that happens.</li>
   </ul>
 
+  <h2>Builder Lab</h2>
+  <p>The <a href="/{LAB["slug"]}/">Builder Lab</a> is taught live on Google Meet on the date shown on its page. The Meet link and the setup steps come by email by the day before.</p>
+
   <h2>Self-paced plans</h2>
   <p>Self-paced plans are not on sale yet. When they are, access goes to the email you paid with as soon as the track opens.</p>
 
@@ -1471,9 +1491,17 @@ def cohort_tier_card(t: dict) -> str:
 </article>"""
 
 
-def cohort_form() -> str:
+def cohort_form(lab: bool = False) -> str:
+    """The payment form. lab=True: one product (the Builder Lab) and its refund rule."""
     c = COHORT
-    options = "".join(
+    price = LAB["price"] if lab else c["tiers"][0]["price"]
+    refund = "Friday 15 January, 6 PM" if lab else "Session 2 starts"
+    refund_short = "Refund until Fri 15 Jan" if lab else "Refund until Session 2"
+    options = (
+        f'<label class="tier-option"><input type="radio" name="product" value="{e(LAB["id"])}" checked data-price="{LAB["price"]}" '
+        f'data-name="{e(LAB["name"])}"><span><strong>{e(LAB["name"])}</strong><em data-price-for="{e(LAB["id"])}">{inr(LAB["price"])}</em>'
+        f'<small data-seats-for="{e(LAB["id"])}">{LAB["seats"]} seats</small></span></label>'
+    ) if lab else "".join(
         f'<label class="tier-option"><input type="radio" name="product" value="{e(t["id"])}"{" checked" if i == 0 else ""} '
         f'data-price="{t["price"]}" data-name="{e(t["name"])}"><span><strong>{e(t["name"])}</strong>'
         f'<em data-price-for="{e(t["id"])}">{inr(t["price"])}</em><small data-seats-for="{e(t["id"])}">'
@@ -1513,18 +1541,18 @@ def cohort_form() -> str:
     </div>
     <p class="field-hint">Both take UPI, cards and net banking. If one doesn't work for you, try the other.</p>
   </fieldset>
-  <label class="check-field check-terms"><input type="checkbox" name="terms" value="yes" required aria-describedby="c-terms-error"><span>I've read the <a href="/terms/#cohorts">terms</a> and the <a href="/refund/">refund policy</a>: a full refund until Session 2 starts.</span></label>
+  <label class="check-field check-terms"><input type="checkbox" name="terms" value="yes" required aria-describedby="c-terms-error"><span>I've read the <a href="/terms/#cohorts">terms</a> and the <a href="/refund/">refund policy</a>: a full refund until {refund}.</span></label>
   <p class="field-error" id="c-terms-error" data-error-for="terms" hidden></p>
   <div class="hp" aria-hidden="true"><label for="c-company">Company</label><input id="c-company" type="text" name="company" tabindex="-1" autocomplete="off"></div>
   <p class="form-error" data-form-error role="alert" hidden></p>
-  <button class="button button-primary button-block" type="submit" data-submit><span data-pay-label>Pay {inr(c["tiers"][0]["price"])} securely</span> <span class="arrow" aria-hidden="true">→</span></button>
-  <ul class="trust-row"><li>UPI, cards, net banking</li><li data-gateway-names>Secured by Razorpay or Cashfree</li><li>Refund until Session 2</li></ul>
+  <button class="button button-primary button-block" type="submit" data-submit><span data-pay-label>Pay {inr(price)} securely</span> <span class="arrow" aria-hidden="true">→</span></button>
+  <ul class="trust-row"><li>UPI, cards, net banking</li><li data-gateway-names>Secured by Razorpay or Cashfree</li><li>{refund_short}</li></ul>
   <p class="form-fineprint">The price includes all taxes. Razorpay or Cashfree handles the payment, so we never see your card or UPI details. See the <a href="/privacy/">privacy policy</a>.</p>
 </form>"""
 
 
-def cohort_done() -> str:
-    return f"""<div class="webinar-done" data-enrol-done data-from="{e(SITE["email"])}" hidden tabindex="-1">
+def cohort_done(next_step: str = "") -> str:
+    return f"""<div class="webinar-done" data-enrol-done{f' data-next="{e(next_step)}"' if next_step else ""} data-from="{e(SITE["email"])}" hidden tabindex="-1">
   <div class="success-icon" aria-hidden="true">✓</div>
   <h3 data-done-heading>You're in!</h3>
   <p data-done-text>Your confirmation is on its way from {e(SITE["email"])}.</p>
@@ -1583,6 +1611,8 @@ def page_cohort() -> dict:
         "A full refund until Session 2 starts: come to Session 1, then decide.",
         f"Cohort 1 runs with at least {c['min_seats']} students. If fewer enrol by {cohort_date(c['enrol_closes'][:10])}, it moves to "
         f"{c['fallback_start']} and you choose the new dates or a full refund.",
+        "Join by Sunday 10 January, 11:59 PM IST, and a seat in the Builder Lab on Saturday 16 January is included.",
+        "Took the Builder Lab? What you paid for it comes off this price when you use the same email.",
         "Free tools and local models cover the course. A paid model API is optional, and its provider bills you for your own use.",
         "No job or salary promises: you leave with a shipped project, and on a review seat, written feedback on your code.",
         "Optimizer Step is independent and not affiliated with OpenAI, Anthropic or Google.",
@@ -1697,6 +1727,94 @@ def page_cohort() -> dict:
         "marketing": False,
         "header_cta": '<a class="button button-primary button-small" href="#enrol" data-cta="header-cohort">Save my seat</a>',
         "schema": [org_schema(), person_schema(), course_schema, faq_schema, breadcrumb_schema(crumbs)],
+    }
+
+
+def page_builder_lab() -> dict:
+    c = LAB
+    url = f'{URL}/{c["slug"]}/'
+    t_start, t_end = c["time"]
+    time_range = f'{clock(datetime.fromisoformat(c["date"] + "T" + t_start))}–{clock(datetime.fromisoformat(c["date"] + "T" + t_end))} IST'
+    opens = datetime.fromisoformat(c["enrol_opens"])
+    closes = datetime.fromisoformat(c["enrol_closes"])
+    availability = "https://schema.org/InStock" if datetime.now(opens.tzinfo) >= opens else "https://schema.org/PreOrder"
+    plan = "".join(f"<li><h3>{e(t)}</h3><p>{e(x)}</p></li>" for t, x in c["plan"])
+    before_html = "".join(f"<li>{e(x)}</li>" for x in [
+        "The price includes all taxes. One payment; nothing renews.",
+        f'A full refund until {cohort_date(c["enrol_closes"][:10], "long")}, {clock(closes)} IST.',
+        "The lab runs whatever the number of students.",
+        f"What you pay comes off the price of a Cohort 1 seat if you join by {cohort_date(COHORT['enrol_closes'][:10])} with the same email.",
+        f"Joining the cohort by {cohort_date(c['included_until'])}? The lab is already included, so don't pay twice.",
+    ])
+    faqs = [
+        ("Do I need to know Python?", "A little helps: you'll run and change code that is already written. If you can edit a line and run a cell, you're ready."),
+        ("Which PDF should I bring?", "One you know well, with text you can select. Scanned pages won't work in this lab. Don't bring anything private or confidential."),
+        ("I missed the free webinar. Can I still come?", 'Yes. Watch the replay first: the lab starts from the app we build there. It stays on the <a class="text-link" href="https://www.youtube.com/@optimizerstep" target="_blank" rel="noopener">Optimizer Step YouTube channel</a>.'),
+        ("How is this different from the cohort?", f'The lab gets one app working on your PDF in an afternoon. The <a class="text-link" href="/{COHORT["slug"]}/">cohort</a> takes four Saturdays: better search, agents, proper testing and putting it live.'),
+        ("I'm a founding student. What do I pay?", f'{inr(c["founding_price"])}. Pay with the email you signed up with and the discount applies by itself.'),
+    ]
+    schema = {
+        "@type": "EducationEvent", "@id": f"{url}#event", "name": f'{c["name"]}: get an AI app working on your own PDF',
+        "description": "A live online class where you get an app that answers questions from your own PDF, with page numbers.",
+        "startDate": f'{c["date"]}T{t_start}:00+05:30', "endDate": f'{c["date"]}T{t_end}:00+05:30',
+        "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
+        "location": {"@type": "VirtualLocation", "url": url}, "image": [f"{URL}/assets/img/og-image.jpg"],
+        "organizer": {"@id": ORG_ID}, "performer": {"@id": PERSON_ID}, "inLanguage": ["hi", "en"],
+        "offers": {"@type": "Offer", "price": str(c["price"]), "priceCurrency": "INR", "availability": availability, "url": url, "validFrom": c["enrol_opens"]},
+    }
+    body = f"""
+<section class="container page-hero webinar-hero">
+  {breadcrumbs([("Home", "/"), ("Builder Lab", None)])}
+  <p class="eyebrow" style="margin-top:28px">Builder Lab · live · Hinglish · {c["seats"]} seats</p>
+  <h1>Get an AI app working on your own PDF. <em>In one afternoon.</em></h1>
+  <p class="lead">You bring a PDF. In 3 hours, with live help, you get an app that answers questions from it and shows the page each answer came from.</p>
+  <ul class="webinar-facts" aria-label="When, where and price">
+    <li><span>When</span><strong>{e(cohort_date(c["date"], "long"))}</strong><small>{e(time_range)}</small></li>
+    <li><span>Where</span><strong>Live on Google Meet</strong><small>In Hinglish</small></li>
+    <li><span>Price</span><strong data-price-for="{e(c["id"])}">{inr(c["price"])}</strong><small>Founding students {inr(c["founding_price"])}</small></li>
+  </ul>
+  <div class="hero-actions"><a class="button button-primary" href="#enrol">Save my seat <span class="arrow" aria-hidden="true">→</span></a><a class="button button-outline" href="#plan">See the plan</a></div>
+</section>
+<section class="container" id="plan" aria-labelledby="plan-title">
+  <div class="content-block">
+    <h2 class="subhead" id="plan-title">What you'll do in 3 hours</h2>
+    <ol class="module-list">{plan}</ol>
+    <div class="project-card"><span class="eyebrow">You need</span><h3>A laptop, a Google account and one PDF</h3><p>Everything runs in free Google Colab, so there's nothing to install. Pick a PDF with text you can select, and nothing private in it.</p></div>
+  </div>
+</section>
+<section class="section offer-section" id="enrol" aria-labelledby="enrol-title">
+  <div class="container offer-grid">
+    <div class="offer-copy">
+      <span class="eyebrow">Before you pay</span>
+      <h2 id="enrol-title">Save your <em>seat.</em></h2>
+      <p>Good to know first:</p>
+      <ul class="check-list">{before_html}</ul>
+    </div>
+    <div class="offer-card" id="enrol-card" data-cohort data-products="{e(c["id"])}" data-opens="{e(c["enrol_opens"])}" data-closes="{e(c["enrol_closes"])}">
+      <div class="offer-top"><span class="offer-icon" aria-hidden="true">●</span><span>Builder Lab · {e(cohort_date(c["date"]))}, {e(time_range)}</span></div>
+      <p class="test-banner" data-test-banner hidden>Test mode: pay with the gateway's test cards or UPI. Nothing is charged.</p>
+      <div class="enrol-wait" data-enrol-wait>
+        <p class="enrol-status" data-enrol-status role="status">Lab seats open {e(cohort_date(c["enrol_opens"][:10], "long"))} at {e(clock(opens))} IST and close {e(cohort_date(c["enrol_closes"][:10]))} at {e(clock(closes))} IST.</p>
+        <p class="offer-sub">The free webinar that morning builds the app the lab starts from.</p>
+        <div class="enrol-actions"><a class="button button-primary button-block" href="/webinar/">Join the free webinar</a></div>
+      </div>
+      {cohort_form(lab=True)}
+      {cohort_done("The Meet link and the setup steps come by email by Friday 15 January.")}
+    </div>
+  </div>
+</section>
+<section class="section container faq-section" id="faq" aria-labelledby="lab-faq-title">
+  <div class="faq-aside"><span class="eyebrow">Builder Lab</span><h2 id="lab-faq-title">Questions before you join.</h2><p>Anything else? Email <a class="text-link" href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a>.</p></div>
+  {faq_list(faqs)}
+</section>
+"""
+    return {
+        "path": f'/{c["slug"]}/', "out": f'{c["slug"]}/index.html',
+        "title": "Builder Lab: An AI App on Your Own PDF, Live",
+        "description": f'Live in Hinglish, {cohort_date(c["date"], "long")}, {time_range}: get an app that answers questions from your own PDF, with page numbers. {inr(c["price"])}, {c["seats"]} seats.',
+        "body": body, "scripts": ["cohort"], "marketing": False,
+        "header_cta": '<a class="button button-primary button-small" href="#enrol" data-cta="header-lab">Save my seat</a>',
+        "schema": [org_schema(), person_schema(), schema, breadcrumb_schema([("Home", "/"), ("Builder Lab", f'/{c["slug"]}/')])],
     }
 
 
@@ -2704,7 +2822,7 @@ def build() -> int:
     clean_output()
     copy_assets(stage)
     pages = [page_home(), page_courses(), page_pricing(), *[page_track(t) for t in TRACKS], *[page_new_course(c) for c in NEW_COURSES], page_guide(), page_step_guide(), page_playground(), *[page_lab(lab) for lab in LABS],
-             page_cohort(), page_privacy(), page_terms(), page_refund(), page_delivery(), page_contact(), page_welcome(), page_404()]
+             page_cohort(), page_builder_lab(), page_privacy(), page_terms(), page_refund(), page_delivery(), page_contact(), page_welcome(), page_404()]
     webinar = page_webinar()
     if webinar:
         pages.insert(1, webinar)

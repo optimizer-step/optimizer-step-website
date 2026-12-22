@@ -429,9 +429,9 @@
     if (text) {
       text.textContent = pending
         ? "Your payment went through and we're confirming it. Your confirmation email from " + from + " arrives within 30 minutes."
-        : "Your confirmation is on its way from " + from + ". The Meet link and the setup steps come by email before Session 1.";
+        : "Your confirmation is on its way from " + from + ". " + (done.getAttribute("data-next") || "The Meet link and the setup steps come by email before Session 1.");
     }
-    if (payment) payment.textContent = (order.test ? "Test mode, nothing charged. " : "") + "Paid " + inr(order.price) + (order.founding ? " (founding price)" : "") + " · Payment ID " + paymentId;
+    if (payment) payment.textContent = (order.test ? "Test mode, nothing charged. " : "") + "Paid " + inr(order.price) + (order.founding ? " (founding price)" : "") + (order.lab_credit ? ", after " + inr(order.lab_credit) + " off for your lab" : "") + " · Payment ID " + paymentId;
     form.hidden = true;
     card.classList.add("is-done");
     done.hidden = false;
