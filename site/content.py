@@ -1054,7 +1054,7 @@ CHALLENGE = {
             "a": "You will pay 100 rupees for the lost card and 500 rupees for the paper.",
             "pdf": [(8, "The library charges a fine of 5 rupees per day for every book returned late.")],
             "right": False,
-            "why": "12 din, 5 rupaye roz: 60 rupaye. AI ne lost library card aur exam revaluation ki fees jod di, jo kisi ne poochi hi nahi thi.",
+            "why": "12 din, 5 rupaye roz: 60 rupaye. AI ne lost library card aur exam revaluation ki fees add kar di, jo kisi ne poochi hi nahi thi.",
         },
     ],
 }
