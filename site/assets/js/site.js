@@ -138,6 +138,9 @@
     if (/^G-[A-Z0-9]+$/i.test(ga) || /^AW-\d+$/i.test(ads)) {
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
+      // The privacy page promises no ad personalisation. These work only before the "js" line (checked: npa=1 in the hits).
+      window.gtag("set", "allow_google_signals", false);
+      window.gtag("set", "allow_ad_personalization_signals", false);
       window.gtag("js", new Date());
       if (/^G-[A-Z0-9]+$/i.test(ga)) window.gtag("config", ga);
       if (/^AW-\d+$/i.test(ads)) window.gtag("config", ads);

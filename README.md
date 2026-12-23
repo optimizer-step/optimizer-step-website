@@ -142,6 +142,11 @@ technical support, Google signals is off, retention is 2 months for events and 1
 page states all of this, so change it there too if a setting changes. Visitor counts: Reports → Realtime, or
 Reports → Engagement → Pages and screens.
 
+Google Ads (search ads, from late December 2026): the ads account is linked to that Analytics property with personalised
+advertising off, and it counts sign-ups by importing the `generate_lead` event. So `googleAdsId` stays empty; fill it only
+to use Google's own ads tag instead, and then change the privacy page too. `site.js` switches ad personalisation off with
+`gtag("set", ...)`, which only works before the `gtag("js", ...)` line.
+
 1. Paste your IDs into `site/assets/js/config.js` → `tracking` (Meta Pixel ID, GA4 measurement ID, Google Ads ID
    and sign-up conversion label, Microsoft Clarity project ID), rebuild and push. Empty IDs load nothing.
 2. Events sent automatically:
