@@ -1013,3 +1013,48 @@ LAB = {
         ("Give it a page and share it", "Put a simple page on top so someone else can ask your PDF a question, then show it to the group."),
     ],
 }
+
+# /webinar/challenge/: five answers the Webinar 2 app gave, right or wrong, with the handbook line that settles each one.
+# Questions, answers and handbook lines are word for word; change them only from a new run.
+CHALLENGE = {
+    "webinar": "talk-to-your-pdf-2027-01-09",
+    "model": "Qwen3.5 0.8B",
+    "rounds": [
+        {
+            "q": "I came to class 12 minutes late. Am I marked present?",
+            "a": "Not in the PDF.",
+            "pdf": [(5, "Attendance is taken in the first 10 minutes of every class. A student who comes in later is marked absent.")],
+            "right": False,
+            "why": "Page 5 pe saaf likha hai: 10 minute ke baad absent. App ye line dhoondh hi nahi paya, isliye AI tak pahunchi nahi.",
+        },
+        {
+            "q": "My CGPA is 6.4. Can I sit for placements?",
+            "a": "No, you cannot sit for placements because your CGPA of 6.4 is below the required 6.5 threshold.",
+            "pdf": [(9, "To sit for placements, a student needs a CGPA of 6.5 or more and no pending backlog.")],
+            "right": True,
+            "why": "6.4, 6.5 se kam hai, toh No sahi hai. Par CGPA 7 pe isi AI ne bola tha ki 7 bhi 6.5 se kam hai.",
+        },
+        {
+            "q": "My attendance is 75 percent. Can I still sit the exam?",
+            "a": "Yes, you can still sit the exam as long as your attendance is at least 80 percent.",
+            "pdf": [(4, "A student needs 80 percent attendance in a subject to sit its end-semester exam.")],
+            "right": False,
+            "why": "75, 80 se kam hai, phir bhi AI ne Yes bola. Page 5 pe ek raasta hai: 1,000 rupaye ki condonation fee aur principal ki approval. AI ne woh bataya hi nahi.",
+        },
+        {
+            "q": "How much is the late fine for fees and the late fine for a library book?",
+            "a": "The late fine for library books is 5 rupees per day, while the late fine for student fees is 500 rupees.",
+            "pdf": [(2, "After that, a late fine of 500 rupees is added."),
+                    (8, "The library charges a fine of 5 rupees per day for every book returned late.")],
+            "right": True,
+            "why": "Do alag pages se dono numbers sahi nikaale. Isi model ne aasaan sawaal galat kiye, ye mushkil wala sahi.",
+        },
+        {
+            "q": "I returned a book 12 days late. How much do I pay?",
+            "a": "You will pay 100 rupees for the lost card and 500 rupees for the paper.",
+            "pdf": [(8, "The library charges a fine of 5 rupees per day for every book returned late.")],
+            "right": False,
+            "why": "12 din, 5 rupaye roz: 60 rupaye. AI ne lost library card aur exam revaluation ki fees jod di, jo kisi ne poochi hi nahi thi.",
+        },
+    ],
+}

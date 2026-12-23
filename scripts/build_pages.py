@@ -57,6 +57,7 @@ GUIDE = content.GUIDE
 WEBINARS = getattr(content, "WEBINARS", [])
 COHORT = content.COHORT
 LAB = content.LAB
+CHALLENGE = content.CHALLENGE
 TRACK_BY_ID = {t["id"]: t for t in TRACKS}
 LAB_BY_SLUG = {lab["slug"]: lab for lab in LABS}
 URL = SITE["url"]
@@ -1787,7 +1788,7 @@ def webinar_ics(w: dict) -> str:
     return "\r\n".join(fold(line) for line in lines) + "\r\n"
 
 
-def webinar_form(w: dict) -> str:
+def webinar_form(w: dict, short: bool = False) -> str:
     chips = "".join(
         f'<label class="chip"><input type="radio" name="experience" value="{e(x)}"{" required" if i == 0 else ""} '
         f'aria-describedby="w-experience-error"><span>{e(x)}</span></label>'
@@ -1795,7 +1796,7 @@ def webinar_form(w: dict) -> str:
     )
     _, _, day_short = webinar_when(w)
     when = f"{day_short}, {clock(webinar_start(w).astimezone(IST))} IST"
-    return f"""<form class="signup-form" data-webinar-form data-webinar-id="{e(w["id"])}" data-webinar-title="{e(w["title"])}" data-webinar-when="{e(when)}" novalidate>
+    form = f"""<form class="signup-form" data-webinar-form data-webinar-id="{e(w["id"])}" data-webinar-title="{e(w["title"])}" data-webinar-when="{e(when)}" novalidate>
   <p class="form-note" data-webinar-note hidden></p>
   <div class="field">
     <label for="w-name">Your name</label>
@@ -1809,28 +1810,31 @@ def webinar_form(w: dict) -> str:
     <p class="field-suggest" data-email-suggest hidden>Did you mean <button type="button"></button>?</p>
     <p class="field-error" id="w-email-error" data-error-for="email" hidden></p>
   </div>
-  <label class="check-field"><input type="checkbox" name="wa_optin" value="yes" data-wa-toggle aria-controls="w-wa-field"><span>Also remind me on WhatsApp</span></label>
+  <!--more--><label class="check-field"><input type="checkbox" name="wa_optin" value="yes" data-wa-toggle aria-controls="w-wa-field"><span>Also remind me on WhatsApp</span></label>
   <div class="field" id="w-wa-field" data-wa-field hidden>
     <label for="w-whatsapp">WhatsApp number</label>
     <input id="w-whatsapp" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="98765 43210" aria-describedby="w-whatsapp-hint w-whatsapp-error">
     <p class="field-hint" id="w-whatsapp-hint">Indian numbers: just the 10 digits. Other countries: start with + and the country code. We only send messages about this webinar.</p>
     <p class="field-error" id="w-whatsapp-error" data-error-for="whatsapp" hidden></p>
-  </div>
+  </div><!--/more-->
   <fieldset class="field">
     <legend>Your experience</legend>
     <div class="chip-row">{chips}</div>
     <p class="field-error" id="w-experience-error" data-error-for="experience" hidden></p>
   </fieldset>
-  <div class="field">
+  <!--more--><div class="field">
     <label for="w-idea">Anything you'd like me to cover? <span class="optional">(optional)</span></label>
     <input id="w-idea" name="idea" type="text" maxlength="200" placeholder="For example: how do I pick a model?">
-  </div>
+  </div><!--/more-->
   <div class="hp" aria-hidden="true"><label for="w-company">Company</label><input id="w-company" type="text" name="company" tabindex="-1" autocomplete="off"></div>
   <p class="form-error" data-form-error role="alert" hidden></p>
   <button class="button button-primary button-block" type="submit" data-submit><span>Register free</span> <span class="arrow" aria-hidden="true">→</span></button>
   <ul class="trust-row"><li>Free</li><li>No payment details</li><li>Takes 20 seconds</li></ul>
   <p class="form-fineprint">We'll email you the live link, the reminders and the notebook, and now and then news about Optimizer Step courses. Unsubscribe any time. See the <a href="/privacy/">privacy policy</a> and <a href="/terms/">terms</a>.</p>
 </form>"""
+    if short:
+        return re.sub(r"\s*<!--more-->.*?<!--/more-->", "", form, flags=re.S)
+    return form.replace("<!--more-->", "").replace("<!--/more-->", "")
 
 
 def webinar_done(w: dict) -> str:
@@ -2202,6 +2206,65 @@ def page_webinar_draw() -> dict:
         "body": body,
         "section": "webinar",
         "scripts": ["digits-data", "draw"],
+        "noindex": True,
+    }
+
+
+def page_webinar_challenge() -> dict | None:
+    w = next_webinar()
+    if not w or w["id"] != CHALLENGE["webinar"]:
+        return None
+    start_ist = webinar_start(w).astimezone(IST)
+    rounds = []
+    for i, x in enumerate(CHALLENGE["rounds"]):
+        lines = "".join(f'<p><span>handbook.pdf, page {n}</span>{e(line)}</p>' for n, line in x["pdf"])
+        rounds.append(f"""<article class="catch-round" data-round data-right="{"yes" if x["right"] else "no"}"{"" if i == 0 else " hidden"} aria-label="Sawaal {i + 1}">
+  <div class="catch-app"><p class="catch-q">{e(x["q"])}</p><p class="catch-a"><span>AI ka jawab</span>{e(x["a"])}</p></div>
+  <div class="catch-pdf">{lines}</div>
+  <div class="catch-pick" data-pick><button class="catch-yes" type="button" data-say="yes">Sahi</button><button class="catch-no" type="button" data-say="no">Galat</button></div>
+  <div class="catch-result" data-result tabindex="-1" hidden><p class="catch-verdict" data-verdict></p><p>{e(x["why"])}</p><button class="button button-primary button-block" type="button" data-next>{"Score dekho" if i == len(CHALLENGE["rounds"]) - 1 else "Agla jawab"} <span class="arrow" aria-hidden="true">→</span></button></div>
+</article>""")
+    dots = "".join("<i></i>" for _ in rounds)
+    agenda_line = f"{start_ist:%A} {start_ist.day} {start_ist:%B}, {clock(start_ist)}"
+    body = f"""
+<section class="container catch" data-catch>
+  <div class="catch-head">
+    <h1>AI ki galti pakdo.</h1>
+    <p class="lead">Ek AI app ke 5 asli jawab. Kuch sahi, kuch galat.</p>
+  </div>
+  <div class="catch-card" data-card>
+    <div class="catch-bar"><span data-count>1 / {len(rounds)}</span><span class="catch-dots" data-dots aria-hidden="true">{dots}</span></div>
+    {"".join(rounds)}
+    <div class="catch-end" data-end tabindex="-1" hidden>
+      <p class="catch-score"><strong data-score>0</strong><span>/ {len(rounds)}</span></p>
+      <p class="catch-line" data-line></p>
+      <p class="catch-build">Ab yahi app khud banao: {e(agenda_line)} IST, live aur free. Pehle banayenge, phir todenge.</p>
+      <a class="button button-primary button-block" href="#register" data-join>Free live join karo <span class="arrow" aria-hidden="true">→</span></a>
+      <button class="button button-outline button-block" type="button" data-dare>Dost ko challenge karo</button>
+    </div>
+  </div>
+  <p class="catch-note">Model: {e(CHALLENGE["model"])}. Handbook hamara sample hai. <a class="text-link" href="#register">Seedha register karna hai?</a></p>
+</section>
+<section class="container catch-join" id="register" aria-labelledby="catch-join-title">
+  <div class="offer-card" id="register-form" data-webinar-card>
+    <h2 id="catch-join-title">Ye AI app khud banao, live.</h2>
+    <p class="offer-sub">{e(agenda_line)} IST, YouTube Live, Hinglish mein. Free Google Colab, koi install nahi. Notebook email pe aayega.</p>
+    {webinar_form(w, short=True)}
+    {webinar_done(w)}
+  </div>
+  <p class="catch-note"><a class="text-link" href="/webinar/">Webinar ka poora plan dekho</a></p>
+</section>
+"""
+    return {
+        "path": "/webinar/challenge/",
+        "out": "webinar/challenge/index.html",
+        "title": "AI ki galti pakdo: 5 asli jawab | Optimizer Step",
+        "og_title": "AI ki galti pakdo. Aap 5 mein se kitne pakad loge?",
+        "description": "Ek AI app ne college handbook se 5 sawaalon ke jawab diye. Kuch sahi, kuch galat. Aap kitne pakad loge?",
+        "body": body,
+        "section": "webinar",
+        "scripts": ["webinar", "challenge"],
+        "header_cta": '<a class="button button-primary button-small" href="#register" data-cta="header-challenge">Register free</a>',
         "noindex": True,
     }
 
@@ -2669,7 +2732,7 @@ def build() -> int:
     webinar = page_webinar()
     if webinar:
         pages.insert(1, webinar)
-        pages += [p for p in (page_webinar_quiz(), page_webinar_certificate(), page_webinar_notebook()) if p]
+        pages += [p for p in (page_webinar_quiz(), page_webinar_certificate(), page_webinar_notebook(), page_webinar_challenge()) if p]
         pages.append(page_webinar_draw())
     for page in pages:
         target = OUT / page["out"]

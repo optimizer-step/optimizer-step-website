@@ -1033,3 +1033,46 @@ main:focus { outline: none; }
   .draw-card { grid-template-columns: 1fr; padding: 16px; gap: 22px; }
   .draw-pair, .draw-numbers { max-width: none; }
 }
+
+/* ---------- /webinar/challenge/ ---------- */
+.catch { padding: 18px 0 28px; max-width: 760px; }
+.catch-head h1 { font-size: clamp(2rem, 7.4vw, 3.4rem); line-height: 1.04; letter-spacing: -0.035em; margin: 0 0 8px; }
+.catch-head .lead { color: var(--muted); font-size: 1.02rem; line-height: 1.5; margin: 0 0 14px; }
+.catch-card { border: 1px solid var(--line); border-radius: 20px; background: var(--panel); padding: 16px 18px 18px; }
+.catch-bar { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 10px; }
+.catch-dots { display: flex; gap: 7px; }
+.catch-dots i { width: 26px; height: 7px; border-radius: 4px; background: var(--line); }
+.catch-dots .hit { background: var(--accent-2); }
+.catch-dots .miss { background: var(--danger); }
+.catch-round[hidden], .catch-end[hidden], .catch-result[hidden], .catch-pick[hidden] { display: none; }
+.catch-app { font-family: var(--mono); }
+.catch-app p { margin: 0; text-wrap: wrap; }
+.catch-q { color: var(--muted); font-size: 0.98rem; line-height: 1.45; }
+.catch-a { margin-top: 10px !important; font-size: 1.12rem; font-weight: 700; line-height: 1.4; }
+.catch-a span { display: block; font-family: var(--font); font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+.is-wrong .catch-a { color: var(--danger); }
+.is-right .catch-a { color: var(--accent-2); }
+.catch-pdf { display: grid; gap: 10px; margin: 14px 0; padding: 12px 16px 14px; border-radius: 12px; background: #f7f3e6; color: #171a20; }
+.catch-pdf p { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.06rem; line-height: 1.4; font-variant-numeric: lining-nums; }
+.catch-pdf span { display: block; font-family: var(--mono); font-size: 0.78rem; font-weight: 700; color: #6c6656; }
+.catch-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.catch-pick button { min-height: 60px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel-3); color: var(--text); font-size: 1.2rem; font-weight: 750; transition: transform 0.12s, border-color 0.12s; }
+.catch-pick button:active { transform: scale(0.97); }
+.catch-pick .catch-yes:hover { border-color: var(--accent-2); }
+.catch-pick .catch-no:hover { border-color: var(--danger); }
+.catch-result { display: grid; gap: 10px; }
+.catch-result:focus, .catch-end:focus { outline: none; }
+.catch-result p { margin: 0; line-height: 1.5; }
+.catch-verdict { font-size: 1.16rem; font-weight: 750; }
+.catch-result.hit .catch-verdict { color: var(--accent-2); }
+.catch-result.miss .catch-verdict { color: var(--danger); }
+.catch-end { text-align: center; display: grid; gap: 12px; }
+.catch-end p { margin: 0; }
+.catch-score { display: flex; justify-content: center; align-items: baseline; gap: 8px; }
+.catch-score strong { font-size: 5.4rem; line-height: 1; letter-spacing: -0.04em; }
+.catch-score span { font-size: 1.6rem; color: var(--muted); }
+.catch-line { font-size: 1.16rem; font-weight: 700; }
+.catch-build { color: var(--muted); line-height: 1.5; margin-bottom: 6px !important; }
+.catch-note { color: var(--muted); font-size: 0.88rem; text-align: center; margin: 14px 0 0; }
+.catch-join { max-width: 620px; padding: 26px 0 90px; }
+.catch-join h2 { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.12; letter-spacing: -0.025em; margin: 0 0 8px; }
