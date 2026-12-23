@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gradient Descent Visualization: Interactive Demo | Optimizer Step</title>
+<meta name="description" content="Interactive gradient descent visualization: drag points, change the learning rate and watch the loss fall one optimizer step at a time. Free, in your browser.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="facebook-domain-verification" content="jmv9t7o5fqeidwmqgq9tad9666v746">
+<link rel="canonical" href="https://www.optimizerstep.com/playground/gradient-descent/">
+<meta name="theme-color" content="#080b13">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Optimizer Step">
+<meta property="og:locale" content="en_IN">
+<meta property="og:title" content="Gradient Descent Visualization: Interactive Demo | Optimizer Step">
+<meta property="og:description" content="Interactive gradient descent visualization: drag points, change the learning rate and watch the loss fall one optimizer step at a time. Free, in your browser.">
+<meta property="og:url" content="https://www.optimizerstep.com/playground/gradient-descent/">
+<meta property="og:image" content="https://www.optimizerstep.com/assets/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Optimizer Step: learn AI and machine learning by building it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@optimizerstep">
+<meta name="twitter:title" content="Gradient Descent Visualization: Interactive Demo | Optimizer Step">
+<meta name="twitter:description" content="Interactive gradient descent visualization: drag points, change the learning rate and watch the loss fall one optimizer step at a time. Free, in your browser.">
+<meta name="twitter:image" content="https://www.optimizerstep.com/assets/img/og-image.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/img/icon-192.png?v=607c69a009">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script>window.OS_PIXEL_BOOT=1;!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");fbq.disablePushState=!0;fbq("init","1131433136148670");fbq("track","PageView");</script>
+<link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="stylesheet" href="/assets/css/site.css?v=5df77c0dc7">
+<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("optimizerstep-theme-v1")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","@id":"https://www.optimizerstep.com/#organization","name":"Optimizer Step","alternateName":"OptimizerStep","description":"Hands-on AI and machine learning courses and free YouTube lessons, from Python and ML foundations to deep learning, NLP and RAG.","url":"https://www.optimizerstep.com/","logo":"https://www.optimizerstep.com/assets/img/icon-512.png","email":"admin@optimizerstep.com","sameAs":["https://www.youtube.com/@optimizerstep","https://www.instagram.com/optimizerstep/","https://x.com/optimizerstep"],"founder":{"@id":"https://www.optimizerstep.com/#instructor"},"areaServed":"IN","knowsAbout":["Machine learning","Artificial intelligence","Deep learning","PyTorch","Computer vision","Natural language processing","Transformers","Retrieval-augmented generation","Python"]},{"@type":"LearningResource","name":"Gradient descent visualizer","description":"Interactive gradient descent visualization: drag points, change the learning rate and watch the loss fall one optimizer step at a time. Free, in your browser.","url":"https://www.optimizerstep.com/playground/gradient-descent/","learningResourceType":"Interactive simulation","isAccessibleForFree":true,"provider":{"@id":"https://www.optimizerstep.com/#organization"}},{"@type":"FAQPage","@id":"https://www.optimizerstep.com/playground/gradient-descent/#faq","mainEntity":[{"@type":"Question","name":"What is gradient descent?","acceptedAnswer":{"@type":"Answer","text":"Gradient descent is how most machine learning models learn. It measures the loss, computes the gradient (how the loss changes when each weight moves a little), and moves every weight a small step in the direction that lowers the loss. Repeating that step trains the model."}},{"@type":"Question","name":"What does the learning rate do?","acceptedAnswer":{"@type":"Answer","text":"It sets the size of each step: new weight = old weight − learning rate × gradient. Too small and training crawls. Too large and every step overshoots the minimum, so the loss grows instead of falling. Try the Exploding preset above."}},{"@type":"Question","name":"How is this related to optimizer.step() in PyTorch?","acceptedAnswer":{"@type":"Answer","text":"Every update you see in this lab is one optimizer step. In PyTorch, loss.backward() computes the gradients and optimizer.step() applies the update. See what optimizer.step() does, with outputs from a real run."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.optimizerstep.com/"},{"@type":"ListItem","position":2,"name":"ML Playground","item":"https://www.optimizerstep.com/playground/"},{"@type":"ListItem","position":3,"name":"Gradient Descent","item":"https://www.optimizerstep.com/playground/gradient-descent/"}]}]}</script>
+<script defer src="/assets/js/config.js?v=ecf79847cb"></script><script defer src="/assets/js/site.js?v=d105be8823"></script><script defer src="/assets/js/playground.js?v=9fb383ce9b"></script>
+</head>
+<body data-lab="regression">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="container nav-inner">
+<a class="brand" href="/" aria-label="Optimizer Step home"><img src="/assets/img/emblem-72.webp?v=b35898c9ce" srcset="/assets/img/emblem-72.webp?v=b35898c9ce 1x, /assets/img/emblem-144.webp?v=8e422943fc 2x" width="36" height="36" alt=""><span>optimizer<span class="brand-muted">step</span><span class="brand-period">.</span></span></a>
+<nav class="site-nav" aria-label="Main"><a href="/webinar/">Free webinar</a><a href="/cohort/">Live cohort</a><a href="/courses/">Courses</a><a href="/playground/" aria-current="page">Playground</a><a href="/pricing/">Pricing</a><a href="/#instructor">Instructor</a><a href="/#faq">FAQ</a></nav>
+<div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false">◐</button><a class="button button-primary button-small" href="/webinar/" data-cta="header">Join free webinar</a></div>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<section class="container page-hero">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/playground/">ML Playground</a></li><li aria-current="page">Gradient Descent</li></ol></nav>
+<p class="eyebrow" style="margin-top:28px">ML Playground · Lab 01</p>
+<h1>Watch gradient descent <em>learn a curve.</em></h1>
+<p class="lead">Add or drag points, then watch gradient descent fit a curve one step at a time. Change the learning rate to see training converge, crawl or explode.</p>
+</section>
+<section class="container" aria-label="Interactive lab" data-hero-cta>
+<nav class="lab-nav" aria-label="Playground labs"><a href="/playground/gradient-descent/" aria-current="page">Gradient Descent</a><a href="/playground/decision-boundary/">Decision Boundary</a><a href="/playground/k-means/">K-Means Clustering</a><a href="/playground/attention/">Text Attention</a></nav>
+<div class="lab-panel" id="panel-regression">
+<div class="lab-intro"><div><span class="eyebrow no-line">Lab 01 / Signature experiment</span><h2>Optimizer Step</h2><p>Add or drag points, then watch gradient descent learn the curve one step at a time.</p></div><span class="lab-chip">REGRESSION</span></div>
+<div class="lab-layout">
+<div class="lab-canvas-wrap"><canvas id="regressionCanvas" width="720" height="430" aria-label="Regression plot. Click or tap to add a point; drag points to move them."></canvas><p class="canvas-hint">Click to add a point · Drag to move one</p></div>
+<div class="lab-controls">
+<label>Learning rate <output id="lrValue">0.080</output><input id="learningRate" type="range" min="0.005" max="1.5" step="0.005" value="0.08"></label>
+<label>Polynomial degree <output id="degreeValue">2</output><input id="degree" type="range" min="1" max="4" step="1" value="2"></label>
+<div class="control-buttons"><button class="button button-primary" id="regRun" type="button">Pause training</button><button class="button button-outline" id="regReset" type="button">Reset</button></div>
+<div class="preset-row"><span>Try a preset</span><button data-reg-preset="linear" type="button">Linear</button><button data-reg-preset="curve" type="button">Curve</button><button data-reg-preset="explode" type="button">Exploding</button></div>
+<div class="metrics"><div><span>Loss</span><strong id="regLoss">—</strong></div><div><span>Steps</span><strong id="regSteps">0</strong></div></div>
+<p class="lab-insight" id="regInsight" aria-live="polite">Each step nudges the weights in the direction that reduces the loss.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="section container explainer" aria-label="How it works">
+<div class="prose">
+<h2>How gradient descent works</h2>
+<p>The model is a polynomial: a curve described by a few weights. Training means finding the weights that make the curve pass as close as possible to your points.</p>
+<h3>1. Measure the error</h3>
+<p>For every point the model makes a prediction, and we measure how far off it is. Squaring those errors and averaging them gives the <strong>mean squared error</strong>: the loss shown in the panel.</p>
+<h3>2. Step downhill</h3>
+<p>The gradient says how the loss changes when each weight moves a little. Gradient descent moves every weight a small step against it: <code>w = w − learning_rate × gradient</code>. Repeat, and the loss falls. In PyTorch this update is one call to <a href="/pytorch-optimizer-step/">optimizer.step()</a>.</p>
+<h3>3. Pick the learning rate carefully</h3>
+<p>Too small and training crawls. Too large and every step overshoots the minimum, so the loss explodes. Try the <strong>Exploding</strong> preset, then lower the rate.</p>
+<h3>4. Match the model to the data</h3>
+<p>A degree-1 model can only draw a straight line. Higher degrees can bend, but they can also start chasing noise. That trade-off is where overfitting begins.</p>
+</div>
+<aside class="side-card" aria-label="Related lessons">
+<h2>Watch the lesson</h2>
+<div class="video-grid"><a class="video-card" href="https://www.youtube.com/watch?v=IyYEGcmmaak" target="_blank" rel="noopener" data-outbound="video-card"><img src="https://i.ytimg.com/vi/IyYEGcmmaak/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async"><div><strong>Gradient descent: why one number breaks AI training</strong><span>Hindi · YouTube <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens YouTube)</span></span></div></a><a class="video-card" href="https://www.youtube.com/watch?v=AZ0jMY8ADXA" target="_blank" rel="noopener" data-outbound="video-card"><img src="https://i.ytimg.com/vi/AZ0jMY8ADXA/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async"><div><strong>SGD vs Momentum vs Adam: optimizers explained visually</strong><span>Hindi · YouTube <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens YouTube)</span></span></div></a></div>
+</aside>
+</section>
+<section class="section container faq-section" id="faq" aria-labelledby="lab-faq-title">
+<div class="faq-aside"><span class="eyebrow">Gradient Descent</span><h2 id="lab-faq-title">Common questions.</h2><p>Try each answer in the lab above.</p></div>
+<div class="faq-list"><details><summary>What is gradient descent?</summary><div><p>Gradient descent is how most machine learning models learn. It measures the loss, computes the gradient (how the loss changes when each weight moves a little), and moves every weight a small step in the direction that lowers the loss. Repeating that step trains the model.</p></div></details><details><summary>What does the learning rate do?</summary><div><p>It sets the size of each step: new weight = old weight &minus; learning rate &times; gradient. Too small and training crawls. Too large and every step overshoots the minimum, so the loss grows instead of falling. Try the <strong>Exploding</strong> preset above.</p></div></details><details><summary>How is this related to optimizer.step() in PyTorch?</summary><div><p>Every update you see in this lab is one optimizer step. In PyTorch, <code>loss.backward()</code> computes the gradients and <code>optimizer.step()</code> applies the update. See <a href="/pytorch-optimizer-step/">what optimizer.step() does</a>, with outputs from a real run.</p></div></details></div>
+</section>
+<section class="section-tight"><div class="container"><div class="cta-band">
+<div><span class="eyebrow">Go deeper</span><h2>Learn this properly in <em>ML Foundations.</em></h2><p>The ML Foundations track turns this lab into real code and a project you can show.</p></div>
+<div class="cta-actions"><a class="button button-primary" href="/webinar/" data-cta="lab-band">Join the free webinar <span class="arrow" aria-hidden="true">→</span></a><a class="text-link" href="/courses/ml-foundations/">See the ML Foundations syllabus</a></div>
+</div></div></section>
+</main>
+<footer class="site-footer">
+<div class="container footer-inner">
+<div class="footer-brand">
+<a class="brand" href="/" aria-label="Optimizer Step home"><img src="/assets/img/emblem-72.webp?v=b35898c9ce" width="36" height="36" alt="" loading="lazy"><span>optimizer<span class="brand-muted">step</span><span class="brand-period">.</span></span></a>
+<p>Make the model make sense. Hands-on AI and machine learning courses from the Optimizer Step YouTube channel.</p>
+<ul class="social-row" aria-label="Optimizer Step on social media"><li><a href="https://www.youtube.com/@optimizerstep" target="_blank" rel="noopener" data-outbound="footer">YouTube <span aria-hidden="true">↗</span></a></li><li><a href="https://www.instagram.com/optimizerstep/" target="_blank" rel="noopener" data-outbound="footer">Instagram <span aria-hidden="true">↗</span></a></li><li><a href="https://www.linkedin.com/in/kalluri-venkatesh-3a2046204/" target="_blank" rel="noopener" data-outbound="footer">LinkedIn <span aria-hidden="true">↗</span></a></li><li><a href="https://x.com/optimizerstep" target="_blank" rel="noopener" data-outbound="footer">X <span aria-hidden="true">↗</span></a></li></ul>
+</div>
+<div class="footer-col"><h2>Learn</h2><ul><li><a href="/webinar/">Free live webinar</a></li><li><a href="/lab/">Builder Lab</a></li><li><a href="/cohort/">Live cohort</a></li><li><a href="/courses/">All courses</a></li><li><a href="/learn-ai-ml/">AI &amp; ML roadmap</a></li><li><a href="/pytorch-optimizer-step/">What optimizer.step() does</a></li><li><a href="/playground/">ML Playground</a></li><li><a href="https://www.youtube.com/@optimizerstep" target="_blank" rel="noopener" data-outbound="footer">Free YouTube lessons</a></li></ul></div>
+<div class="footer-col"><h2>Courses</h2><ul><li><a href="/courses/ml-foundations/">ML Foundations</a></li><li><a href="/courses/deep-learning-vision/">Deep Learning &amp; Vision</a></li><li><a href="/courses/nlp-transformers/">NLP &amp; Transformers</a></li><li><a href="/courses/rag/">Build with RAG</a></li><li><a href="/courses/ai-full-course/">AI Full Course: Zero to Agents</a></li><li><a href="/courses/agentic-ai/">Agentic AI: Build AI Agents</a></li><li><a href="/courses/claude-code/">Claude &amp; Claude Code Tutorial</a></li><li><a href="/courses/antigravity/">Google Antigravity Tutorial</a></li></ul></div>
+<div class="footer-col"><h2>Optimizer Step</h2><ul><li><a href="/#instructor">Meet the instructor</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/refund/">Refund policy</a></li><li><a href="/delivery/">Shipping and delivery</a></li></ul></div>
+</div>
+<div class="container footer-bottom"><span>© <span data-year>2026</span> Optimizer Step. All rights reserved.</span></div>
+</footer>
+</body>
+</html>

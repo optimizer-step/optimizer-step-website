@@ -22,3 +22,9 @@ tests/tmp*/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Build tooling (npm ci installs it)
+node_modules/
+
+# The webinar quiz answers (pasted into Apps Script, never published)
+backend/apps-script/QuizSeed.gs
