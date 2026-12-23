@@ -167,6 +167,26 @@ def tier_table() -> str:
     return f'<div class="table-scroll"><table class="tier-table"><caption class="visually-hidden">What each tier includes</caption><thead><tr><td></td>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
+def cohort_promo() -> str:
+    """The paid live cohort on the home page. Left out of builds made after enrolment closes."""
+    c = COHORT
+    closes = datetime.fromisoformat(c["enrol_closes"])
+    if datetime.now(closes.tzinfo) > closes:
+        return ""
+    t0, t1 = c["tiers"]
+    sessions = "".join(f'<li><strong>{e(title)}</strong><span>{e(cohort_date(day)[4:])}</span></li>' for day, title, _ in c["sessions"])
+    return f"""<section class="section container" id="live-cohort" aria-labelledby="cohort-promo-title">
+  <div class="pricing-teaser cohort-promo">
+    <div><span class="eyebrow">{e(c["label"])} · Enrolment open</span><h2 id="cohort-promo-title">Ship your own AI app <em>in 4 Saturdays.</em></h2>
+    <p>Build a RAG + agent app on your own documents and deploy it, with live help from {e(SITE["instructor_first"])}. Live in Hinglish on Google Meet, 1:00 to 3:30 PM IST, from {e(cohort_date(c["sessions"][0][0], "long"))}. For people who know some Python.</p>
+    <p class="cohort-promo-price"><strong>{inr(t0["price"])}</strong> <span>or {inr(t1["price"])} with code reviews. Taxes included. Full refund until Session 2 starts.</span></p>
+    <div class="hero-actions"><a class="button button-primary" href="/{c["slug"]}/#enrol" data-cta="home-cohort">Enrol now <span class="arrow" aria-hidden="true">→</span></a><a class="button button-outline" href="/{c["slug"]}/" data-cta="home-cohort-plan">See the full plan</a></div>
+    <p class="form-fineprint">{c["seats"]} seats. Runs with at least {c["min_seats"]} students. Enrolment closes {e(cohort_date(c["enrol_closes"][:10]))}.</p></div>
+    <ol class="teaser-ladder" aria-label="The four Saturday sessions">{sessions}</ol>
+  </div>
+</section>"""
+
+
 def pricing_teaser() -> str:
     chips = "".join(f'<li><strong>{e(t["name"])}</strong><span>{inr(t["price"])}</span></li>' for t in PRICE_TIERS)
     return f"""<section class="section-tight container" aria-labelledby="ladder-title">
@@ -332,7 +352,7 @@ def jsonld(nodes: list[dict]) -> str:
 THEME_BOOT = ('<script>document.documentElement.classList.add("js");try{if(localStorage.getItem("optimizerstep-theme-v1")==="light")'
               'document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>')
 
-NAV = [("/webinar/", "Free webinar", "webinar"), ("/courses/", "Courses", "courses"), ("/playground/", "Playground", "playground"), ("/pricing/", "Pricing", "pricing"), ("/#instructor", "Instructor", None), ("/#faq", "FAQ", None)]
+NAV = [("/webinar/", "Free webinar", "webinar"), (f"/{content.COHORT['slug']}/", "Live cohort", "cohort"), ("/courses/", "Courses", "courses"), ("/playground/", "Playground", "playground"), ("/pricing/", "Pricing", "pricing"), ("/#instructor", "Instructor", None), ("/#faq", "FAQ", None)]
 
 
 def pixel_boot() -> str:
@@ -484,6 +504,7 @@ def page_home() -> dict:
   <div class="proof-item"><strong>4 tracks</strong><span>from regression to RAG</span></div>
   <div class="proof-item"><strong>₹0</strong><span>for ML Foundations</span></div>
 </div></section>
+{cohort_promo()}
 {skills_section()}
 <section class="section container" id="courses" aria-labelledby="courses-title">
   <div class="section-heading"><div><span class="eyebrow">The learning path</span><h2 id="courses-title">Go from “what is ML?” <em>to “I built that.”</em></h2></div><p>Four focused tracks, each ending in a project you can show and explain. ML Foundations is free for everyone.</p></div>
@@ -1553,6 +1574,7 @@ def page_cohort() -> dict:
                         f'From {inr(t0["price"])}, {c["seats"]} seats.'),
         "body": body,
         "scripts": ["cohort"],
+        "section": "cohort",
         "header_cta": '<a class="button button-primary button-small" href="#enrol" data-cta="header-cohort">Save my seat</a>',
         "schema": [org_schema(), person_schema(), course_schema, faq_schema, breadcrumb_schema(crumbs)],
     }

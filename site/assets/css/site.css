@@ -738,6 +738,17 @@ main:focus { outline: none; }
 .teaser-ladder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .teaser-ladder li { display: flex; justify-content: space-between; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
 .teaser-ladder span { color: var(--accent); font-weight: 700; }
+.cohort-promo .teaser-ladder { grid-template-columns: 1fr; }
+.cohort-promo .teaser-ladder span { white-space: nowrap; }
+.cohort-promo .cohort-promo-price { margin-top: 14px; }
+.cohort-promo .cohort-promo-price strong { color: var(--text); font-size: 1.7rem; }
+.cohort-promo .hero-actions { margin-top: 20px; }
+.cohort-promo .form-fineprint { margin-top: 14px; text-align: left; }
+.site-nav a, .nav-actions .button { white-space: nowrap; }
+/* Small laptops: the last two links are also in the footer, so the menu stays on one line. */
+@media (min-width: 861px) and (max-width: 1239px) {
+  .site-nav a[href="/#instructor"], .site-nav a[href="/#faq"] { display: none; }
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1060px) {
