@@ -26,7 +26,7 @@ window.OS_CONFIG = {
   capacity: 100,
   showCountsAfter: 10,
   statsRefreshSeconds: 90,
-  liveNotices: { enabled: true, showAfter: 10, perPage: 3, perSession: 6 },
+  liveNotices: { enabled: false, showAfter: 10, perPage: 3, perSession: 6 },
   todayAfter: 3,
   tracking: {
     ga4MeasurementId: "G-S37Q4VM880", // property "optimizerstep.com" in account "Optimizer Step" (admin@optimizerstep.com)

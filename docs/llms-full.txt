@@ -1,6 +1,6 @@
 # Optimizer Step: full details
 
-> Optimizer Step (https://www.optimizerstep.com/) is an online school for hands-on AI and machine learning courses, founded and taught by Kalluri Venkatesh, creator of the Optimizer Step YouTube channel (4,300+ subscribers, 120+ videos). Four project-first tracks go from ML foundations to deep learning, NLP and transformers, and retrieval-augmented generation (RAG). ML Foundations is free for everyone. The first 100 founding students get all four tracks free; after that, advanced tracks cost ₹999 each, All Tracks ₹1,999 and Pro ₹4,999 (one-time, taxes included, planned prices).
+> Optimizer Step (https://www.optimizerstep.com/) is an online school for hands-on AI and machine learning courses, founded and taught by Kalluri Venkatesh, creator of the Optimizer Step YouTube channel (4,300+ subscribers, 120+ videos). Four project-first tracks go from ML foundations to deep learning, NLP and transformers, and retrieval-augmented generation (RAG). ML Foundations is free for everyone. Advanced tracks cost ₹999 each, All Tracks ₹1,999 and Pro ₹4,999 (one-time, taxes included, planned prices).
 
 ## Instructor
 
@@ -50,7 +50,7 @@ Modules:
   - Transfer learning and model debugging: Reuse pretrained models and diagnose the bugs that make training fail.
 Project: You will train, evaluate and debug an image classifier in PyTorch, then improve it with transfer learning.
 Tools and topics: PyTorch, Neural networks, CNNs, Computer vision
-Price: Free for the first 100 founding students; then ₹999 for this track or ₹1,999 for All Tracks.
+Price: ₹999 for this track or ₹1,999 for All Tracks.
 
 ### NLP & Transformers
 
@@ -66,7 +66,7 @@ Modules:
   - Text classification and evaluation: Build a classifier, evaluate it fairly, and learn from the examples it gets wrong.
 Project: You will build a text classifier, measure it honestly, and dig into the examples it misclassifies to understand why.
 Tools and topics: NLP, Embeddings, Attention, Transformers
-Price: Free for the first 100 founding students; then ₹999 for this track or ₹1,999 for All Tracks.
+Price: ₹999 for this track or ₹1,999 for All Tracks.
 
 ### Build with RAG
 
@@ -82,7 +82,7 @@ Modules:
   - Evaluate answers and failure cases: Measure answer quality and find the failure cases before your users do.
 Project: You will build a question-answering system over your own documents that cites its sources, then evaluate where it breaks.
 Tools and topics: RAG, Vector search, LLMs, Evaluation
-Price: Free for the first 100 founding students; then ₹999 for this track or ₹1,999 for All Tracks.
+Price: ₹999 for this track or ₹1,999 for All Tracks.
 
 ## Pricing (planned, Indian rupees, one-time, all taxes included)
 
@@ -90,18 +90,18 @@ Price: Free for the first 100 founding students; then ₹999 for this track or �
 - Single Track (₹999): Go deep on the one skill you need. Includes: Everything in Starter; One advanced track of your choice: Deep Learning & Vision, NLP & Transformers or Build with RAG; That track's project; A certificate for each track you complete.
 - All Tracks (₹1,999): The whole path, from regression to RAG. Includes: Everything in Starter; All three advanced tracks; All four projects for your portfolio; A certificate for each track you complete.
 - Pro (₹4,999): All Tracks, plus live help and feedback on your projects. Includes: Everything in All Tracks; A live Q&A every month for 12 months; Written feedback on each of your track projects; A certificate for each track you complete.
-Upgrades cost only the difference. Founding students get All Tracks free and 40% off future upgrades.
+Upgrades cost only the difference. Founding sign-ups are closed; existing founding students keep All Tracks free and 40% off future upgrades.
 
 ## Frequently asked questions
 
-Q: Is it really free?
-A: Yes. The first 100 students who claim a founding seat get all four launch tracks free: the All Tracks tier, which costs ₹1,999 after the founding cohort. You don't enter any payment details. After the founding cohort, ML Foundations stays free for everyone and the other tracks are paid. See pricing.
+Q: What is free?
+A: ML Foundations, the live webinars, the ML Playground and the YouTube lessons are free for everyone, with no payment details. The advanced tracks and the live cohort are paid. See pricing.
 
 Q: What will the paid tracks cost?
 A: ML Foundations is free for everyone. After that it's ₹999 for one advanced track, ₹1,999 for All Tracks, or ₹4,999 for Pro, which adds a monthly live Q&A and written feedback on your projects. These are one-time prices that include all taxes, and you can upgrade any time by paying only the difference. Founding students keep 40% off every upgrade.
 
 Q: When do the courses start?
-A: The tracks open in stages. Founding students get the start date for their track by email before it opens. Until then you can use the free ML Playground and the YouTube lessons.
+A: The tracks open in stages. Until then you can join the free live webinars, use the ML Playground and watch the YouTube lessons. Founding students get the start date for their track by email.
 
 Q: Do I need to know Python already?
 A: No. ML Foundations starts with the core ideas and guided Python examples. Basic coding familiarity helps, but you can begin as a curious beginner.
@@ -109,14 +109,11 @@ A: No. ML Foundations starts with the core ideas and guided Python examples. Bas
 Q: What will I build?
 A: Every track ends with a project: a model that predicts a real-world outcome, a PyTorch image classifier, a text classifier you can inspect, and a grounded question-answering system built with RAG.
 
-Q: What happens when the 100 seats are gone?
-A: You can still sign up. ML Foundations stays free for everyone, and you'll join the waitlist in case more founding seats open.
-
-Q: Is the seat counter real?
-A: Yes. It counts confirmed founding signups and updates as people join. The "seat claimed" notices are real signups too: they show the seat number, track, experience level and roughly when, never a name.
+Q: Can I still get a free founding seat?
+A: No, founding sign-ups are closed. If you already have a founding seat, nothing changes: you keep all four launch tracks free. ML Foundations is free for everyone.
 
 Q: How do you use my details?
-A: Only to manage your seat and email you about the courses. We never sell your data, and you can ask us to delete it at any time. The privacy policy has the details.
+A: Only to manage your registration or seat and email you about the courses. We never sell your data, and you can ask us to delete it at any time. The privacy policy has the details.
 
 Q: Does the ML Playground use an AI API?
 A: No. The labs run entirely in your browser with JavaScript and Canvas. There's no API key, account or backend involved.

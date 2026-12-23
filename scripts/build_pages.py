@@ -87,70 +87,10 @@ def config_endpoint() -> str:
 
 # --------------------------------------------------------------------------- components
 
-def cta(label: str, where: str, track: str | None = None, cls: str = "button button-primary", arrow: bool = True) -> str:
-    track_attr = f' data-track="{e(track)}"' if track else ""
+def cta(where: str, cls: str = "button button-primary", arrow: bool = True, label: str = "Join the free webinar") -> str:
+    """The main action on every marketing page: the next free webinar."""
     arrow_html = ' <span class="arrow" aria-hidden="true">→</span>' if arrow else ""
-    return (f'<button class="{cls}" type="button" data-enroll data-cta="{e(where)}"{track_attr}>'
-            f'<span data-cta-label="{e(label)}">{e(label)}</span>{arrow_html}</button>')
-
-
-def signup_form(prefix: str, track: str = "undecided", context: str = "modal") -> str:
-    options = [("undecided", "Not sure yet: help me choose")] + [(t["id"], f'{t["title"]} ({t["level"].lower()})') for t in TRACKS]
-    option_html = "".join(
-        f'<option value="{e(value)}"{" selected" if value == track else ""}>{e(label)}</option>' for value, label in options
-    )
-    experiences = ["Just starting", "Know some Python", "Building ML projects"]
-    chips = "".join(
-        f'<label class="chip"><input type="radio" name="experience" value="{e(x)}"{" required" if i == 0 else ""} '
-        f'aria-describedby="{prefix}-experience-error"><span>{e(x)}</span></label>'
-        for i, x in enumerate(experiences)
-    )
-    return f"""<form class="signup-form" data-signup-form="{e(context)}" novalidate>
-  <p class="form-note" data-member-note hidden></p>
-  <div class="field">
-    <label for="{prefix}-name">Your name</label>
-    <input id="{prefix}-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Your full name" aria-describedby="{prefix}-name-error">
-    <p class="field-error" id="{prefix}-name-error" data-error-for="name" hidden></p>
-  </div>
-  <div class="field">
-    <label for="{prefix}-email">Email address</label>
-    <input id="{prefix}-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required maxlength="254" placeholder="you@example.com" aria-describedby="{prefix}-email-hint {prefix}-email-error">
-    <p class="field-hint" id="{prefix}-email-hint">We'll send your seat confirmation here.</p>
-    <p class="field-suggest" data-email-suggest hidden>Did you mean <button type="button"></button>?</p>
-    <p class="field-error" id="{prefix}-email-error" data-error-for="email" hidden></p>
-  </div>
-  <div class="field">
-    <label for="{prefix}-track">Which track interests you most?</label>
-    <select id="{prefix}-track" name="track">{option_html}</select>
-  </div>
-  <fieldset class="field">
-    <legend>Your experience</legend>
-    <div class="chip-row">{chips}</div>
-    <p class="field-error" id="{prefix}-experience-error" data-error-for="experience" hidden></p>
-  </fieldset>
-  <div class="hp" aria-hidden="true"><label for="{prefix}-company">Company</label><input id="{prefix}-company" type="text" name="company" tabindex="-1" autocomplete="off"></div>
-  <p class="form-error" data-form-error role="alert" hidden></p>
-  <button class="button button-primary button-block" type="submit" data-submit><span data-cta-label="Claim my free seat">Claim my free seat</span> <span class="arrow" aria-hidden="true">→</span></button>
-  <ul class="trust-row"><li>Free</li><li>No payment details</li><li>Takes 30 seconds</li></ul>
-  <p class="form-fineprint">By claiming a seat you agree to the <a href="/terms/">terms</a> and <a href="/privacy/">privacy policy</a>. We only email you about the courses.</p>
-</form>"""
-
-
-def seat_meter() -> str:
-    cap = SITE["capacity"]
-    return (f'<div class="seats"><div class="seat-row"><strong data-seats-text>{cap} free founding seats. First come, first served.</strong></div>'
-            f'<div class="progress" role="progressbar" aria-label="Founding seats claimed" aria-valuemin="0" aria-valuemax="{cap}" aria-valuenow="0" data-seats-meter hidden><span></span></div>'
-            f'<p class="seat-today" data-seats-today hidden></p></div>')
-
-
-def offer_card(prefix: str, track: str = "undecided") -> str:
-    return f"""<div class="offer-card" data-signup-inline>
-  <div class="offer-top"><span class="offer-icon" aria-hidden="true">✦</span><span>Founding member access</span></div>
-  <div class="price"><strong>₹0</strong><span>for the first {SITE["capacity"]} students</span></div>
-  <p class="offer-sub">After the founding {SITE["capacity"]}, All Tracks costs {e(SITE["planned_price"])}. One free seat per student.</p>
-  {seat_meter()}
-  {signup_form(prefix, track, "inline")}
-</div>"""
+    return f'<a class="{cls}" href="/webinar/" data-cta="{e(where)}">{e(label)}{arrow_html}</a>'
 
 
 # --------------------------------------------------------------------------- price ladder
@@ -170,7 +110,7 @@ def founding_pro_upgrade() -> int:
 def tier_nudge(t: dict) -> str:
     p = {key: tier["price"] for key, tier in TIER_BY_ID.items()}
     if t["id"] == "starter":
-        return "Free for good: just a free account, no payment details."
+        return "Free for good, with no payment details."
     if t["id"] == "track":
         return "Pick the one skill your goal needs."
     if t["id"] == "all":
@@ -183,23 +123,19 @@ def tier_card(t: dict) -> str:
     badge = f'<span class="tier-badge">{e(t["badge"])}</span>' if featured else ""
     items = "".join(f"<li>{e(item)}</li>" for item in t["includes"])
     unit = "for good" if t["price"] == 0 else "one-time · taxes included"
-    button = "button button-primary button-block" if featured else "button button-outline button-block"
     if t["id"] == "starter":
-        action = cta("Start free", "pricing-starter", "foundations", button, arrow=False)
         perk = ""
     elif t["id"] == "pro":
-        action = cta("Claim a founding seat", "pricing-pro", None, button, arrow=False)
         perk = f'<p class="tier-perk">Founding students upgrade for {inr(founding_pro_upgrade())}</p>'
     else:
-        action = cta("Get it free as a founder", f"pricing-{t['id']}", None, button, arrow=False)
-        perk = f'<p class="tier-perk">Free for the first {SITE["capacity"]} founding students</p>'
+        perk = '<p class="tier-perk">Already free for founding students</p>'
     return f"""<article class="tier-card{' is-featured' if featured else ''}" aria-labelledby="tier-{t['id']}">
   {badge}<h3 id="tier-{t['id']}">{e(t['name'])}</h3>
   <p class="tier-tagline">{e(t['tagline'])}</p>
   <p class="tier-price"><strong>{inr(t['price'])}</strong><span>{unit}</span></p>
   <p class="tier-nudge">{e(tier_nudge(t))}</p>
   <ul class="tier-list">{items}</ul>
-  {perk}{action}
+  {perk}
 </article>"""
 
 
@@ -235,7 +171,7 @@ def pricing_teaser() -> str:
     chips = "".join(f'<li><strong>{e(t["name"])}</strong><span>{inr(t["price"])}</span></li>' for t in PRICE_TIERS)
     return f"""<section class="section-tight container" aria-labelledby="ladder-title">
   <div class="pricing-teaser">
-    <div><span class="eyebrow">After the Founding {SITE["capacity"]}</span><h2 id="ladder-title">Start free. <em>Step up when you're ready.</em></h2>
+    <div><span class="eyebrow">Plans and pricing</span><h2 id="ladder-title">Start free. <em>Step up when you're ready.</em></h2>
     <p>ML Foundations stays free for everyone. The advanced tracks start at {inr(TIER_BY_ID['track']['price'])}, and when you upgrade you only ever pay the difference.</p>
     <a class="text-link" href="/pricing/">See plans and pricing&nbsp;<span aria-hidden="true">→</span></a></div>
     <ol class="teaser-ladder" aria-label="Plans and planned prices">{chips}</ol>
@@ -251,7 +187,7 @@ def course_card(t: dict, heading: str = "h3") -> str:
   <p>{e(t["tagline"])}</p>
   <ul class="tag-row" aria-label="Tools and topics">{tags}</ul>
   <p class="course-project"><strong>You'll build:</strong> {e(t["project"])}</p>
-  <div class="course-actions">{cta("Start free", "course-card", t["id"], "button button-outline", arrow=False)}<a class="text-link" href="/courses/{t["slug"]}/">Syllabus<span class="visually-hidden"> for {e(t["title"])}</span> <span aria-hidden="true">→</span></a></div>
+  <div class="course-actions"><a class="button button-outline" href="/courses/{t["slug"]}/">See the syllabus<span class="visually-hidden"> for {e(t["title"])}</span></a></div>
 </article>"""
 
 
@@ -322,10 +258,10 @@ def faq_html() -> str:
     return f'<div class="faq-list">{items}</div>'
 
 
-def cta_band(eyebrow: str, title: str, text: str, label: str, where: str, track: str | None = None, extra: str = "") -> str:
+def cta_band(eyebrow: str, title: str, text: str, where: str, extra: str = "") -> str:
     return f"""<section class="section-tight"><div class="container"><div class="cta-band">
   <div><span class="eyebrow">{e(eyebrow)}</span><h2>{title}</h2><p>{text}</p></div>
-  <div class="cta-actions">{cta(label, where, track)}{extra}<small data-seats-short>First {SITE["capacity"]} students join free</small></div>
+  <div class="cta-actions">{cta(where)}{extra}</div>
 </div></div></section>"""
 
 
@@ -420,15 +356,9 @@ def header(section: str | None, header_cta: str | None = None) -> str:
   <div class="container nav-inner">
     <a class="brand" href="/" aria-label="Optimizer Step home"><img src="{asset("img/emblem-72.webp")}" srcset="{asset("img/emblem-72.webp")} 1x, {asset("img/emblem-144.webp")} 2x" width="36" height="36" alt=""><span>optimizer<span class="brand-muted">step</span><span class="brand-period">.</span></span></a>
     <nav class="site-nav" aria-label="Main">{links}</nav>
-    <div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false">◐</button>{header_cta or cta("Claim free seat", "header", cls="button button-primary button-small", arrow=False)}</div>
+    <div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false">◐</button>{header_cta or cta("header", "button button-primary button-small", arrow=False, label="Join free webinar")}</div>
   </div>
 </header>"""
-
-
-def announcement() -> str:
-    return (f'<div class="announcement"><span class="spark" aria-hidden="true">✦</span><strong>Founding 100</strong>'
-            f'<span class="announcement-text" data-seats-short>First {SITE["capacity"]} students join free</span>'
-            f'<button type="button" class="announcement-cta" data-enroll data-cta="announcement"><span data-cta-label="Claim yours">Claim yours</span> <span aria-hidden="true">→</span></button></div>')
 
 
 def footer() -> str:
@@ -444,36 +374,8 @@ def footer() -> str:
     <div class="footer-col"><h2>Courses</h2><ul>{track_links}</ul></div>
     <div class="footer-col"><h2>Optimizer Step</h2><ul><li><a href="/#instructor">Meet the instructor</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/refund/">Refund policy</a></li><li><a href="/delivery/">Shipping and delivery</a></li></ul></div>
   </div>
-  <div class="container footer-bottom"><span>© <span data-year>{date.today().year}</span> Optimizer Step. All rights reserved.</span><span>Free founding seats for the first {SITE["capacity"]} students.</span></div>
+  <div class="container footer-bottom"><span>© <span data-year>{date.today().year}</span> Optimizer Step. All rights reserved.</span></div>
 </footer>"""
-
-
-def signup_dialog() -> str:
-    return f"""<dialog id="signupDialog" class="signup-dialog" aria-labelledby="signupDialogTitle">
-  <div class="dialog-inner">
-    <button class="dialog-close" type="button" data-dialog-close aria-label="Close">×</button>
-    <span class="eyebrow">Founding 100 · Free</span>
-    <h2 id="signupDialogTitle">Claim your free seat.</h2>
-    <p>All four launch tracks, free for the first {SITE["capacity"]} students. No payment details needed.</p>
-    <p class="dialog-seats" data-seats-text>{SITE["capacity"]} free founding seats. First come, first served.</p>
-    {signup_form("m")}
-  </div>
-</dialog>"""
-
-
-def sticky_cta() -> str:
-    return (f'<div class="sticky-cta" data-sticky-cta hidden aria-hidden="true"><div><strong>Free founding seat</strong>'
-            f'<span data-seats-short>First {SITE["capacity"]} students join free</span></div>'
-            f'<button class="button button-primary" type="button" data-enroll data-cta="sticky" tabindex="-1"><span data-cta-label="Claim free seat">Claim free seat</span></button></div>')
-
-
-def live_notice() -> str:
-    # Filled by site.js from real, anonymous signups (seat, track, experience, time); never names.
-    return ('<aside class="live-notice" data-live-notice hidden aria-label="Recent signups">'
-            '<span class="live-dot" aria-hidden="true"></span>'
-            '<p class="live-body"><strong data-notice-title></strong><span data-notice-meta></span></p>'
-            '<button class="live-cta" type="button" data-enroll data-cta="live-notice"><span data-cta-label="Claim yours">Claim yours</span></button>'
-            '<button class="live-close" type="button" data-notice-close aria-label="Hide signup notices">×</button></aside>')
 
 
 def layout(page: dict) -> str:
@@ -490,7 +392,6 @@ def layout(page: dict) -> str:
     scripts = [asset("js/config.js"), asset("js/site.js")] + [asset(f"js/{name}.js") for name in page.get("scripts", [])]
     script_tags = "".join(f'<script defer src="{src}"></script>' for src in scripts)
     body_attrs = page.get("body_attrs", "")
-    show_marketing = page.get("marketing", True)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -531,15 +432,11 @@ def layout(page: dict) -> str:
 </head>
 <body{(" " + body_attrs) if body_attrs else ""}>
 <a class="skip-link" href="#main">Skip to content</a>
-{announcement() if show_marketing else ""}
 {header(page.get("section"), page.get("header_cta"))}
 <main id="main" tabindex="-1">
 {page["body"]}
 </main>
 {footer()}
-{signup_dialog()}
-{sticky_cta() if show_marketing else ""}
-{live_notice() if show_marketing else ""}
 </body>
 </html>
 """
@@ -572,12 +469,12 @@ def page_home() -> dict:
     body = f"""
 <section class="container hero">
   <div class="hero-copy">
-    <span class="eyebrow">Free founding seats · AI &amp; ML courses</span>
+    <span class="eyebrow">Hands-on AI &amp; ML courses</span>
     <h1>Learn AI by <em>building it.</em></h1>
-    <p class="hero-lead">From your first regression model to production-minded RAG: learn machine learning through code, visual experiments and projects you can explain. The first {SITE["capacity"]} students join free.</p>
-    <div class="hero-actions" data-hero-cta>{cta("Claim my free seat", "hero")}<a class="button button-outline" href="/playground/">Try the ML Playground</a></div>
+    <p class="hero-lead">From your first regression model to production-minded RAG: learn machine learning through code, visual experiments and projects you can explain.</p>
+    <div class="hero-actions" data-hero-cta>{cta("hero")}<a class="button button-outline" href="/playground/">Try the ML Playground</a></div>
     <div class="hero-trust"><img src="{asset("img/venkatesh-96.webp")}" width="48" height="48" alt=""><p>Taught by <strong>{e(SITE["instructor"])}</strong>, creator of the <a class="text-link" href="{e(SITE["youtube"])}" target="_blank" rel="noopener" data-outbound="hero-trust">Optimizer Step YouTube channel</a>: {SITE["subscribers"]} subscribers, {SITE["videos"]} videos.</p></div>
-    <ul class="hero-points"><li>Beginner to builder</li><li>Real projects</li><li>No payment details</li></ul>
+    <ul class="hero-points"><li>Beginner to builder</li><li>Real projects</li><li>Free lessons on YouTube</li></ul>
   </div>
   {HERO_VISUAL}
 </section>
@@ -585,11 +482,11 @@ def page_home() -> dict:
   <div class="proof-item"><strong>{SITE["subscribers"]}</strong><span>YouTube subscribers</span></div>
   <div class="proof-item"><strong>{SITE["videos"]}</strong><span>free videos on the channel</span></div>
   <div class="proof-item"><strong>4 tracks</strong><span>from regression to RAG</span></div>
-  <div class="proof-item"><strong>₹0</strong><span>for the first {SITE["capacity"]} students</span></div>
+  <div class="proof-item"><strong>₹0</strong><span>for ML Foundations</span></div>
 </div></section>
 {skills_section()}
 <section class="section container" id="courses" aria-labelledby="courses-title">
-  <div class="section-heading"><div><span class="eyebrow">The learning path</span><h2 id="courses-title">Go from “what is ML?” <em>to “I built that.”</em></h2></div><p>Four focused tracks, each ending in a project you can show and explain. Founding students get every launch track free.</p></div>
+  <div class="section-heading"><div><span class="eyebrow">The learning path</span><h2 id="courses-title">Go from “what is ML?” <em>to “I built that.”</em></h2></div><p>Four focused tracks, each ending in a project you can show and explain. ML Foundations is free for everyone.</p></div>
   <div class="course-grid">{cards}</div>
 </section>
 <section class="section container" id="approach" aria-labelledby="approach-title">
@@ -602,22 +499,6 @@ def page_home() -> dict:
   <div class="playground-promo">
     <div><span class="eyebrow">Try before you enrol</span><h3>Open the lab. Move the model.</h3><p>Four free experiments that run in your browser: gradient descent, decision boundaries, k-means and attention. No sign-up needed.</p><a class="button button-outline" href="/playground/">Open the ML Playground <span class="arrow" aria-hidden="true">→</span></a></div>
     <div class="promo-graphic" aria-hidden="true"><span class="orb orb-one"></span><span class="orb orb-two"></span><span class="orb orb-three"></span><span class="promo-line"></span></div>
-  </div>
-</section>
-<section class="section offer-section" id="join" aria-labelledby="join-title">
-  <div class="container offer-grid">
-    <div class="offer-copy">
-      <span class="eyebrow">The Founding 100</span>
-      <h2 id="join-title">Your first step <em>is on us.</em></h2>
-      <p>We're opening the Optimizer Step course platform with {SITE["capacity"]} free founding seats. Claim one now and you're in when the tracks open.</p>
-      <ul class="check-list">
-        <li>All four launch tracks, free <span>({e(SITE["planned_price"])} after the founding {SITE["capacity"]})</span></li>
-        <li>Project-first lessons, from regression to RAG</li>
-        <li>Your track's start date by email, before it opens</li>
-        <li>The ML Playground and YouTube lessons, free while you wait</li>
-      </ul>
-    </div>
-    {offer_card("j")}
   </div>
 </section>
 {pricing_teaser()}
@@ -642,14 +523,14 @@ def page_home() -> dict:
   <div class="faq-aside"><span class="eyebrow">Good to know</span><h2 id="faq-title">Questions, answered.</h2><p>Something else? Email <a class="text-link" href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a>.</p></div>
   {faq_html()}
 </section>
-{cta_band("Founding 100", "Ready to take your first <em>optimizer step?</em>", "Claim a free founding seat in under a minute. No payment details.", "Claim my free seat", "final-band")}
+{cta_band("Free live webinar", "Ready to take your first <em>optimizer step?</em>", "Build something with us live, in your browser. No payment details.", "final-band")}
 """
     return {
         "path": "/",
         "out": "index.html",
         "title": "Learn AI & Machine Learning by Building It | Optimizer Step",
-        "og_title": "Learn AI by building it: free founding seats | Optimizer Step",
-        "description": f"Hands-on AI and machine learning courses: regression to RAG, taught with code, visual experiments and real projects. The first {SITE['capacity']} students join free.",
+        "og_title": "Learn AI by building it | Optimizer Step",
+        "description": f"Hands-on AI and machine learning courses: regression to RAG, taught with code, visual experiments and real projects. ML Foundations is free for everyone.",
         "body": body,
         "scripts": ["hero"],
         "schema": [org_schema(), website, person_schema(), faq_schema],
@@ -675,10 +556,10 @@ def page_courses() -> dict:
     body = f"""
 <section class="container page-hero">
   {breadcrumbs([("Home", "/"), ("Courses", None)])}
-  <p class="eyebrow" style="margin-top:28px">Four tracks · Free for founding students</p>
+  <p class="eyebrow" style="margin-top:28px">Four tracks · Start free</p>
   <h1>AI and machine learning courses, <em>built around projects.</em></h1>
-  <p class="lead">Four tracks take you from your first regression model to retrieval-augmented generation. Each one ends in a project you can show. The first {SITE["capacity"]} founding students get every launch track free.</p>
-  <div class="hero-actions" data-hero-cta>{cta("Claim my free seat", "courses-hero")}<a class="button button-outline" href="/playground/">Try the ML Playground</a></div>
+  <p class="lead">Four tracks take you from your first regression model to retrieval-augmented generation. Each one ends in a project you can show. ML Foundations is free for everyone.</p>
+  <div class="hero-actions" data-hero-cta>{cta("courses-hero")}<a class="button button-outline" href="/playground/">Try the ML Playground</a></div>
 </section>
 <section class="container" aria-label="Course tracks"><div class="course-grid">{cards}</div></section>
 <section class="section container" aria-labelledby="new-courses-title">
@@ -686,10 +567,10 @@ def page_courses() -> dict:
   <div class="course-grid">{"".join(new_course_card(c) for c in NEW_COURSES)}</div>
 </section>
 <section class="section container" aria-labelledby="path-title">
-  <div class="section-intro"><span class="eyebrow">Suggested path</span><h2 id="path-title">Not sure where to start?</h2><p>Start with ML Foundations unless you already train models. Pick Deep Learning or NLP next, then finish with RAG. Choose "Not sure yet" when you sign up and we'll help you pick, or read the <a class="text-link" href="/{GUIDE["slug"]}/">step-by-step AI and ML roadmap</a>.</p></div>
+  <div class="section-intro"><span class="eyebrow">Suggested path</span><h2 id="path-title">Not sure where to start?</h2><p>Start with ML Foundations unless you already train models. Pick Deep Learning or NLP next, then finish with RAG. For more detail, read the <a class="text-link" href="/{GUIDE["slug"]}/">step-by-step AI and ML roadmap</a>.</p></div>
   {path}
 </section>
-{cta_band("Founding 100", "One seat. <em>Every launch track.</em>", f"Claim a free founding seat and get all four tracks free. After the founding 100, All Tracks costs {e(SITE['planned_price'])}.", "Claim my free seat", "courses-band")}
+{cta_band("Free live webinar", "See how we teach. <em>Build with us live.</em>", "One project, built from scratch in your browser. Free, with no payment details.", "courses-band")}
 """
     return {
         "path": "/courses/",
@@ -703,24 +584,23 @@ def page_courses() -> dict:
 
 
 def track_price_text(t: dict) -> str:
-    """What this track costs: ML Foundations is the free Starter course; the others are paid after the founding cohort."""
+    """What this track costs: ML Foundations is the free Starter course; the others are paid (free for founding students)."""
     if t["id"] == "foundations":
         return '<strong>Free</strong> for everyone: it is the <a class="text-link" href="/pricing/">Starter</a> course'
-    return (f'<strong>Free</strong> for the first {SITE["capacity"]} founding students. Then {inr(TIER_BY_ID["track"]["price"])} for this track, '
-            f'or {inr(TIER_BY_ID["all"]["price"])} for <a class="text-link" href="/pricing/">All Tracks</a>')
+    return (f'<strong>{inr(TIER_BY_ID["track"]["price"])}</strong> for this track, '
+            f'or {inr(TIER_BY_ID["all"]["price"])} for <a class="text-link" href="/pricing/">All Tracks</a>. Free for founding students')
 
 
 def track_faqs(t: dict) -> list[tuple[str, str]]:
     """Questions people (and AI assistants) ask about a course, answered only from facts in content.py."""
-    cap = SITE["capacity"]
     title = t["title"]
     if t["id"] == "foundations":
-        price = (f"{title} is free for everyone, for good: it is the Starter course. You only need a free account, "
-                 "never payment details.")
+        price = (f"{title} is free for everyone, for good: it is the Starter course, "
+                 "with no payment details.")
     else:
-        price = (f"It is free for the first {cap} founding students. After that it costs {inr(TIER_BY_ID['track']['price'])} on its own, "
+        price = (f"It costs {inr(TIER_BY_ID['track']['price'])} on its own, "
                  f"or {inr(TIER_BY_ID['all']['price'])} for All Tracks (all three advanced tracks). These are one-time prices "
-                 "including all taxes. See <a href=\"/pricing/\">pricing</a>.")
+                 "including all taxes. Students who already hold a founding seat get it free. See <a href=\"/pricing/\">pricing</a>.")
     topics = "; ".join(m[0].lower() for m in t["modules"])
     return [
         (f"Who is the {title} course for?", e(t["audience"])),
@@ -762,8 +642,8 @@ def page_track(t: dict) -> dict:
         "offers": ({"@type": "Offer", "price": "0", "priceCurrency": "INR", "category": "Free",
                     "description": "Free for everyone: the Starter course", "url": f'{URL}/courses/{t["slug"]}/'}
                    if t["id"] == "foundations" else
-                   {"@type": "Offer", "price": "0", "priceCurrency": "INR", "category": "Free",
-                    "description": f'Free for the first {SITE["capacity"]} founding students; then {inr(TIER_BY_ID["track"]["price"])} '
+                   {"@type": "Offer", "price": str(TIER_BY_ID["track"]["price"]), "priceCurrency": "INR", "category": "Paid",
+                    "description": f'{inr(TIER_BY_ID["track"]["price"])} '
                                    f'for this track or {inr(TIER_BY_ID["all"]["price"])} for All Tracks (planned prices)',
                     "url": f'{URL}/courses/{t["slug"]}/'}),
     }
@@ -776,11 +656,11 @@ def page_track(t: dict) -> dict:
     body = f"""
 <section class="container page-hero">
   {breadcrumbs([("Home", "/"), ("Courses", "/courses/"), (t["title"], None)])}
-  <p class="eyebrow" style="margin-top:28px">{e(t["level"])} track · Free for founding students</p>
+  <p class="eyebrow" style="margin-top:28px">{e(t["level"])} track · {"Free for everyone" if t["id"] == "foundations" else inr(TIER_BY_ID["track"]["price"])}</p>
   <h1>{e(t["title"])}</h1>
   <p class="lead">{e(t["intro"])}</p>
   <ul class="badge-row" aria-label="Tools and topics">{badges}</ul>
-  <div class="hero-actions" data-hero-cta>{cta("Start " + t["title"] + " free", "track-hero", t["id"])}<a class="button button-outline" href="#syllabus">See the syllabus</a></div>
+  <div class="hero-actions" data-hero-cta>{cta("track-hero")}<a class="button button-outline" href="#syllabus">See the syllabus</a></div>
 </section>
 <section class="container" id="syllabus" aria-labelledby="syllabus-title">
   <div class="track-layout">
@@ -806,24 +686,8 @@ def page_track(t: dict) -> dict:
         <div><dt>Format</dt><dd>Online, project-first lessons</dd></div>
         <div><dt>Price</dt><dd>{track_price_text(t)}</dd></div>
       </dl>
-      {cta("Claim my free seat", "track-sidebar", t["id"], "button button-primary button-block")}
-      <p class="form-fineprint" style="margin-top:12px" data-seats-short>First {SITE["capacity"]} students join free</p>
+      {cta("track-sidebar", "button button-primary button-block")}
     </aside>
-  </div>
-</section>
-<section class="section offer-section" id="join" aria-labelledby="join-title" style="margin-top:96px">
-  <div class="container offer-grid">
-    <div class="offer-copy">
-      <span class="eyebrow">Founding 100</span>
-      <h2 id="join-title">Claim your free seat in <em>{e(t["title"])}.</em></h2>
-      <p>Founding students get this track and every other launch track free, plus the start date by email before it opens.</p>
-      <ul class="check-list">
-        <li>{e(t["title"])} and all other launch tracks, free <span>({e(SITE["planned_price"])} after the founding {SITE["capacity"]})</span></li>
-        <li>A project you can show: {e(t["project"][0].lower() + t["project"][1:])}</li>
-        <li>Free YouTube lessons and the ML Playground while you wait</li>
-      </ul>
-    </div>
-    {offer_card("t", t["id"])}
   </div>
 </section>
 <section class="section container faq-section" id="faq" aria-labelledby="track-faq-title">
@@ -836,22 +700,13 @@ def page_track(t: dict) -> dict:
         "path": f'/courses/{t["slug"]}/',
         "out": f'courses/{t["slug"]}/index.html',
         "title": f'{t["seo_title"]} | Optimizer Step',
-        "og_title": f'{t["title"]}: free for founding students | Optimizer Step',
-        "description": t.get("seo_description") or f'{t["intro"]} Free for the first {SITE["capacity"]} founding students.'[:300],
+        "og_title": f'{t["title"]} | Optimizer Step',
+        "description": t.get("seo_description") or t["intro"][:300],
         "body": body,
         "section": "courses",
         "schema": [org_schema(), person_schema(), course_schema, faq_schema, breadcrumb_schema(crumbs)],
         "body_attrs": f'data-track-page="{e(t["id"])}"',
     }
-
-
-def free_offer_card(prefix: str) -> str:
-    return f"""<div class="offer-card" data-signup-inline>
-  <div class="offer-top"><span class="offer-icon" aria-hidden="true">✦</span><span>Free seat</span></div>
-  <div class="price"><strong>₹0</strong><span>free for everyone</span></div>
-  <p class="offer-sub">No payment details. Claim your seat now and get the start date by email before the course opens.</p>
-  {signup_form(prefix, "undecided", "inline")}
-</div>"""
 
 
 def new_course_faqs(c: dict) -> list[tuple[str, str]]:
@@ -862,7 +717,7 @@ def new_course_faqs(c: dict) -> list[tuple[str, str]]:
         (f"What do I need before starting {title}?", e(c["background"])),
         (f"What will I learn in {title}?", f"Four modules: {e(topics)}."),
         (f"What will I build in {title}?", e(c["project_detail"])),
-        (f"How much does {title} cost?", "It is free: ₹0, with no payment details. Claim a seat and we email you the start date before it opens."),
+        (f"How much does {title} cost?", "It is free: ₹0, with no payment details."),
         (f"Is {title} online?", "Yes. It is an online, project-first course from Optimizer Step, taught by "
                                 f"{e(SITE['instructor'])}, creator of the Optimizer Step YouTube channel."),
     ]
@@ -911,7 +766,7 @@ def page_new_course(c: dict) -> dict:
   <h1>{e(c["title"])}</h1>
   <p class="lead">{e(c["intro"])}</p>
   <ul class="badge-row" aria-label="Tools and topics">{badges}</ul>
-  <div class="hero-actions" data-hero-cta>{cta("Claim my free seat", "new-course-hero")}<a class="button button-outline" href="#syllabus">See the syllabus</a></div>
+  <div class="hero-actions" data-hero-cta>{cta("new-course-hero")}<a class="button button-outline" href="#syllabus">See the syllabus</a></div>
 </section>
 <section class="container" id="syllabus" aria-labelledby="syllabus-title">
   <div class="track-layout">
@@ -936,24 +791,9 @@ def page_new_course(c: dict) -> dict:
         <div><dt>Format</dt><dd>Online, project-first lessons</dd></div>
         <div><dt>Price</dt><dd><strong>Free</strong> for everyone: ₹0, no payment details</dd></div>
       </dl>
-      {cta("Claim my free seat", "new-course-sidebar", None, "button button-primary button-block")}
+      {cta("new-course-sidebar", "button button-primary button-block")}
       {note}
     </aside>
-  </div>
-</section>
-<section class="section offer-section" id="join" aria-labelledby="join-title" style="margin-top:96px">
-  <div class="container offer-grid">
-    <div class="offer-copy">
-      <span class="eyebrow">Free seat · ₹0</span>
-      <h2 id="join-title">Claim your free seat in <em>{e(c["title"])}.</em></h2>
-      <p>It takes 30 seconds. We email you the start date before the course opens.</p>
-      <ul class="check-list">
-        <li>{e(c["title"])}, free <span>(₹0, no payment details)</span></li>
-        <li>A project you can show: {e(c["project"][0].lower() + c["project"][1:])}</li>
-        <li>Free YouTube lessons while you wait</li>
-      </ul>
-    </div>
-    {free_offer_card("n")}
   </div>
 </section>
 <section class="section container faq-section" id="faq" aria-labelledby="course-faq-title">
@@ -982,7 +822,7 @@ def new_course_card(c: dict) -> str:
   <p>{e(c["tagline"])}</p>
   <ul class="tag-row" aria-label="Tools and topics">{tags}</ul>
   <p class="course-project"><strong>You'll build:</strong> {e(c["project"])}</p>
-  <div class="course-actions">{cta("Claim free seat", "new-course-card", None, "button button-outline", arrow=False)}<a class="text-link" href="/courses/{c["slug"]}/">Syllabus<span class="visually-hidden"> for {e(c["title"])}</span> <span aria-hidden="true">→</span></a></div>
+  <div class="course-actions"><a class="button button-outline" href="/courses/{c["slug"]}/">See the syllabus<span class="visually-hidden"> for {e(c["title"])}</span></a></div>
 </article>"""
 
 
@@ -1008,7 +848,7 @@ def page_playground() -> dict:
   <p class="playground-badge">100% in your browser<span>Works on your phone too.</span></p>
 </section>
 <section class="container" aria-label="Labs"><div class="lab-cards">{cards}</div></section>
-{cta_band("Go deeper", "Understand the maths <em>behind every lab.</em>", "The courses turn these experiments into real code and projects. Free for the first 100 founding students.", "Claim my free seat", "playground-band")}
+{cta_band("Go deeper", "Understand the maths <em>behind every lab.</em>", "The courses turn these experiments into real code and projects. Start with a free live webinar.", "playground-band")}
 """
     return {
         "path": "/playground/",
@@ -1056,7 +896,7 @@ def page_lab(lab: dict) -> dict:
   </aside>
 </section>
 {lab_faq_section(lab)}
-{cta_band("Go deeper", f"Learn this properly in <em>{e(track['title'])}.</em>", f"The {e(track['title'])} track turns this lab into real code and a project you can show. Free for the first {SITE['capacity']} founding students.", "Claim my free seat", "lab-band", track["id"], f'<a class="text-link" href="/courses/{track["slug"]}/">See the {e(track["title"])} syllabus</a>')}
+{cta_band("Go deeper", f"Learn this properly in <em>{e(track['title'])}.</em>", f"The {e(track['title'])} track turns this lab into real code and a project you can show.", "lab-band", f'<a class="text-link" href="/courses/{track["slug"]}/">See the {e(track["title"])} syllabus</a>')}
 """
     return {
         "path": f'/playground/{lab["slug"]}/',
@@ -1097,17 +937,16 @@ def faq_list(items: list[tuple[str, str]]) -> str:
 
 
 def page_pricing() -> dict:
-    cap = SITE["capacity"]
     upgrade = inr(founding_pro_upgrade())
     pro_step = inr(TIER_BY_ID["pro"]["price"] - TIER_BY_ID["all"]["price"])
     cards = "".join(tier_card(t) for t in PRICE_TIERS)
     faqs = [
-        ("Is Starter really free for good?", "Yes. ML Foundations, its project, the ML Playground and the YouTube lessons stay free for everyone. You only need a free account (your name and email), and never any payment details."),
-        ("When can I buy a paid tier?", "The paid tiers open with the tracks, which open in stages. Founding students hear first, by email. Until then, the best deal is a free founding seat."),
+        ("Is Starter really free for good?", "Yes. ML Foundations, its project, the ML Playground and the YouTube lessons stay free for everyone. No payment details needed."),
+        ("When can I buy a paid tier?", "The paid tiers open with the tracks, which open in stages. Founding students hear first, by email. Until then, start with the free webinars, YouTube lessons and ML Playground."),
         ("Do the prices include taxes?", "Yes. The price you see is the price you pay, including all taxes. Nothing is added at checkout."),
         ("Is it a subscription?", "No. Every tier is a one-time payment, and nothing renews automatically."),
         ("Can I upgrade later?", "Yes, at any time. Everything you have already paid counts towards the higher tier, so you only pay the difference."),
-        ("What do founding students get?", f"All Tracks free (it costs {e(SITE['price_all'])} after the founding cohort), a Pro upgrade for {upgrade} instead of {pro_step}, and {FOUNDING_DISCOUNT}% off any future paid track."),
+        ("I already have a founding seat. What do I get?", f"All Tracks free (it costs {e(SITE['price_all'])} otherwise), a Pro upgrade for {upgrade} instead of {pro_step}, and {FOUNDING_DISCOUNT}% off any future paid track. Founding sign-ups are now closed."),
         ("How do the Pro live sessions work?", f"Pro includes a live Q&amp;A session every month for {PRO_LIVE_MONTHS} months from the date you buy it, plus written feedback on each of your track projects."),
         ("What about refunds?", 'Self-paced plans: a full refund within 7 days of paying. Live cohorts: a full refund until Session 2 starts. Details in the <a href="/refund/">refund policy</a>.'),
     ]
@@ -1122,10 +961,7 @@ def page_pricing() -> dict:
   <p class="eyebrow" style="margin-top:28px">Pricing · planned prices</p>
   <h1>Start free. <em>Step up when you're ready.</em></h1>
   <p class="lead">ML Foundations is free for everyone, for good. When you want more, each step up costs a little and adds a lot, and you only ever pay the difference.</p>
-  <div class="founding-callout">
-    <div><strong>Right now: the Founding {cap}</strong><p>The first {cap} students get All Tracks free ({e(SITE['price_all'])} after the founding cohort), can upgrade to Pro for {upgrade}, and keep {FOUNDING_DISCOUNT}% off every future paid track.</p><p class="dialog-seats" data-seats-text>{cap} free founding seats. First come, first served.</p></div>
-    {cta("Claim my free seat", "pricing-hero")}
-  </div>
+  <div class="hero-actions">{cta("pricing-hero")}<a class="button button-outline" href="/courses/">See the courses</a></div>
 </section>
 <section class="container" aria-labelledby="plans-title">
   <h2 class="visually-hidden" id="plans-title">Plans</h2>
@@ -1144,7 +980,7 @@ def page_pricing() -> dict:
   <div class="faq-aside"><span class="eyebrow">Pricing questions</span><h2 id="pricing-faq-title">Good to know.</h2><p>Anything else? Email <a class="text-link" href="mailto:{e(SITE["email"])}">{e(SITE["email"])}</a>.</p></div>
   {faq_list(faqs)}
 </section>
-{cta_band("Founding " + str(cap), "The best price is <em>free.</em>", f"Claim a founding seat now: All Tracks free and {FOUNDING_DISCOUNT}% off every upgrade.", "Claim my free seat", "pricing-band")}
+{cta_band("Free live webinar", "Try a class <em>before you pay.</em>", "Build a project with us live, in your browser. Free, with no payment details.", "pricing-band")}
 """
     p = {key: tier["price"] for key, tier in TIER_BY_ID.items()}
     return {
@@ -1176,12 +1012,12 @@ def page_privacy() -> dict:
   <table>
     <thead><tr><th>When</th><th>What</th></tr></thead>
     <tbody>
-      <tr><td>You claim a founding seat or join the waitlist</td><td>Your name, email address, chosen track and experience level, the page you signed up on and whether you used a phone or a computer.</td></tr>
+      <tr><td>You claimed a founding seat or joined the waitlist (sign-ups are now closed)</td><td>Your name, email address, chosen track and experience level, the page you signed up on and whether you used a phone or a computer.</td></tr>
       <tr><td>You register for a free webinar</td><td>Your name, email address and experience level, the topic you'd like covered if you write one, your WhatsApp number if you tick "Also remind me on WhatsApp", which webinar you registered for, the page you registered on and whether you used a phone or a computer.</td></tr>
       <tr><td>You take a webinar's live quiz</td><td>The email you registered with, your answers, your score, when you submitted and how long the questions were open on your screen. When you submit, we make a certificate of participation with your registered name, the webinar's title and date, and a certificate ID.</td></tr>
       <tr><td>You pay for a course</td><td>Your name, email address and mobile number, the course and seat you chose, the price, the payment gateway's order and payment IDs, how you paid (such as UPI or card, never the card or account details), when you paid, the page you paid on and whether you used a phone or a computer. Razorpay or Cashfree, whichever you pick, handles the payment itself: your card number, UPI ID and bank details go to them, never to us.</td></tr>
       <tr><td>You arrive from an ad, email or another website</td><td>The campaign details in the link (such as utm_source, utm_campaign, or an ad click ID like gclid or fbclid), the website that sent you and the first page you saw. We attach these to your signup so we know which channels bring students.</td></tr>
-      <tr><td>You use the site</td><td>The Meta Pixel and Google Analytics (see "Advertising and analytics tools" below) record the pages you view, actions such as opening the signup form or signing up, how you arrived (such as an ad, a search or a link), and device and browser details.</td></tr>
+      <tr><td>You use the site</td><td>The Meta Pixel and Google Analytics (see "Advertising and analytics tools" below) record the pages you view, actions such as registering for a webinar, how you arrived (such as an ad, a search or a link), and device and browser details.</td></tr>
       <tr><td>You email us</td><td>Your email address and whatever you choose to write.</td></tr>
     </tbody>
   </table>
@@ -1189,13 +1025,12 @@ def page_privacy() -> dict:
 
   <h2>Why we use it</h2>
   <ul>
-    <li>To reserve your founding seat or waitlist place and send your confirmation.</li>
+    <li>To keep your founding seat or waitlist place, if you signed up for one.</li>
     <li>To run the free webinars you register for: the confirmation, the live link, reminders, the notebook afterwards, the quiz results, certificates and prizes.</li>
     <li>To send you webinar reminders on WhatsApp, only if you ticked that box. We use your number for nothing else.</li>
     <li>When you pay for a course: to take the payment, deliver the course (the joining links, the sessions and recordings), send your receipt, handle refunds and keep the accounts the law requires.</li>
     <li>To email you about the courses: start dates, access details and course updates.</li>
     <li>To understand which channels and ads bring students, and to improve the site.</li>
-    <li>To show visitors short notices about recent signups, such as "Founding seat #23 claimed: a Python learner picked NLP &amp; Transformers, 5 minutes ago". They show a seat number, the track, the experience level and roughly how long ago the seat was claimed, never your name or your email. Email us if you would like your seat left out of these notices.</li>
   </ul>
   <p>We process your signup and registration details because you ask us to reserve a seat or a webinar place and agree to these uses when you sign up. You can withdraw that consent at any time (see "Your rights"). We process payment details to complete the purchase you ask for, and we keep payment records because Indian tax and accounting law requires it.</p>
 
@@ -1204,11 +1039,11 @@ def page_privacy() -> dict:
   <p>Two exceptions come from the quiz. Your certificate page shows your name, the webinar and its date to anyone who has its link; the link carries a random certificate ID, so nobody can find it without you sharing it. If you are in the quiz's top 3, we say your first name on the live stream, never your email.</p>
   <h2>Advertising and analytics tools</h2>
   <p>We use the <strong>Meta Pixel</strong> (Meta Platforms, which runs Instagram and Facebook) to measure our Instagram and Facebook ads and show them to people likely to be interested. It receives the pages you view and actions such as signing up or registering for a webinar, together with your browser and device details. When you sign up or register, it also receives a scrambled (hashed) copy of your email address and name, so Meta can match the signup to its ads without us sending the plain details. When you pay for a course, it receives the course and the amount, with a scrambled (hashed) copy of your email address and phone number. Meta processes this data under its own privacy policy. You can limit ad tracking in your Meta ad preferences and in your browser's privacy settings.</p>
-  <p>We use <strong>Google Analytics</strong> (Google) to count how many people visit the site and which pages they read, so we can improve it. It receives the pages you view, how you arrived (such as a search, an ad or a link), your approximate location (city or country), your device and browser, and actions such as opening the signup form, signing up, registering for a webinar or paying for a course (the course, the amount and a payment reference). We never send it your name, email address or phone number, and Google Analytics does not store your IP address. We have switched off Google's optional settings that would share this data for Google's own products, benchmarking or ad personalisation. Google keeps the details of each visit for 2 months and the data linked to your browser's Analytics cookie for up to 14 months; reports of overall totals are kept longer. Google processes this data under its own privacy policy, and you can opt out with Google's <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Analytics opt-out browser add-on</a>.</p>
+  <p>We use <strong>Google Analytics</strong> (Google) to count how many people visit the site and which pages they read, so we can improve it. It receives the pages you view, how you arrived (such as a search, an ad or a link), your approximate location (city or country), your device and browser, and actions such as registering for a webinar or paying for a course (the course, the amount and a payment reference). We never send it your name, email address or phone number, and Google Analytics does not store your IP address. We have switched off Google's optional settings that would share this data for Google's own products, benchmarking or ad personalisation. Google keeps the details of each visit for 2 months and the data linked to your browser's Analytics cookie for up to 14 months; reports of overall totals are kept longer. Google processes this data under its own privacy policy, and you can opt out with Google's <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Analytics opt-out browser add-on</a>.</p>
   <p>Google Ads and Microsoft Clarity are not switched on. If we add them, we will list them here first.</p>
 
   <h2>Cookies and local storage</h2>
-  <p>The site stores a few small items in your browser: your light/dark theme choice, the campaign that brought you (for up to 90 days), which signup notices you have already seen or closed (for the current visit only) and, after you sign up, register or pay, your first name and your seat number, webinar or course so the site can recognise you. After you take a quiz, it keeps your score and certificate ID so the quiz page can show them again. The Meta Pixel sets its own cookie (_fbp) to recognise your browser between visits, and Google Analytics sets its cookies (_ga and _ga_S37Q4VM880) to tell new visitors from returning ones; they last up to 2 years. When you open the payment window, Razorpay or Cashfree sets its own cookies to run the payment and prevent fraud. You can clear or block all of this at any time in your browser settings.</p>
+  <p>The site stores a few small items in your browser: your light/dark theme choice, the campaign that brought you (for up to 90 days), and, after you sign up, register or pay, your first name and your seat number, webinar or course so the site can recognise you. After you take a quiz, it keeps your score and certificate ID so the quiz page can show them again. The Meta Pixel sets its own cookie (_fbp) to recognise your browser between visits, and Google Analytics sets its cookies (_ga and _ga_S37Q4VM880) to tell new visitors from returning ones; they last up to 2 years. When you open the payment window, Razorpay or Cashfree sets its own cookies to run the payment and prevent fraud. You can clear or block all of this at any time in your browser settings.</p>
 
   <h2>How long we keep it</h2>
   <p>We keep your signup details while the founding cohort and the courses you signed up for are running. We keep webinar registrations for up to 12 months after the webinar, so we can tell you about later webinars and courses. WhatsApp numbers are deleted within 30 days after the webinar. Quiz answers are kept for up to 12 months after the webinar too, while the details your certificate shows (your name, the webinar and the certificate ID) are kept so its link keeps working. We delete any of it sooner if you ask, and that switches the certificate link off. Payment records (who paid, for what, how much and when) are the exception: Indian tax and accounting law makes us keep them for up to 8 years, so we keep them that long and use them for nothing else.</p>
@@ -1236,7 +1071,6 @@ def page_privacy() -> dict:
         "title": "Privacy Policy | Optimizer Step",
         "description": "How Optimizer Step collects, uses and protects your personal data, and how to access, correct or delete it.",
         "body": body,
-        "marketing": False,
         "schema": [breadcrumb_schema([("Home", "/"), ("Privacy policy", "/privacy/")])],
     }
 
@@ -1249,14 +1083,14 @@ def page_terms() -> dict:
   {breadcrumbs([("Home", "/"), ("Terms", None)])}
   <h1>Terms of use</h1>
   <p class="updated">Last updated: {e(SITE["policy_updated"])}</p>
-  <p>These terms cover your use of www.optimizerstep.com, the Founding {cap} offer, our free webinars and our paid courses. By using the site, claiming a seat, registering for a webinar or paying for a course, you agree to them.</p>
+  <p>These terms cover your use of www.optimizerstep.com, the Founding {cap} offer, our free webinars and our paid courses. By using the site, registering for a webinar or paying for a course, you agree to them.</p>
 
   <h2>The Founding {cap} offer</h2>
   <ul>
-    <li>The first {cap} people who sign up with a valid email address get a free founding seat. A founding seat gives you free access to all of the launch tracks: ML Foundations, Deep Learning &amp; Vision, NLP &amp; Transformers and Build with RAG.</li>
-    <li>You never pay for a founding seat, and we never ask for payment details. After the founding cohort, the same All Tracks plan costs {e(SITE["planned_price"])}.</li>
+    <li>New founding sign-ups closed on {e(SITE["founding_closed"])}. Every founding seat already confirmed stays valid. A founding seat gives you free access to all of the launch tracks: ML Foundations, Deep Learning &amp; Vision, NLP &amp; Transformers and Build with RAG.</li>
+    <li>You never pay for a founding seat, and we never ask for payment details. For everyone else, the same All Tracks plan costs {e(SITE["planned_price"])}.</li>
     <li>One seat per person and per email address. Seats are personal and cannot be sold or transferred.</li>
-    <li>Signups after the first {cap} join the waitlist. Joining the waitlist does not guarantee a seat.</li>
+    <li>A waitlist place does not guarantee a seat.</li>
     <li>We may cancel seats claimed with fake details, automated signups or multiple addresses for one person.</li>
   </ul>
 
@@ -1326,9 +1160,8 @@ def page_terms() -> dict:
         "path": "/terms/",
         "out": "terms/index.html",
         "title": "Terms of Use | Optimizer Step",
-        "description": f"The terms for using Optimizer Step, the Founding {cap} free seat offer, free webinars and paid live cohorts.",
+        "description": f"The terms for using Optimizer Step, founding seats, free webinars and paid live cohorts.",
         "body": body,
-        "marketing": False,
         "schema": [breadcrumb_schema([("Home", "/"), ("Terms", "/terms/")])],
     }
 
@@ -1377,7 +1210,6 @@ def page_refund() -> dict:
         "title": "Refund Policy | Optimizer Step",
         "description": "How refunds work for Optimizer Step live cohorts and self-paced plans.",
         "body": body,
-        "marketing": False,
         "schema": [breadcrumb_schema([("Home", "/"), ("Refund policy", "/refund/")])],
     }
 
@@ -1411,7 +1243,6 @@ def page_contact() -> dict:
         "title": "Contact | Optimizer Step",
         "description": "How to reach Optimizer Step about courses, payments, refunds and data requests.",
         "body": body,
-        "marketing": False,
         "schema": [breadcrumb_schema([("Home", "/"), ("Contact", "/contact/")])],
     }
 
@@ -1462,7 +1293,6 @@ def page_delivery() -> dict:
         "title": "Shipping and Delivery Policy | Optimizer Step",
         "description": "How Optimizer Step delivers its online courses and live cohorts after you pay. Nothing is shipped.",
         "body": body,
-        "marketing": False,
         "schema": [breadcrumb_schema([("Home", "/"), ("Shipping and delivery", "/delivery/")])],
     }
 
@@ -1702,8 +1532,7 @@ def page_cohort() -> dict:
       <p class="test-banner" data-test-banner hidden>Test mode: pay with the gateway's test cards or UPI. Nothing is charged.</p>
       <div class="enrol-wait" data-enrol-wait>
         <p class="enrol-status" data-enrol-status role="status">Enrolment opens {e(opens_text)} and closes {e(cohort_date(c["enrol_closes"][:10]))} at {e(clock(closes))} IST.</p>
-        <p class="offer-sub">Not a founding student yet? Founding seats close on {e(cohort_date(c["founding_closes"]))}, and founding students pay {inr(t0["founding_price"])} instead of {inr(t0["price"])}.</p>
-        <div class="enrol-actions">{cta("Claim a free founding seat", "cohort-wait", cls="button button-primary button-block")}<a class="button button-outline button-block" href="/webinar/">Join the free webinar</a></div>
+        <div class="enrol-actions">{cta("cohort-wait", "button button-primary button-block")}</div>
       </div>
       {cohort_form()}
       {cohort_done()}
@@ -1724,7 +1553,6 @@ def page_cohort() -> dict:
                         f'From {inr(t0["price"])}, {c["seats"]} seats.'),
         "body": body,
         "scripts": ["cohort"],
-        "marketing": False,
         "header_cta": '<a class="button button-primary button-small" href="#enrol" data-cta="header-cohort">Save my seat</a>',
         "schema": [org_schema(), person_schema(), course_schema, faq_schema, breadcrumb_schema(crumbs)],
     }
@@ -1812,7 +1640,7 @@ def page_builder_lab() -> dict:
         "path": f'/{c["slug"]}/', "out": f'{c["slug"]}/index.html',
         "title": "Builder Lab: An AI App on Your Own PDF, Live",
         "description": f'Live in Hinglish, {cohort_date(c["date"], "long")}, {time_range}: get an app that answers questions from your own PDF, with page numbers. {inr(c["price"])}, {c["seats"]} seats.',
-        "body": body, "scripts": ["cohort"], "marketing": False,
+        "body": body, "scripts": ["cohort"],
         "header_cta": '<a class="button button-primary button-small" href="#enrol" data-cta="header-lab">Save my seat</a>',
         "schema": [org_schema(), person_schema(), schema, breadcrumb_schema([("Home", "/"), ("Builder Lab", f'/{c["slug"]}/')])],
     }
@@ -1834,9 +1662,9 @@ def page_welcome() -> dict:
 </section>
 <section class="container welcome-hero" data-welcome-generic hidden>
   <div class="success-icon" aria-hidden="true">✦</div>
-  <h1>Claim your free seat.</h1>
-  <p>The first {SITE["capacity"]} students get all four launch tracks free. It takes 30 seconds and needs no payment details.</p>
-  <div class="hero-actions" style="justify-content:center;margin-top:28px">{cta("Claim my free seat", "welcome-generic")}</div>
+  <h1>Start learning for free.</h1>
+  <p>Join the next live webinar, or begin with the first lesson below.</p>
+  <div class="hero-actions" style="justify-content:center;margin-top:28px">{cta("welcome-generic")}</div>
 </section>
 <section class="container first-lesson" aria-labelledby="lesson-title" data-first-lesson="{lesson_json}">
   <div class="first-lesson-copy"><span class="eyebrow">Start now</span><h2 id="lesson-title">Your first free lesson</h2><p data-lesson-text>Watch this now while your track gets ready. It's a free lesson from the Optimizer Step YouTube channel.</p></div>
@@ -1848,7 +1676,7 @@ def page_welcome() -> dict:
     <li><h2>Check your inbox</h2><p>Your confirmation comes from <strong>{e(SITE["email"])}</strong>. If you can't see it in a few minutes, check Promotions or Spam and mark it "Not spam" so you don't miss your start date.</p></li>
     <li><h2>Start learning on YouTube</h2><p>Subscribe to the Optimizer Step channel for free lessons on Python, the maths behind ML, PyTorch and RAG while your track gets ready.</p><a class="button button-outline" href="{e(SITE["youtube"])}?sub_confirmation=1" target="_blank" rel="noopener" data-outbound="welcome">Subscribe on YouTube <span aria-hidden="true">↗</span></a></li>
     <li><h2>Play with a real model</h2><p>Open the free ML Playground and watch gradient descent, decision boundaries, k-means and attention work in your browser.</p><a class="button button-outline" href="/playground/">Open the ML Playground <span class="arrow" aria-hidden="true">→</span></a></li>
-    <li><h2>Invite a friend</h2><p>Learning with a friend keeps you going. Founding seats are limited, so share the link while seats are left.</p>
+    <li><h2>Invite a friend</h2><p>Learning with a friend keeps you going. Share the free lessons and webinars with them.</p>
       <div class="share-row"><a class="button button-outline" data-share="whatsapp" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a><a class="button button-outline" data-share="x" data-via="{e(SITE["x_handle"].lstrip("@"))}" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener">X</a><a class="button button-outline" data-share="linkedin" href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a><button class="button button-outline" type="button" data-share="copy">Copy link</button><button class="button button-outline" type="button" data-share="native" hidden>Share</button></div>
     </li>
   </ol>
@@ -1862,7 +1690,6 @@ def page_welcome() -> dict:
         "body": body,
         "scripts": ["welcome"],
         "noindex": True,
-        "marketing": False,
     }
 
 
@@ -2116,11 +1943,10 @@ def page_webinar() -> dict | None:
   <div class="webinar-after">
     <div>
       <span class="eyebrow">After the webinar</span>
-      <h2 id="after-title">Keep going with a free founding seat.</h2>
-      <p>The first {cap} students get all four launch tracks free: ML Foundations, Deep Learning &amp; Vision, NLP &amp; Transformers and Build with RAG. No payment details.</p>
-      {seat_meter()}
+      <h2 id="after-title">Keep going with the courses.</h2>
+      <p>Four project-first tracks, from ML Foundations (free for everyone) to Build with RAG, and a live cohort where you ship your own app.</p>
     </div>
-    <div class="hero-actions">{cta("Claim my free seat", "webinar-after")}<a class="button button-outline" href="/courses/">See the courses</a></div>
+    <div class="hero-actions"><a class="button button-primary" href="/courses/">See the courses</a><a class="button button-outline" href="/{COHORT["slug"]}/">See the live cohort</a></div>
   </div>
 </section>
 """
@@ -2134,7 +1960,6 @@ def page_webinar() -> dict | None:
         "body": body,
         "section": "webinar",
         "scripts": ["webinar"],
-        "marketing": False,
         "header_cta": '<a class="button button-primary button-small" href="#register-form" data-cta="header-webinar">Register free</a>',
         "schema": [org_schema(), person_schema(), event_schema, faq_schema, breadcrumb_schema(crumbs)],
         "body_attrs": f'data-webinar-page="{e(w["id"])}"',
@@ -2235,7 +2060,6 @@ def page_webinar_quiz() -> dict | None:
         "body": body,
         "section": "webinar",
         "scripts": ["quiz"],
-        "marketing": False,
         "noindex": True,
     }
 
@@ -2278,7 +2102,6 @@ def page_webinar_certificate() -> dict:
         "body": body,
         "section": "webinar",
         "scripts": ["certificate"],
-        "marketing": False,
         "noindex": True,
         "body_attrs": "data-cert-page",
     }
@@ -2310,7 +2133,6 @@ def page_webinar_notebook() -> dict | None:
         "description": "Open the free webinar's starter notebook in Google Colab.",
         "body": body,
         "section": "webinar",
-        "marketing": False,
         "noindex": True,
         "head_extra": f'<meta http-equiv="refresh" content="1; url={e(colab)}">',
     }
@@ -2358,7 +2180,6 @@ def page_webinar_draw() -> dict:
         "body": body,
         "section": "webinar",
         "scripts": ["digits-data", "draw"],
-        "marketing": False,
         "noindex": True,
     }
 
@@ -2482,7 +2303,7 @@ def page_step_guide() -> dict:
   <div class="faq-aside"><span class="eyebrow">optimizer.step()</span><h2 id="step-faq-title">Common questions.</h2><p>See the update move in the free <a class="text-link" href="/playground/gradient-descent/">gradient descent lab</a>.</p></div>
   {faq_list(faqs)}
 </section>
-{cta_band("Learn it properly", "Train your first model in <em>ML Foundations.</em>", "Gradient descent, loss functions and the training loop, built step by step in Python. ML Foundations is free for everyone.", "Claim my free seat", "step-guide-band", "foundations", '<a class="text-link" href="/courses/ml-foundations/">See the ML Foundations syllabus</a>')}
+{cta_band("Learn it properly", "Train your first model in <em>ML Foundations.</em>", "Gradient descent, loss functions and the training loop, built step by step in Python. ML Foundations is free for everyone.", "step-guide-band", '<a class="text-link" href="/courses/ml-foundations/">See the ML Foundations syllabus</a>')}
 """
     return {
         "path": path,
@@ -2504,7 +2325,7 @@ def page_guide() -> dict:
         if track_id:
             t = TRACK_BY_ID[track_id]
             link = (f'<p><a href="/courses/{t["slug"]}/">Learn this in the {e(t["title"])} track</a> '
-                    f'({e(t["level"].lower())}, {"free for everyone" if track_id == "foundations" else "free for founding students"}).</p>')
+                    f'({e(t["level"].lower())}, {"free for everyone" if track_id == "foundations" else inr(TIER_BY_ID["track"]["price"])}).</p>')
         watch = (f'<p>Free lesson: <a href="https://www.youtube.com/watch?v={e(video)}" target="_blank" rel="noopener" '
                  f'data-outbound="guide">{e(VIDEOS[video]["title"])}</a>.</p>') if video else ""
         steps.append(f'<h3 id="step-{i}">Step {i}: {e(title)}</h3><p>{e(text)}</p>{watch}{link}')
@@ -2512,7 +2333,7 @@ def page_guide() -> dict:
     faqs = [(q, e(a.format(**SITE))) for q, a in g["faqs"]]
     track_rows = "".join(
         f'<tr><th scope="row"><a href="/courses/{t["slug"]}/">{e(t["title"])}</a></th><td>{e(t["level"])}</td>'
-        f'<td>{e(t["project"])}</td><td>{"Free for everyone" if t["id"] == "foundations" else "Free for founding students, then " + inr(TIER_BY_ID["track"]["price"])}</td></tr>'
+        f'<td>{e(t["project"])}</td><td>{"Free for everyone" if t["id"] == "foundations" else inr(TIER_BY_ID["track"]["price"])}</td></tr>'
         for t in TRACKS
     )
     article = {
@@ -2559,7 +2380,7 @@ def page_guide() -> dict:
   <div class="faq-aside"><span class="eyebrow">Learning AI and ML</span><h2 id="guide-faq-title">Common questions.</h2><p>Try the ideas first in the free <a class="text-link" href="/playground/">ML Playground</a>.</p></div>
   {faq_list(faqs)}
 </section>
-{cta_band("Start the roadmap", "Take your first <em>optimizer step.</em>", "ML Foundations is free for everyone. The first 100 founding students get every launch track free.", "Claim my free seat", "guide-band")}
+{cta_band("Start the roadmap", "Take your first <em>optimizer step.</em>", "Build your first project with us in a free live webinar.", "guide-band")}
 """
     return {
         "path": path,
@@ -2577,8 +2398,8 @@ def llms_files() -> tuple[str, str]:
     summary = (f"> Optimizer Step ({URL}/) is an online school for hands-on AI and machine learning courses, founded and taught by "
                f"{SITE['instructor']}, creator of the Optimizer Step YouTube channel ({SITE['subscribers']} subscribers, {SITE['videos']} videos). "
                "Four project-first tracks go from ML foundations to deep learning, NLP and transformers, and retrieval-augmented generation (RAG). "
-               f"ML Foundations is free for everyone. The first {SITE['capacity']} founding students get all four tracks free; after that, "
-               f"advanced tracks cost {inr(p['track'])} each, All Tracks {inr(p['all'])} and Pro {inr(p['pro'])} (one-time, taxes included, planned prices).")
+               "ML Foundations is free for everyone. "
+               f"Advanced tracks cost {inr(p['track'])} each, All Tracks {inr(p['all'])} and Pro {inr(p['pro'])} (one-time, taxes included, planned prices).")
     courses = "\n".join(f'- [{t["title"]}]({URL}/courses/{t["slug"]}/): {t["level"]}. {t["tagline"]} Project: {t["project"]}' for t in TRACKS)
     courses += "\n" + "\n".join(f'- [{c["title"]}]({URL}/courses/{c["slug"]}/): {c["kind"]}, free for everyone. {c["tagline"]} Project: {c["project"]}' for c in NEW_COURSES)
     labs = "\n".join(f'- [{lab["name"][0].upper() + lab["name"][1:]}]({URL}/playground/{lab["slug"]}/): {lab["card"]}' for lab in LABS)
@@ -2621,7 +2442,7 @@ Audience: beginners, students and developers, mainly in India. Courses are onlin
     for t in TRACKS:
         modules = "\n".join(f"  - {title}: {text}" for title, text in t["modules"])
         price = ("Free for everyone (Starter course)." if t["id"] == "foundations" else
-                 f"Free for the first {SITE['capacity']} founding students; then {inr(p['track'])} for this track or {inr(p['all'])} for All Tracks.")
+                 f"{inr(p['track'])} for this track or {inr(p['all'])} for All Tracks.")
         blocks.append(f"""### {t['title']}
 
 URL: {URL}/courses/{t['slug']}/
@@ -2663,7 +2484,7 @@ ML Foundations first (unless you already train models), then Deep Learning & Vis
 ## Pricing (planned, Indian rupees, one-time, all taxes included)
 
 {tiers}
-Upgrades cost only the difference. Founding students get All Tracks free and {FOUNDING_DISCOUNT}% off future upgrades.
+Upgrades cost only the difference. Founding sign-ups are closed; existing founding students keep All Tracks free and {FOUNDING_DISCOUNT}% off future upgrades.
 
 ## Frequently asked questions
 

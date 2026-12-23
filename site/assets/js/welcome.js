@@ -74,7 +74,7 @@
 
   // Share buttons
   var shareUrl = "https://www.optimizerstep.com/?utm_source=referral&utm_medium=share&utm_campaign=founding100";
-  var shareText = "I just claimed a free founding seat for Optimizer Step's hands-on AI and machine learning courses. The first 100 students join free:";
+  var shareText = "I'm learning AI and machine learning with Optimizer Step: free live webinars, lessons and browser labs:";
   var wa = $("[data-share='whatsapp']");
   var x = $("[data-share='x']");
   var li = $("[data-share='linkedin']");

@@ -33,16 +33,15 @@
 <link rel="stylesheet" href="/assets/css/site.css?v=4b09753b42">
 <script>document.documentElement.classList.add("js");try{if(localStorage.getItem("optimizerstep-theme-v1")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"EducationalOrganization","@id":"https://www.optimizerstep.com/#organization","name":"Optimizer Step","alternateName":"OptimizerStep","description":"Hands-on AI and machine learning courses and free YouTube lessons, from Python and ML foundations to deep learning, NLP and RAG.","url":"https://www.optimizerstep.com/","logo":"https://www.optimizerstep.com/assets/img/icon-512.png","email":"admin@optimizerstep.com","sameAs":["https://www.youtube.com/@optimizerstep","https://www.instagram.com/optimizerstep/","https://x.com/optimizerstep"],"founder":{"@id":"https://www.optimizerstep.com/#instructor"},"areaServed":"IN","knowsAbout":["Machine learning","Artificial intelligence","Deep learning","PyTorch","Computer vision","Natural language processing","Transformers","Retrieval-augmented generation","Python"]},{"@type":"LearningResource","name":"Attention visualizer","description":"Type a phrase and see a simplified transformer attention map: word vectors, dot-product similarity and softmax weights. Free interactive NLP lab.","url":"https://www.optimizerstep.com/playground/attention/","learningResourceType":"Interactive simulation","isAccessibleForFree":true,"provider":{"@id":"https://www.optimizerstep.com/#organization"}},{"@type":"FAQPage","@id":"https://www.optimizerstep.com/playground/attention/#faq","mainEntity":[{"@type":"Question","name":"What is attention in a transformer?","acceptedAnswer":{"@type":"Answer","text":"Attention lets each word build its meaning from the other words in the sentence. The model scores how relevant every word is to the current one, turns the scores into weights with softmax, and takes a weighted mix of the words' vectors."}},{"@type":"Question","name":"Why does attention use softmax?","acceptedAnswer":{"@type":"Answer","text":"Softmax turns any list of scores into positive weights that add up to 1, so the model can take a weighted average. High scores dominate; low scores fade but never become exactly zero."}},{"@type":"Question","name":"How is this lab different from a real transformer?","acceptedAnswer":{"@type":"Answer","text":"Here the word vectors come from the letters, and one vector plays the query, key and value. Real transformers learn their embeddings, use separate learned query, key and value vectors, scale the scores by the square root of the vector size and run many attention heads in parallel."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.optimizerstep.com/"},{"@type":"ListItem","position":2,"name":"ML Playground","item":"https://www.optimizerstep.com/playground/"},{"@type":"ListItem","position":3,"name":"Text Attention","item":"https://www.optimizerstep.com/playground/attention/"}]}]}</script>
-<script defer src="/assets/js/config.js?v=63d96efbfe"></script><script defer src="/assets/js/site.js?v=9f16f0fe44"></script><script defer src="/assets/js/playground.js?v=9fb383ce9b"></script>
+<script defer src="/assets/js/config.js?v=ecf79847cb"></script><script defer src="/assets/js/site.js?v=e3d10aa36a"></script><script defer src="/assets/js/playground.js?v=9fb383ce9b"></script>
 </head>
 <body data-lab="attention">
 <a class="skip-link" href="#main">Skip to content</a>
-<div class="announcement"><span class="spark" aria-hidden="true">✦</span><strong>Founding 100</strong><span class="announcement-text" data-seats-short>First 100 students join free</span><button type="button" class="announcement-cta" data-enroll data-cta="announcement"><span data-cta-label="Claim yours">Claim yours</span> <span aria-hidden="true">→</span></button></div>
 <header class="site-header">
 <div class="container nav-inner">
 <a class="brand" href="/" aria-label="Optimizer Step home"><img src="/assets/img/emblem-72.webp?v=b35898c9ce" srcset="/assets/img/emblem-72.webp?v=b35898c9ce 1x, /assets/img/emblem-144.webp?v=8e422943fc 2x" width="36" height="36" alt=""><span>optimizer<span class="brand-muted">step</span><span class="brand-period">.</span></span></a>
 <nav class="site-nav" aria-label="Main"><a href="/webinar/">Free webinar</a><a href="/courses/">Courses</a><a href="/playground/" aria-current="page">Playground</a><a href="/pricing/">Pricing</a><a href="/#instructor">Instructor</a><a href="/#faq">FAQ</a></nav>
-<div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false">◐</button><button class="button button-primary button-small" type="button" data-enroll data-cta="header"><span data-cta-label="Claim free seat">Claim free seat</span></button></div>
+<div class="nav-actions"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false">◐</button><a class="button button-primary button-small" href="/webinar/" data-cta="header">Join free webinar</a></div>
 </div>
 </header>
 <main id="main" tabindex="-1">
@@ -93,8 +92,8 @@
 <div class="faq-list"><details><summary>What is attention in a transformer?</summary><div><p>Attention lets each word build its meaning from the other words in the sentence. The model scores how relevant every word is to the current one, turns the scores into weights with softmax, and takes a weighted mix of the words' vectors.</p></div></details><details><summary>Why does attention use softmax?</summary><div><p>Softmax turns any list of scores into positive weights that add up to 1, so the model can take a weighted average. High scores dominate; low scores fade but never become exactly zero.</p></div></details><details><summary>How is this lab different from a real transformer?</summary><div><p>Here the word vectors come from the letters, and one vector plays the query, key and value. Real transformers learn their embeddings, use separate learned query, key and value vectors, scale the scores by the square root of the vector size and run many attention heads in parallel.</p></div></details></div>
 </section>
 <section class="section-tight"><div class="container"><div class="cta-band">
-<div><span class="eyebrow">Go deeper</span><h2>Learn this properly in <em>NLP &amp; Transformers.</em></h2><p>The NLP &amp; Transformers track turns this lab into real code and a project you can show. Free for the first 100 founding students.</p></div>
-<div class="cta-actions"><button class="button button-primary" type="button" data-enroll data-cta="lab-band" data-track="nlp"><span data-cta-label="Claim my free seat">Claim my free seat</span> <span class="arrow" aria-hidden="true">→</span></button><a class="text-link" href="/courses/nlp-transformers/">See the NLP &amp; Transformers syllabus</a><small data-seats-short>First 100 students join free</small></div>
+<div><span class="eyebrow">Go deeper</span><h2>Learn this properly in <em>NLP &amp; Transformers.</em></h2><p>The NLP &amp; Transformers track turns this lab into real code and a project you can show.</p></div>
+<div class="cta-actions"><a class="button button-primary" href="/webinar/" data-cta="lab-band">Join the free webinar <span class="arrow" aria-hidden="true">→</span></a><a class="text-link" href="/courses/nlp-transformers/">See the NLP &amp; Transformers syllabus</a></div>
 </div></div></section>
 </main>
 <footer class="site-footer">
@@ -108,47 +107,7 @@
 <div class="footer-col"><h2>Courses</h2><ul><li><a href="/courses/ml-foundations/">ML Foundations</a></li><li><a href="/courses/deep-learning-vision/">Deep Learning &amp; Vision</a></li><li><a href="/courses/nlp-transformers/">NLP &amp; Transformers</a></li><li><a href="/courses/rag/">Build with RAG</a></li><li><a href="/courses/ai-full-course/">AI Full Course: Zero to Agents</a></li><li><a href="/courses/agentic-ai/">Agentic AI: Build AI Agents</a></li><li><a href="/courses/claude-code/">Claude &amp; Claude Code Tutorial</a></li><li><a href="/courses/antigravity/">Google Antigravity Tutorial</a></li></ul></div>
 <div class="footer-col"><h2>Optimizer Step</h2><ul><li><a href="/#instructor">Meet the instructor</a></li><li><a href="/#faq">FAQ</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms</a></li><li><a href="/refund/">Refund policy</a></li><li><a href="/delivery/">Shipping and delivery</a></li></ul></div>
 </div>
-<div class="container footer-bottom"><span>© <span data-year>2026</span> Optimizer Step. All rights reserved.</span><span>Free founding seats for the first 100 students.</span></div>
+<div class="container footer-bottom"><span>© <span data-year>2026</span> Optimizer Step. All rights reserved.</span></div>
 </footer>
-<dialog id="signupDialog" class="signup-dialog" aria-labelledby="signupDialogTitle">
-<div class="dialog-inner">
-<button class="dialog-close" type="button" data-dialog-close aria-label="Close">×</button>
-<span class="eyebrow">Founding 100 · Free</span>
-<h2 id="signupDialogTitle">Claim your free seat.</h2>
-<p>All four launch tracks, free for the first 100 students. No payment details needed.</p>
-<p class="dialog-seats" data-seats-text>100 free founding seats. First come, first served.</p>
-<form class="signup-form" data-signup-form="modal" novalidate>
-<p class="form-note" data-member-note hidden></p>
-<div class="field">
-<label for="m-name">Your name</label>
-<input id="m-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="80" placeholder="Your full name" aria-describedby="m-name-error">
-<p class="field-error" id="m-name-error" data-error-for="name" hidden></p>
-</div>
-<div class="field">
-<label for="m-email">Email address</label>
-<input id="m-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required maxlength="254" placeholder="you@example.com" aria-describedby="m-email-hint m-email-error">
-<p class="field-hint" id="m-email-hint">We'll send your seat confirmation here.</p>
-<p class="field-suggest" data-email-suggest hidden>Did you mean <button type="button"></button>?</p>
-<p class="field-error" id="m-email-error" data-error-for="email" hidden></p>
-</div>
-<div class="field">
-<label for="m-track">Which track interests you most?</label>
-<select id="m-track" name="track"><option value="undecided" selected>Not sure yet: help me choose</option><option value="foundations">ML Foundations (beginner)</option><option value="deep-learning">Deep Learning &amp; Vision (intermediate)</option><option value="nlp">NLP &amp; Transformers (intermediate)</option><option value="rag">Build with RAG (advanced)</option></select>
-</div>
-<fieldset class="field">
-<legend>Your experience</legend>
-<div class="chip-row"><label class="chip"><input type="radio" name="experience" value="Just starting" required aria-describedby="m-experience-error"><span>Just starting</span></label><label class="chip"><input type="radio" name="experience" value="Know some Python" aria-describedby="m-experience-error"><span>Know some Python</span></label><label class="chip"><input type="radio" name="experience" value="Building ML projects" aria-describedby="m-experience-error"><span>Building ML projects</span></label></div>
-<p class="field-error" id="m-experience-error" data-error-for="experience" hidden></p>
-</fieldset>
-<div class="hp" aria-hidden="true"><label for="m-company">Company</label><input id="m-company" type="text" name="company" tabindex="-1" autocomplete="off"></div>
-<p class="form-error" data-form-error role="alert" hidden></p>
-<button class="button button-primary button-block" type="submit" data-submit><span data-cta-label="Claim my free seat">Claim my free seat</span> <span class="arrow" aria-hidden="true">→</span></button>
-<ul class="trust-row"><li>Free</li><li>No payment details</li><li>Takes 30 seconds</li></ul>
-<p class="form-fineprint">By claiming a seat you agree to the <a href="/terms/">terms</a> and <a href="/privacy/">privacy policy</a>. We only email you about the courses.</p>
-</form>
-</div>
-</dialog>
-<div class="sticky-cta" data-sticky-cta hidden aria-hidden="true"><div><strong>Free founding seat</strong><span data-seats-short>First 100 students join free</span></div><button class="button button-primary" type="button" data-enroll data-cta="sticky" tabindex="-1"><span data-cta-label="Claim free seat">Claim free seat</span></button></div>
-<aside class="live-notice" data-live-notice hidden aria-label="Recent signups"><span class="live-dot" aria-hidden="true"></span><p class="live-body"><strong data-notice-title></strong><span data-notice-meta></span></p><button class="live-cta" type="button" data-enroll data-cta="live-notice"><span data-cta-label="Claim yours">Claim yours</span></button><button class="live-close" type="button" data-notice-close aria-label="Hide signup notices">×</button></aside>
 </body>
 </html>

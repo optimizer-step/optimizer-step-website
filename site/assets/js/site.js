@@ -290,6 +290,7 @@
   }
 
   function setupStats() {
+    if (!$("[data-seats-text], [data-seats-short], [data-live-notice]")) return; // founding sign-ups are closed
     var cached = store.get("sessionStorage", KEYS.stats);
     if (cached) applyStats(cached.data, cached.ts);
     loadStats(false);
@@ -502,10 +503,11 @@
   function setupDialog() {
     dialog = $("#signupDialog");
     doc.addEventListener("click", function (event) {
-      var trigger = event.target.closest("[data-enroll]");
+      var trigger = event.target.closest("[data-cta]");
       if (!trigger) return;
-      event.preventDefault();
       track("cta_click", { location: trigger.getAttribute("data-cta") || "page", track: trigger.getAttribute("data-track") || "" });
+      if (!trigger.hasAttribute("data-enroll")) return; // a plain link: let it open
+      event.preventDefault();
       openSignup(trigger.getAttribute("data-track"), trigger.getAttribute("data-cta"));
     });
     if (!dialog) return;

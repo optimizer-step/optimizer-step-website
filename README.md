@@ -61,6 +61,11 @@ and delete the test row from the sheet afterwards (or set its Status to `removed
 
 ## Signups and the seat counter
 
+**Founding sign-ups were closed on 23 December 2026.** The claim buttons, seat strip, form, dialog and notices are gone from
+the pages (`cta()` in `scripts/build_pages.py` now links to `/webinar/`). The backend, the sheet and existing seats are
+unchanged, and founding prices still apply at checkout. The notes below describe how it worked; to reopen it, restore the
+parts removed from `build_pages.py` in that day's commit.
+
 - The form posts to the Apps Script web app in `config.js` → `enrollmentEndpoint`.
 - Every signup is a row in **Optimizer Step - Founding 100 signups** (Google Drive of `admin@optimizerstep.com`),
   with the ad campaign that brought the person (UTM tags and click IDs).

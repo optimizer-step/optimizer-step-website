@@ -1,106 +1,106 @@
 {
  "/": {
-  "date": "2026-12-18",
-  "hash": "8aa18e3f7841a38b"
+  "date": "2026-12-23",
+  "hash": "e0f82edb8174698d"
  },
  "/cohort/": {
-  "date": "2026-12-22",
-  "hash": "0be76d9563b2553e"
+  "date": "2026-12-23",
+  "hash": "7e52efca04bb41ee"
  },
  "/contact/": {
   "date": "2026-12-18",
   "hash": "53053331706b0d7b"
  },
  "/courses/": {
-  "date": "2026-12-18",
-  "hash": "9ed67a1fd2fd76cb"
+  "date": "2026-12-23",
+  "hash": "0bb937902d2e3e9a"
  },
  "/courses/agentic-ai/": {
-  "date": "2026-12-18",
-  "hash": "b33274961b53ea77"
+  "date": "2026-12-23",
+  "hash": "c9849b377be48000"
  },
  "/courses/ai-full-course/": {
-  "date": "2026-12-18",
-  "hash": "c9bebf111677f56b"
+  "date": "2026-12-23",
+  "hash": "5627d663b977c286"
  },
  "/courses/antigravity/": {
-  "date": "2026-12-18",
-  "hash": "86456b2a6649be62"
+  "date": "2026-12-23",
+  "hash": "6c5a004ec6f6ea40"
  },
  "/courses/claude-code/": {
-  "date": "2026-12-18",
-  "hash": "493ec76c766ef5d3"
+  "date": "2026-12-23",
+  "hash": "16d333cc92f4f6d5"
  },
  "/courses/deep-learning-vision/": {
-  "date": "2026-12-18",
-  "hash": "2e20d5ba07c53afd"
+  "date": "2026-12-23",
+  "hash": "60d10b7c75ac36ef"
  },
  "/courses/ml-foundations/": {
-  "date": "2026-12-18",
-  "hash": "40047c6f7c8ce849"
+  "date": "2026-12-23",
+  "hash": "f7575f1525c1c8d7"
  },
  "/courses/nlp-transformers/": {
-  "date": "2026-12-18",
-  "hash": "40874d580139bd5d"
+  "date": "2026-12-23",
+  "hash": "28d8963efed7caa0"
  },
  "/courses/rag/": {
-  "date": "2026-12-18",
-  "hash": "d869639a851132dc"
+  "date": "2026-12-23",
+  "hash": "679686a346aedbd8"
  },
  "/delivery/": {
-  "date": "2026-12-22",
-  "hash": "2f96cff064c77b60"
+  "date": "2026-12-23",
+  "hash": "cb1e1d5f4a44e5b2"
  },
  "/lab/": {
   "date": "2026-12-22",
   "hash": "da4ce93aa8a0fe41"
  },
  "/learn-ai-ml/": {
-  "date": "2026-12-18",
-  "hash": "a6db2bc1c7ac9798"
+  "date": "2026-12-23",
+  "hash": "6dcfa68f63fb74e5"
  },
  "/playground/": {
-  "date": "2026-12-18",
-  "hash": "89b4259a57b5acf8"
+  "date": "2026-12-23",
+  "hash": "c75571b977d01e0e"
  },
  "/playground/attention/": {
-  "date": "2026-12-18",
-  "hash": "1bed7b08ac9bbfe1"
+  "date": "2026-12-23",
+  "hash": "3b49631aaedf92bd"
  },
  "/playground/decision-boundary/": {
-  "date": "2026-12-18",
-  "hash": "c25739c91de17ae2"
+  "date": "2026-12-23",
+  "hash": "4d60b98843b7ebfe"
  },
  "/playground/gradient-descent/": {
-  "date": "2026-12-18",
-  "hash": "702f015b1b3c98c9"
+  "date": "2026-12-23",
+  "hash": "538d80a1426707f1"
  },
  "/playground/k-means/": {
-  "date": "2026-12-18",
-  "hash": "7bce1fe029e59907"
+  "date": "2026-12-23",
+  "hash": "c475d047b64f392d"
  },
  "/pricing/": {
-  "date": "2026-12-18",
-  "hash": "455ba6e6fda22863"
+  "date": "2026-12-23",
+  "hash": "4edf1269dea774d7"
  },
  "/privacy/": {
-  "date": "2026-12-18",
-  "hash": "b7118f24f5410e93"
+  "date": "2026-12-23",
+  "hash": "c68e215cf674d458"
  },
  "/pytorch-optimizer-step/": {
-  "date": "2026-12-18",
-  "hash": "043a40cf9822d3b9"
+  "date": "2026-12-23",
+  "hash": "ad77a03bbc07191c"
  },
  "/refund/": {
   "date": "2026-12-22",
   "hash": "a35734650f70938f"
  },
  "/terms/": {
-  "date": "2026-12-22",
-  "hash": "260691c33c96059d"
+  "date": "2026-12-23",
+  "hash": "884bded5d163d502"
  },
  "/webinar/": {
-  "date": "2026-12-22",
-  "hash": "39afc2e410cf6746"
+  "date": "2026-12-23",
+  "hash": "14edbc58854442c6"
  }
 }

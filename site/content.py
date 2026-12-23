@@ -22,7 +22,8 @@ SITE = {
     "videos": "120+",
     "capacity": 100,
     # planned_price / price_* are filled in from PRICE_TIERS further down.
-    "policy_updated": "18 December 2026",
+    "policy_updated": "23 December 2026",
+    "founding_closed": "23 December 2026",
     # Meta Business settings > Brand safety > Domains: proves to Meta that the Optimizer Step
     # business portfolio owns optimizerstep.com. Keep it in <head> on the home page.
     "facebook_domain_verification": "jmv9t7o5fqeidwmqgq9tad9666v746",
@@ -80,7 +81,7 @@ TRACKS = [
         "id": "deep-learning",
         "slug": "deep-learning-vision",
         "seo_title": "Deep Learning & Computer Vision Course with PyTorch",
-        "seo_description": "Deep learning course in PyTorch: tensors, autograd, a neural network built by hand, then CNNs on real images. Free for the first 100 founding students.",
+        "seo_description": "Deep learning course in PyTorch: tensors, autograd, a neural network built by hand, then CNNs on real images.",
         "icon": "◈",
         "level": "Intermediate",
         "title": "Deep Learning & Vision",
@@ -104,7 +105,7 @@ TRACKS = [
         "id": "nlp",
         "slug": "nlp-transformers",
         "seo_title": "NLP & Transformers Course: Embeddings and Attention",
-        "seo_description": "NLP course: tokens, embeddings, similarity and the attention behind transformers, then a text classifier you build. Free for the first 100 founding students.",
+        "seo_description": "NLP course: tokens, embeddings, similarity and the attention behind transformers, then a text classifier you build.",
         "icon": "⌘",
         "level": "Intermediate",
         "title": "NLP & Transformers",
@@ -128,7 +129,7 @@ TRACKS = [
         "id": "rag",
         "slug": "rag",
         "seo_title": "RAG Course: Build LLM Apps on Your Own Data",
-        "seo_description": "RAG course: prepare documents, retrieve the right chunks, generate answers with citations and measure where it fails. Free for the first 100 founding students.",
+        "seo_description": "RAG course: prepare documents, retrieve the right chunks, generate answers with citations and measure where it fails.",
         "icon": "▤",
         "level": "Advanced",
         "title": "Build with RAG",
@@ -573,19 +574,17 @@ LAB_PANELS = {
 
 FAQS = [
     ("Is it really free?",
-     "Yes. The first 100 students who claim a founding seat get all four launch tracks free. You don't enter any payment details. The planned regular price is {planned_price}."),
+     ""),
     ("When do the courses start?",
-     "The tracks open in stages. Founding students get the start date for their track by email before it opens. Until then you can use the free ML Playground and the YouTube lessons."),
+     "The tracks open in stages. Until then you can join the free live webinars, use the ML Playground and watch the YouTube lessons. Founding students get the start date for their track by email."),
     ("Do I need to know Python already?",
      "No. ML Foundations starts with the core ideas and guided Python examples. Basic coding familiarity helps, but you can begin as a curious beginner."),
     ("What will I build?",
      "Every track ends with a project: a model that predicts a real-world outcome, a PyTorch image classifier, a text classifier you can inspect, and a grounded question-answering system built with RAG."),
-    ("What happens when the 100 seats are gone?",
-     "You can still sign up. ML Foundations stays free for everyone, and you'll join the waitlist in case more founding seats open."),
-    ("Is the seat counter real?",
-     "Yes. It counts confirmed founding signups and updates as people join. The \"seat claimed\" notices are real signups too: they show the seat number, track, experience level and roughly when, never a name."),
+    ("Can I still get a free founding seat?",
+     "No, founding sign-ups are closed. If you already have a founding seat, nothing changes: you keep all four launch tracks free. ML Foundations is free for everyone."),
     ("How do you use my details?",
-     "Only to manage your seat and email you about the courses. We never sell your data, and you can ask us to delete it at any time. The <a href=\"/privacy/\">privacy policy</a> has the details."),
+     "Only to manage your registration or seat and email you about the courses. We never sell your data, and you can ask us to delete it at any time. The <a href=\"/privacy/\">privacy policy</a> has the details."),
     ("Does the ML Playground use an AI API?",
      "No. The labs run entirely in your browser with JavaScript and Canvas. There's no API key, account or backend involved."),
 ]
@@ -661,10 +660,9 @@ SITE["price_all"] = f"₹{_PRICE['all']:,}"
 SITE["price_pro"] = f"₹{_PRICE['pro']:,}"
 SITE["founding_discount"] = FOUNDING_DISCOUNT
 
-FAQS[0] = ("Is it really free?",
-           "Yes. The first 100 students who claim a founding seat get all four launch tracks free: the All Tracks tier, "
-           "which costs {planned_price} after the founding cohort. You don't enter any payment details. After the founding cohort, ML Foundations "
-           "stays free for everyone and the other tracks are paid. See <a href=\"/pricing/\">pricing</a>.")
+FAQS[0] = ("What is free?",
+           "ML Foundations, the live webinars, the ML Playground and the YouTube lessons are free for everyone, with no payment details. "
+           "The advanced tracks and the live cohort are paid. See <a href=\"/pricing/\">pricing</a>.")
 FAQS.insert(1, ("What will the paid tracks cost?",
                 "ML Foundations is free for everyone. After that it's {price_track} for one advanced track, {price_all} for "
                 "All Tracks, or {price_pro} for Pro, which adds a monthly live Q&A and written feedback on your projects. "
@@ -867,7 +865,7 @@ GUIDE = {
          "dataset, transform it and write small functions."),
         ("Can I learn AI and ML for free?",
          "Yes. The Optimizer Step YouTube channel and the ML Playground are free, and the ML Foundations track is free for everyone. "
-         "The advanced tracks are free for the first {capacity} founding students and paid after that."),
+         "The advanced tracks are paid, from {price_track}."),
         ("What should I learn first: machine learning, deep learning or generative AI?",
          "Machine learning foundations first. Deep learning, NLP and generative AI all build on the same ideas: a loss, gradients, "
          "training and evaluation. Learn those once and every later topic is easier."),
